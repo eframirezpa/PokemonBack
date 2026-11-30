@@ -7,6 +7,13 @@ const improveCtrl = require('../controllers/personaje_pokemon_improvement.contro
 const descanso = require('../controllers/descanso.controller')
 const evoCtrl = require('../controllers/evolucion.controller')
 const { authenticate } = require('../middleware/auth.middleware')
+const acceso = require('../middleware/acceso.middleware')
+
+// Todo lo que cuelga de /:id pasa por aquí: leer, cualquiera de la partida;
+// escribir, el dueño del personaje o el DM de esa partida. Y el :idpp tiene
+// que ser un Pokémon de ese personaje.
+router.use('/:id', authenticate, acceso.personaje)
+router.use('/:id/pokemon/:idpp', acceso.pokemonDelPersonaje)
 
 router.get('/',                    authenticate, ctrl.getMine)
 router.get('/party',               authenticate, ctrl.getParty)
@@ -25,9 +32,9 @@ router.get('/:id/armor',           authenticate, ctrl.getArmor)
 router.post('/:id/armor',          authenticate, ctrl.addArmor)
 router.patch('/:id/armor/:idArmor', authenticate, ctrl.updateArmorInUse)
 router.patch('/:id/combate',       authenticate, ctrl.updateCombate)
-router.patch('/:id/editable',      authenticate, ctrl.setEditable)
-router.patch('/:id/centro-pokemon', authenticate, ctrl.setCentroPokemon)
-router.patch('/:id/inspirado',     authenticate, ctrl.setInspirado)
+router.patch('/:id/editable',      authenticate, acceso.soloDm, ctrl.setEditable)
+router.patch('/:id/centro-pokemon', authenticate, acceso.soloDm, ctrl.setCentroPokemon)
+router.patch('/:id/inspirado',     authenticate, acceso.soloDm, ctrl.setInspirado)
 router.patch('/:id/pokedollars/add', authenticate, ctrl.addPokedollars)
 router.patch('/:id/pokedollars',   authenticate, ctrl.spendPokedollars)
 router.get('/:id/feats',           authenticate, ctrl.getFeats)

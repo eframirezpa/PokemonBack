@@ -123,16 +123,28 @@ const getClima = async (req, res, next) => {
   try {
     const r = await svc.findClima(req.params.id)
     if (r.error) return res.status(404).json({ error: 'Partida no encontrada' })
-    res.json({ clima: r.clima })
+    res.json({ clima: r.clima, meta: r.meta })
   } catch (e) { next(e) }
 }
 
-// PATCH /api/partida/:id/clima  { clima }  (null = sin clima; solo el máster dueño)
+// PATCH /api/partida/:id/clima  { clima, meta }  (null = sin clima; solo el máster dueño)
+// meta.causante = { nombre, nivel, tipos } si lo provocó un Pokémon
 const setClima = async (req, res, next) => {
   try {
-    const r = await svc.setClima(req.params.id, req.user.user_id, req.body?.clima ?? null)
+    const r = await svc.setClima(req.params.id, req.user.user_id, req.body?.clima ?? null, req.body?.meta ?? null)
     if (r.error) return res.status(404).json({ error: 'Partida no encontrada' })
-    res.json({ clima: r.clima })
+    res.json({ clima: r.clima, meta: r.meta })
+  } catch (e) { next(e) }
+}
+
+// PATCH /api/partida/:id/iniciativa/acciones  { accion?, adicional?, reaccion?, movimiento? }
+// Cada quien marca SUS casillas (la clave se arma con su propio id)
+const marcarAcciones = async (req, res, next) => {
+  try {
+    const r = await svc.marcarAcciones(req.params.id, `u${req.user.user_id}`, req.body || {})
+    if (r.error === 'datos') return res.status(400).json({ error: 'Indica qué casilla cambiar' })
+    if (r.error) return res.status(409).json({ error: 'No hay un combate en curso en el que participes' })
+    res.json(r)
   } catch (e) { next(e) }
 }
 
@@ -220,4 +232,4 @@ const intercambiarIniciativa = async (req, res, next) => {
   } catch (e) { next(e) }
 }
 
-module.exports = { getClima, setClima, avanzarTurno, getMisPartidas, getByOwner, getById, create, update, toggleActivada, getMapaPin, setMapaPin, getIniciativa, abrirIniciativa, setIniciativa, tirarIniciativa, intercambiarIniciativa }
+module.exports = { marcarAcciones, getClima, setClima, avanzarTurno, getMisPartidas, getByOwner, getById, create, update, toggleActivada, getMapaPin, setMapaPin, getIniciativa, abrirIniciativa, setIniciativa, tirarIniciativa, intercambiarIniciativa }

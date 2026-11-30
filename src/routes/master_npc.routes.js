@@ -1,6 +1,10 @@
 const router = require('express').Router()
 const ctrl   = require('../controllers/master_npc.controller')
-const { authenticate } = require('../middleware/auth.middleware')
+const { authenticate, requireRole } = require('../middleware/auth.middleware')
+const acceso = require('../middleware/acceso.middleware')
+
+router.use(authenticate, requireRole('master'))
+router.use('/:idnpc', acceso.masterNpc)
 
 // La pertenencia se comprueba en cada consulta con el id del máster, como en
 // master_pokemon: un NPC ajeno no aparece ni se deja tocar.

@@ -47,11 +47,22 @@ const TEXP  = `"${SCHEMA}"."pokemon_experience_levels"`
 const TLEVELS = `"${SCHEMA}"."pokemon_levels"`
 const TPPI  = `"${SCHEMA}"."personaje_pokemon_pending_improvement"`
 
-// Topes de mochila y billetera (espejo de front/src/components/Mochila.jsx)
-const MIN_ITEM_QTY = 1                  // mínimo por item al agregarlo
-const MAX_ITEM_QTY = 999                // máximo por item (tope del stack)
-const MAX_POKEDOLLARS_ADD = 50000000    // máximo a agregar de una vez
-const MAX_POKEDOLLARS_TOTAL = 999999999 // máximo que se puede llegar a tener
+// Se reexportan tal cual: los usa quien valida estados sin pasar por un servicio
+const { ESTADOS, sanearEstados } = require('../lib/estados')
+
+// ── Partes que viven en su propio archivo ──
+// Mochila, armaduras, armas y billetera del personaje.
+const {
+  norm, findArmor, addArmor, setArmorInUse, findWeapon, addWeapon, setWeaponInUse, findEquipo, addEquipo, updateEquipoCantidad, spendPokedollars, addPokedollars,
+} = require('./personaje_inventario.service')
+// Recursos que se gastan y se recuperan: usos de ruta y de feats, dados de golpe, puntos de vínculo y PP de los movimientos.
+const {
+  spendMovePP, setMovePP, spendPathResource, setPathResource, spendFeatResource, setFeatResource, spendHitDice, setHitDice, spendHitDicePokemon, setHitDicePokemon, updateBondPoints, bondOpciones, gastarBondPoints, fijarBondPoints,
+} = require('./personaje_recursos.service')
+// Lo que cambia en la mesa durante el juego: vida, agotamiento y salvaciones de muerte, estados alterados y las banderas que pone el DM.
+const {
+  updateCombate, updatePokemonCombate, setEstadosPersonaje, setEstadosPokemon, setCentroPokemon, enCentroPokemon, setEditable, setInspirado,
+} = require('./personaje_combate.service')
 
 // Proficiencia (y por tanto STAB) de un Pokémon recién capturado, nivel 1
 const PROF_INICIAL = 2
@@ -364,7 +375,7 @@ const findParty = async (id_partida) => {
             pp.pokemon_level,
             pp.personaje_pokemon_exahust_lvl, pp.personaje_pokemon_dsts, pp.personaje_pokemon_dstf,
             pp.personaje_pokemon_estados, pp.personaje_pokemon_estados_meta, pp.pokemon_is_shiny, pp.personaje_pokemon_terreno,
-            pk.pokemon_media_sprite, pk.pokemon_media_sprite_shiny, pk.pokemon_media_main
+            pk.pokemon_media_sprite, pk.pokemon_media_sprite_shiny, pk.pokemon_media_main, pk.pokemon_size
      FROM ${TPP} pp JOIN ${TPOKEDEX} pk ON pk.pokemon_id = pp.id_pokemon
      WHERE pp.id_personaje = ANY($1::int[]) AND pp.pokemon_en_equipo = true
      ORDER BY pp.id_personaje, pp.id_personaje_pokemon`,
@@ -382,44 +393,12 @@ const findParty = async (id_partida) => {
     delete pk.id_personaje   // no viajaba en la respuesta; solo servía para agrupar
     porPersonaje.get(dueno)?.push(fixMedia(pk))
   }
+  await aplicarEspeciales(pks)
   for (const c of chars) {
     if (personajes.has(c.id_personaje)) c.personaje_hp = personajes.get(c.id_personaje)
     c.pokemons = porPersonaje.get(c.id_personaje) || []
   }
   return chars
-}
-
-// Actualiza campos de combate del personaje (HP actual, exhaust, dsts, dstf, SR)
-const updateCombate = async (id_personaje, { current_hp, exhaust_lvl, dsts, dstf, sr }) => {
-  const sets = [], params = []
-  const add = (col, val) => { if (val !== undefined && val !== null) { params.push(val); sets.push(`${col} = $${params.length}`) } }
-  add('personaje_current_hp', current_hp)
-  add('personaje_exahust_lvl', exhaust_lvl)
-  add('personaje_dsts', dsts)
-  add('personaje_dstf', dstf)
-  add('personaje_sr', sr)
-  if (!sets.length) return null
-  params.push(id_personaje)
-  const { rows } = await query(
-    `UPDATE ${T} SET ${sets.join(', ')} WHERE id_personaje = $${params.length} RETURNING *`, params
-  )
-  return rows[0] || null
-}
-
-// Actualiza campos de combate de un Pokémon del personaje
-const updatePokemonCombate = async (id_personaje_pokemon, { current_hp, exhaust_lvl, dsts, dstf }) => {
-  const sets = [], params = []
-  const add = (col, val) => { if (val !== undefined && val !== null) { params.push(val); sets.push(`${col} = $${params.length}`) } }
-  add('pokemon_current_hp', current_hp)
-  add('personaje_pokemon_exahust_lvl', exhaust_lvl)
-  add('personaje_pokemon_dsts', dsts)
-  add('personaje_pokemon_dstf', dstf)
-  if (!sets.length) return null
-  params.push(id_personaje_pokemon)
-  const { rows } = await query(
-    `UPDATE ${TPP} SET ${sets.join(', ')} WHERE id_personaje_pokemon = $${params.length} RETURNING *`, params
-  )
-  return rows[0] || null
 }
 
 // Personajes del usuario dentro de una partida
@@ -446,68 +425,6 @@ const findById = async (id_personaje) => {
   return rows[0] || null
 }
 
-const ABIL = ['dex', 'str', 'con', 'int', 'wis', 'cha']
-const norm = (s) => (s || '').toLowerCase().trim()
-
-// ── Armaduras del personaje ──────────────────────────────────────
-const computeArmorAC = (armor, dexMod) => {
-  let ac = armor.armor_type_base_ac || 0
-  if (armor.armor_type_uses_dex_modifier === 1) {
-    const max = armor.armor_type_max_dex_modifier
-    ac += (max != null) ? Math.min(dexMod, max) : dexMod
-  }
-  if (armor.armor_type_ac_bonus != null) ac += armor.armor_type_ac_bonus
-  return ac
-}
-
-const findArmor = async (id_personaje) => {
-  const { rows } = await query(
-    `SELECT pa.id_personaje_armor, pa.personaje_armor_in_use, a.*
-     FROM ${TAR} pa JOIN ${TARMOR} a ON a.armor_type_id = pa.id_armor
-     WHERE pa.id_personaje = $1
-     ORDER BY pa.id_personaje_armor`,
-    [id_personaje]
-  )
-  return rows
-}
-
-const addArmor = async (id_personaje, id_armor) => {
-  const { rows } = await query(
-    `INSERT INTO ${TAR} (id_armor, id_personaje, personaje_armor_in_use)
-     VALUES ($1, $2, false) RETURNING *`,
-    [id_armor, id_personaje]
-  )
-  return rows[0]
-}
-
-// Marca/desmarca una armadura como en uso (solo una activa) y recalcula el AC
-const setArmorInUse = async (id_personaje, id_personaje_armor, in_use) => {
-  return transaction(async (client) => {
-    if (in_use) {
-      await client.query(`UPDATE ${TAR} SET personaje_armor_in_use = false WHERE id_personaje = $1`, [id_personaje])
-      await client.query(`UPDATE ${TAR} SET personaje_armor_in_use = true WHERE id_personaje_armor = $1`, [id_personaje_armor])
-    } else {
-      await client.query(`UPDATE ${TAR} SET personaje_armor_in_use = false WHERE id_personaje_armor = $1`, [id_personaje_armor])
-    }
-    // Recalcular AC con la armadura en uso (si hay)
-    const { rows: ar } = await client.query(
-      `SELECT a.* FROM ${TAR} pa JOIN ${TARMOR} a ON a.armor_type_id = pa.id_armor
-       WHERE pa.id_personaje = $1 AND pa.personaje_armor_in_use = true LIMIT 1`,
-      [id_personaje]
-    )
-    let ac = null
-    if (ar[0]) {
-      const { rows: st } = await client.query(
-        `SELECT personaje_dex, personaje_dex_bonus FROM ${TS} WHERE id_personaje = $1`, [id_personaje]
-      )
-      const dexFinal = (st[0]?.personaje_dex || 0) + (st[0]?.personaje_dex_bonus || 0)
-      ac = computeArmorAC(ar[0], Math.floor((dexFinal - 10) / 2))
-    }
-    await client.query(`UPDATE ${T} SET personaje_ac = $1 WHERE id_personaje = $2`, [ac, id_personaje])
-    return { id_personaje_armor, personaje_armor_in_use: in_use, personaje_ac: ac }
-  })
-}
-
 // ── Pokémon del personaje ────────────────────────────────────────
 // Algunas medias (p. ej. pokemon_media_sprite_shiny) vienen como ruta relativa
 // "/assets/...". Las convertimos a URL absoluta usando la base de una media
@@ -521,6 +438,33 @@ const fixMedia = (row) => {
     if (row[f] && row[f].startsWith('/')) row[f] = base + row[f]
   }
   return row
+}
+
+// Arte propio de un Pokémon concreto de la mesa: el Alolan Sandshrew "Snow" de
+// Rave Stark usa su sprite (front/public/sprites) en todas las pantallas. Va
+// después de fixMedia, que convertiría la ruta relativa en una del repositorio.
+// El sprite lleva el mismo margen que los normales (la figura ocupa el 40 % del
+// recuadro); la imagen grande lo llena, como las "main"
+const SPRITE_SNOW = '/sprites/snowalolan.webp?v=2'
+const GRANDE_SNOW = '/sprites/snowalolan-grande.webp'
+const esSnow = (r) => String(r?.pokemon_apodo || '').trim().toLowerCase() === 'snow'
+const aplicarEspeciales = async (filas) => {
+  const cand = filas.filter(esSnow)
+  if (!cand.length) return filas
+  const { rows } = await query(
+    `SELECT pp.id_personaje_pokemon
+       FROM ${TPP} pp JOIN ${T} p ON p.id_personaje = pp.id_personaje
+       JOIN ${TPOKEDEX} pk ON pk.pokemon_id = pp.id_pokemon
+      WHERE pp.id_personaje_pokemon = ANY($1::int[])
+        AND lower(btrim(p.nombre_personaje)) = 'rave stark' AND pk.pokemon_name = 'Alolan Sandshrew'`,
+    [cand.map(r => r.id_personaje_pokemon)])
+  const ids = new Set(rows.map(r => Number(r.id_personaje_pokemon)))
+  for (const r of cand) {
+    if (!ids.has(Number(r.id_personaje_pokemon))) continue
+    for (const f of MEDIA_FIELDS) r[f] = f.includes('_main') ? GRANDE_SNOW : SPRITE_SNOW
+    r.pokemon_especial = 'snow'
+  }
+  return filas
 }
 
 const findPokemon = async (id_personaje, enEquipo = null) => {
@@ -561,11 +505,11 @@ const findPokemon = async (id_personaje, enEquipo = null) => {
   // especializaciones, que se ganan en niveles posteriores.
   const extra = await stabExtraDelPersonaje(id_personaje)
   const bond  = await bondExtraDelPersonaje(id_personaje)
-  return rows.map(r => fixMedia({
+  return aplicarEspeciales(rows.map(r => fixMedia({
     ...r,
     pokemon_stab_extra: extra.get(Number(r.id_personaje_pokemon)) || 0,
     pokemon_bond_extra: bond.get(Number(r.id_personaje_pokemon))?.extra || 0,
-  }))
+  })))
 }
 
 // Marca (o desmarca) el Pokémon invocado. Solo uno puede estar en juego a la vez,
@@ -854,7 +798,7 @@ const findPokemonDetail = async (id_personaje_pokemon) => {
     pokemon_bond_maximo: bondInfo?.maximo ?? null,
     pokemon_bond_ruta: bondRuta,
     path_recursos,
-    ...fixMedia(pp), pokemon_hp, stats, skills, moves, pasivas, exp_next, feats,
+    ...(await aplicarEspeciales([fixMedia(pp)]))[0], pokemon_hp, stats, skills, moves, pasivas, exp_next, feats,
     // DESPUÉS del spread a propósito: fixMedia(pp) trae el AC crudo de la fila y
     // pisaría el calculado si fuera antes.
     // Regla 1: el AC llega ya sumado, y el extra aparte para poder señalarlo.
@@ -1012,52 +956,7 @@ const pendingRenames = async (id_personaje) => {
        FROM ${TPP} pp JOIN ${TPOKEDEX} pk ON pk.pokemon_id = pp.id_pokemon
       WHERE pp.id_personaje = $1 AND pp.pokemon_needs_rename = true
       ORDER BY pp.id_personaje_pokemon`, [id_personaje])
-  return rows.map(fixMedia)
-}
-
-// Gasta PP de un movimiento aprendido. No baja de 0 ni permite cantidades <= 0.
-// Los movimientos de PP ilimitado (max 0, p. ej. Struggle) no gastan nada.
-const spendMovePP = async (id_personaje, id_personaje_pokemon, id_move_row, cantidadRaw) => {
-  const n = Math.floor(Number(cantidadRaw))
-  if (!Number.isFinite(n) || n < 1) return { error: 'cantidad' }
-  const { rows } = await query(
-    `SELECT pm.personaje_pokemon_moves_current_pp AS actual, pm.personaje_pokemon_moves_max_pp AS max
-       FROM ${TPPM} pm JOIN ${TPP} pp ON pp.id_personaje_pokemon = pm.personaje_pokemon_moves_personaje_pokemon_id
-      WHERE pm.personaje_pokemon_moves_id = $1
-        AND pm.personaje_pokemon_moves_personaje_pokemon_id = $2
-        AND pp.id_personaje = $3`,
-    [id_move_row, id_personaje_pokemon, id_personaje])
-  if (!rows.length) return { error: 'notfound' }
-  const { actual, max } = rows[0]
-  if (Number(max) === 0) return { ok: true, current_pp: 0, max_pp: 0, unlimited: true }
-  if (n > Number(actual)) return { error: 'insufficient', current_pp: Number(actual) }
-  const { rows: upd } = await query(
-    `UPDATE ${TPPM} SET personaje_pokemon_moves_current_pp = personaje_pokemon_moves_current_pp - $1
-      WHERE personaje_pokemon_moves_id = $2
-      RETURNING personaje_pokemon_moves_current_pp AS current_pp, personaje_pokemon_moves_max_pp AS max_pp`,
-    [n, id_move_row])
-  return { ok: true, ...upd[0] }
-}
-
-// Fija los PP de un movimiento (gestión manual). El actual nunca supera al máximo.
-const setMovePP = async (id_personaje, id_personaje_pokemon, id_move_row, currentRaw, maxRaw) => {
-  const max = Math.floor(Number(maxRaw))
-  const cur = Math.floor(Number(currentRaw))
-  if (!Number.isFinite(max) || !Number.isFinite(cur) || max < 0 || cur < 0) return { error: 'cantidad' }
-  const { rows } = await query(
-    `SELECT 1 FROM ${TPPM} pm JOIN ${TPP} pp ON pp.id_personaje_pokemon = pm.personaje_pokemon_moves_personaje_pokemon_id
-      WHERE pm.personaje_pokemon_moves_id = $1
-        AND pm.personaje_pokemon_moves_personaje_pokemon_id = $2
-        AND pp.id_personaje = $3`,
-    [id_move_row, id_personaje_pokemon, id_personaje])
-  if (!rows.length) return { error: 'notfound' }
-  const { rows: upd } = await query(
-    `UPDATE ${TPPM} SET personaje_pokemon_moves_max_pp = $1::int,
-                        personaje_pokemon_moves_current_pp = LEAST($2::int, $1::int)
-      WHERE personaje_pokemon_moves_id = $3
-      RETURNING personaje_pokemon_moves_current_pp AS current_pp, personaje_pokemon_moves_max_pp AS max_pp`,
-    [max, cur, id_move_row])
-  return { ok: true, ...upd[0] }
+  return aplicarEspeciales(rows.map(fixMedia))
 }
 
 // Renombra el Pokémon (apodo). Se usa al recibir uno nuevo.
@@ -1139,155 +1038,6 @@ const transferPokemonToPersonaje = async (id_personaje, id_personaje_pokemon, id
       nivel_destino: nivelDestino,
     }
   })
-}
-
-// ── Armas del personaje ──────────────────────────────────────────
-const isOneHanded = (handUse) => (handUse || '').toLowerCase().includes('one-handed')
-
-const findWeapon = async (id_personaje) => {
-  const { rows } = await query(
-    `SELECT pw.id_personaje_weapon, pw.personaje_weapon_in_use, pw.personaje_weapon_prof,
-            pw.personaje_weapon_prof_feat_id, w.*
-     FROM ${TW} pw JOIN ${TWEAPON} w ON w.weapon_type_id = pw.id_weapon
-     WHERE pw.id_personaje = $1
-     ORDER BY pw.id_personaje_weapon`,
-    [id_personaje]
-  )
-  return rows
-}
-
-// Alta desde la mochila: sin proficiencia. Solo la dan la creación del personaje
-// y los feats que otorgan "weapon prof".
-const addWeapon = async (id_personaje, id_weapon) => {
-  const { rows } = await query(
-    `INSERT INTO ${TW} (id_weapon, id_personaje, personaje_weapon_in_use, personaje_weapon_prof)
-     VALUES ($1, $2, false, false) RETURNING *`,
-    [id_weapon, id_personaje]
-  )
-  return rows[0]
-}
-
-// Equipar/desequipar: 2 armas si son one-handed, 1 si no
-const setWeaponInUse = async (id_personaje, id_personaje_weapon, in_use) => {
-  return transaction(async (client) => {
-    if (!in_use) {
-      await client.query(`UPDATE ${TW} SET personaje_weapon_in_use = false WHERE id_personaje_weapon = $1`, [id_personaje_weapon])
-      return { applied: true, in_use: false }
-    }
-    const { rows: tgt } = await client.query(
-      `SELECT w.weapon_type_hand_use FROM ${TW} pw JOIN ${TWEAPON} w ON w.weapon_type_id = pw.id_weapon
-       WHERE pw.id_personaje_weapon = $1`, [id_personaje_weapon]
-    )
-    if (!tgt[0]) return { applied: false, reason: 'notfound' }
-    const targetOneHanded = isOneHanded(tgt[0].weapon_type_hand_use)
-
-    const { rows: inUse } = await client.query(
-      `SELECT pw.id_personaje_weapon, w.weapon_type_hand_use
-       FROM ${TW} pw JOIN ${TWEAPON} w ON w.weapon_type_id = pw.id_weapon
-       WHERE pw.id_personaje = $1 AND pw.personaje_weapon_in_use = true AND pw.id_personaje_weapon <> $2`,
-      [id_personaje, id_personaje_weapon]
-    )
-
-    if (!targetOneHanded) {
-      // two-handed: solo esta
-      await client.query(`UPDATE ${TW} SET personaje_weapon_in_use = false WHERE id_personaje = $1`, [id_personaje])
-      await client.query(`UPDATE ${TW} SET personaje_weapon_in_use = true WHERE id_personaje_weapon = $1`, [id_personaje_weapon])
-      return { applied: true, in_use: true }
-    }
-
-    // one-handed: máximo 2, las otras en uso deben ser one-handed
-    const oneHandedInUse = inUse.filter(w => isOneHanded(w.weapon_type_hand_use))
-    if (oneHandedInUse.length >= 2) return { applied: false, reason: 'max' }
-
-    const twoHandedIds = inUse.filter(w => !isOneHanded(w.weapon_type_hand_use)).map(w => w.id_personaje_weapon)
-    if (twoHandedIds.length) {
-      await client.query(`UPDATE ${TW} SET personaje_weapon_in_use = false WHERE id_personaje_weapon = ANY($1::int[])`, [twoHandedIds])
-    }
-    await client.query(`UPDATE ${TW} SET personaje_weapon_in_use = true WHERE id_personaje_weapon = $1`, [id_personaje_weapon])
-    return { applied: true, in_use: true }
-  })
-}
-
-// Items (mochila) del personaje con info del item
-const findEquipo = async (id_personaje) => {
-  const { rows } = await query(
-    `SELECT eq.id_personaje_equipo, eq.id_item, eq.personaje_equipo_cantidad AS cantidad,
-            i.item_name, i.item_type, i.item_description, i.item_cost, i.item_media_sprite
-     FROM ${TEQ} eq
-     JOIN "${SCHEMA}"."items" i ON i.item_id = eq.id_item
-     WHERE eq.id_personaje = $1
-     ORDER BY i.item_name`,
-    [id_personaje]
-  )
-  return rows
-}
-
-// Agrega un item a la mochila (suma a la cantidad si ya existe)
-const addEquipo = async (id_personaje, id_item, cantidad) => {
-  const c = Math.min(MAX_ITEM_QTY, Math.max(MIN_ITEM_QTY, Math.floor(Number(cantidad)) || MIN_ITEM_QTY))
-  const { rows: ex } = await query(
-    `SELECT id_personaje_equipo, personaje_equipo_cantidad FROM ${TEQ}
-     WHERE id_personaje = $1 AND id_item = $2`,
-    [id_personaje, id_item]
-  )
-  if (ex[0]) {
-    // El stack no puede pasar del tope, aunque se agregue varias veces
-    const total = Math.min(MAX_ITEM_QTY, (Number(ex[0].personaje_equipo_cantidad) || 0) + c)
-    const { rows } = await query(
-      `UPDATE ${TEQ} SET personaje_equipo_cantidad = $1 WHERE id_personaje_equipo = $2 RETURNING *`,
-      [total, ex[0].id_personaje_equipo]
-    )
-    return rows[0]
-  }
-  const { rows } = await query(
-    `INSERT INTO ${TEQ} (id_personaje, id_item, personaje_equipo_cantidad)
-     VALUES ($1, $2, $3) RETURNING *`,
-    [id_personaje, id_item, c]
-  )
-  return rows[0]
-}
-
-// Actualiza la cantidad de un item (no permite negativos)
-const updateEquipoCantidad = async (id_personaje_equipo, cantidad) => {
-  const c = Math.min(MAX_ITEM_QTY, Math.max(0, Math.floor(Number(cantidad)) || 0))
-  const { rows } = await query(
-    `UPDATE ${TEQ} SET personaje_equipo_cantidad = $1 WHERE id_personaje_equipo = $2 RETURNING *`,
-    [c, id_personaje_equipo]
-  )
-  return rows[0] || null
-}
-
-// ── Estados alterados ───────────────────────────────────────────────────────
-// Uno no volátil y uno volátil a la vez (lib/estados.js), con sus datos en
-// *_estados_meta. Los pone y los quita cada quien sobre lo suyo (y el DM).
-const { ESTADOS, sanearEstados, sanearMeta } = require('../lib/estados')
-
-// meta: undefined = se conservan los datos que sigan valiendo
-const setEstadosPersonaje = async (id_personaje, estados, meta) => {
-  const texto = sanearEstados(estados)
-  const { rows } = await query(
-    `UPDATE ${T} SET personaje_estados = $2,
-            personaje_estados_meta = $3::jsonb
-      WHERE id_personaje = $1 RETURNING personaje_estados, personaje_estados_meta`,
-    [id_personaje, texto, JSON.stringify(sanearMeta(meta === undefined ? await metaActual(T, 'personaje', 'id_personaje', id_personaje) : meta, texto))])
-  return rows.length ? { estados: rows[0].personaje_estados, meta: rows[0].personaje_estados_meta } : { error: 'notfound' }
-}
-
-const metaActual = async (tabla, prefijo, col, id) => {
-  const { rows } = await query(`SELECT ${prefijo}_estados_meta AS m FROM ${tabla} WHERE ${col} = $1`, [id])
-  return rows[0]?.m ?? null
-}
-
-/** El Pokémon tiene que ser del personaje que pide: si no, no se actualiza nada */
-const setEstadosPokemon = async (id_personaje, id_personaje_pokemon, estados, meta) => {
-  const texto = sanearEstados(estados)
-  const m = meta === undefined ? await metaActual(TPP, 'personaje_pokemon', 'id_personaje_pokemon', id_personaje_pokemon) : meta
-  const { rows } = await query(
-    `UPDATE ${TPP} SET personaje_pokemon_estados = $3, personaje_pokemon_estados_meta = $4::jsonb
-      WHERE id_personaje_pokemon = $2 AND id_personaje = $1
-      RETURNING personaje_pokemon_estados, personaje_pokemon_estados_meta`,
-    [id_personaje, id_personaje_pokemon, texto, JSON.stringify(sanearMeta(m, texto))])
-  return rows.length ? { estados: rows[0].personaje_pokemon_estados, meta: rows[0].personaje_pokemon_estados_meta } : { error: 'notfound' }
 }
 
 // Personaje con toda su información relacionada (para la hoja completa)
@@ -1669,155 +1419,6 @@ const addFeat = async (id_personaje, feat_id, choices = {}) => {
   })
 }
 
-// Gasta puntos de un recurso de ruta. Como los PP: nunca baja de 0 ni sube del
-// máximo, que se recalcula de la columna del personaje.
-const spendPathResource = async (id_personaje, id_bonus, cantidad) => {
-  const n = Math.max(1, Math.floor(Number(cantidad) || 1))
-  const { rows } = await query(
-    `SELECT personaje_path_bonus_value AS columna, personaje_path_bonus_target AS actual
-       FROM ${TPPB} WHERE personaje_path_bonus_id = $1
-        AND personaje_path_bonus_personaje_id = $2
-        AND (lower(personaje_path_bonus_type) = 'resource'
-          OR personaje_path_bonus_llave ~* '^d[0-9]+$')`, [id_bonus, id_personaje])
-  if (!rows[0]) return { error: 'notfound' }
-  const actual = Math.max(0, Number(rows[0].actual) || 0)
-  if (actual < n) return { error: 'insufficient', actual }
-  const nuevo = actual - n
-  await query(
-    `UPDATE ${TPPB} SET personaje_path_bonus_target = $1 WHERE personaje_path_bonus_id = $2`,
-    [String(nuevo), id_bonus])
-  return { actual: nuevo }
-}
-
-// Fija el valor actual (el lápiz). El máximo NO se toca: se deriva del personaje.
-const setPathResource = async (id_personaje, id_bonus, actualRaw) => {
-  const { rows } = await query(
-    `SELECT pb.personaje_path_bonus_value AS columna
-       FROM ${TPPB} pb WHERE pb.personaje_path_bonus_id = $1
-        AND pb.personaje_path_bonus_personaje_id = $2
-        AND (lower(pb.personaje_path_bonus_type) = 'resource'
-          OR pb.personaje_path_bonus_llave ~* '^d[0-9]+$')`, [id_bonus, id_personaje])
-  if (!rows[0]) return { error: 'notfound' }
-  // El Battle Dice saca su tope de una fórmula en prosa, no de una columna
-  const maximo = (await maximoOCero(rows[0].columna, { id_personaje }))
-    || (await maximoEnProsa(rows[0].columna, id_personaje, 'minimum 1')) || 0
-  const actual = Math.min(Math.max(0, Math.floor(Number(actualRaw) || 0)), maximo)
-  await query(
-    `UPDATE ${TPPB} SET personaje_path_bonus_target = $1 WHERE personaje_path_bonus_id = $2`,
-    [String(actual), id_bonus])
-  return { actual, maximo }
-}
-
-// Gasta puntos de un recurso de feat. Mismas reglas que el de ruta: nunca baja
-// de 0 y el máximo se recalcula de la columna que nombra la llave.
-const filaRecursoFeat = async (id_personaje, id_bonus) => {
-  const { rows } = await query(
-    `SELECT fb.personaje_feat_bonus_type  AS tipo,
-            fb.personaje_feat_bonus_llave AS columna,
-            fb.personaje_feat_bonus_value AS actual
-       FROM ${TPFB} fb
-       JOIN ${TPF} pf ON pf.personaje_feat_id = fb.personaje_feat_bonus_personaje_feat_id
-      WHERE fb.personaje_feat_bonus_id = $1
-        AND pf.personaje_id = $2
-        AND (fb.personaje_feat_bonus_type ILIKE '%points%'
-          OR fb.personaje_feat_bonus_type ILIKE 'terrain')`, [id_bonus, id_personaje])
-  return rows[0] || null
-}
-
-// El tope: el de terreno es siempre 1, y el de puntos sale de la columna que
-// nombra su llave. En el de terreno la llave guarda el terreno elegido, no una
-// fórmula, así que resolverla daría 0 y dejaría el recurso inservible.
-const maximoDeRecursoFeat = (fila, id_personaje) =>
-  esTerreno(fila.tipo) ? MAX_TERRENO : maximoOCero(fila.columna, { id_personaje })
-
-const spendFeatResource = async (id_personaje, id_bonus, cantidad) => {
-  const n = Math.max(1, Math.floor(Number(cantidad) || 1))
-  const fila = await filaRecursoFeat(id_personaje, id_bonus)
-  if (!fila) return { error: 'notfound' }
-  const actual = Math.max(0, Number(fila.actual) || 0)
-  if (actual < n) return { error: 'insufficient', actual }
-  const nuevo = actual - n
-  await query(
-    `UPDATE ${TPFB} SET personaje_feat_bonus_value = $1 WHERE personaje_feat_bonus_id = $2`,
-    [String(nuevo), id_bonus])
-  return { actual: nuevo }
-}
-
-// Fija el valor actual (el lápiz). El máximo NO se toca: sale del personaje.
-const setFeatResource = async (id_personaje, id_bonus, actualRaw) => {
-  const fila = await filaRecursoFeat(id_personaje, id_bonus)
-  if (!fila) return { error: 'notfound' }
-  const maximo = await maximoDeRecursoFeat(fila, id_personaje)
-  const actual = Math.min(Math.max(0, Math.floor(Number(actualRaw) || 0)), maximo)
-  await query(
-    `UPDATE ${TPFB} SET personaje_feat_bonus_value = $1 WHERE personaje_feat_bonus_id = $2`,
-    [String(actual), id_bonus])
-  return { actual, maximo }
-}
-
-// ── Dados de golpe disponibles (hit_dice_left sobre hit_dice_pool) ──────────
-// Se comportan igual que los Extra Points de la ruta: gastar nunca baja de 0 y
-// el lápiz nunca sube del total. hit_dice_pool NO se edita aquí; su única
-// fuente es la subida de nivel, que lo deja siempre en el nivel actual.
-//
-// Entrenador y Pokémon comparten el mecanismo y cambian solo en la tabla, la
-// columna y el filtro. El del Pokémon lleva además el dueño, para que nadie
-// gaste los dados de un Pokémon ajeno.
-const DADOS = {
-  trainer: { tabla: T,   col: 'personaje_hit_dice_left', filtro: 'id_personaje = $1' },
-  pokemon: { tabla: TPP, col: 'pokemon_hit_dice_left',   filtro: 'id_personaje_pokemon = $1 AND id_personaje = $2' },
-}
-
-const leerDados = async (quien, params) => {
-  const d = DADOS[quien]
-  const { rows } = await query(
-    `SELECT COALESCE(${d.col}, 0) AS actual, COALESCE(hit_dice_pool, 0) AS maximo
-       FROM ${d.tabla} WHERE ${d.filtro}`, params)
-  return rows[0] ? { actual: Number(rows[0].actual), maximo: Number(rows[0].maximo) } : null
-}
-
-const escribirDados = (quien, params, valor) => {
-  const d = DADOS[quien]
-  return query(
-    `UPDATE ${d.tabla} SET ${d.col} = $${params.length + 1} WHERE ${d.filtro}`,
-    [...params, valor])
-}
-
-const gastarDados = async (quien, params, cantidad) => {
-  const n = Math.max(1, Math.floor(Number(cantidad) || 1))
-  const cur = await leerDados(quien, params)
-  if (!cur) return { error: 'notfound' }
-  if (cur.actual < n) return { error: 'insufficient', actual: cur.actual, maximo: cur.maximo }
-  const actual = cur.actual - n
-  await escribirDados(quien, params, actual)
-  return { actual, maximo: cur.maximo }
-}
-
-const fijarDados = async (quien, params, actualRaw) => {
-  const cur = await leerDados(quien, params)
-  if (!cur) return { error: 'notfound' }
-  const actual = Math.min(Math.max(0, Math.floor(Number(actualRaw) || 0)), cur.maximo)
-  await escribirDados(quien, params, actual)
-  return { actual, maximo: cur.maximo }
-}
-
-const spendHitDice       = (id_personaje, cantidad)       => gastarDados('trainer', [id_personaje], cantidad)
-const setHitDice         = (id_personaje, actual)         => fijarDados('trainer', [id_personaje], actual)
-const spendHitDicePokemon = (id_personaje, idpp, cantidad) => gastarDados('pokemon', [idpp, id_personaje], cantidad)
-const setHitDicePokemon   = (id_personaje, idpp, actual)   => fijarDados('pokemon', [idpp, id_personaje], actual)
-
-// Mueve a mano el vínculo de un Pokémon, un escalón arriba o abajo. Los puntos
-// gastables no se tocan: son otra cosa.
-const updateBondPoints = (id_personaje, id_personaje_pokemon, bond_id) =>
-  setBondNivel(id_personaje, id_personaje_pokemon, bond_id)
-
-// Los tres vínculos entre los que puede moverse, para pintar el desplegable
-const bondOpciones = (id_personaje_pokemon) => opcionesDeBond(id_personaje_pokemon)
-
-// Puntos de vínculo gastables del Pokémon, con el mismo contrato que los demás
-const gastarBondPoints = (id, idpp, cantidad) => spendBondPoints(id, idpp, cantidad)
-const fijarBondPoints  = (id, idpp, valor)    => setBondPoints(id, idpp, valor)
-
 // ── Especializaciones del personaje (personaje_specializations_bonus) ──
 // Agrega una especialización copiando sus bonos resueltos. No permite repetir la misma.
 //   ability_score_increase → tipo 'stat',  llave = stat,  valor = cantidad
@@ -1922,73 +1523,6 @@ const removeFeat = async (id_personaje, personaje_feat_id) => {
     )
     return rowCount > 0
   })
-}
-
-// Descuenta pokédollars al personaje. Requiere tener pokédollars suficientes (>= cantidad a gastar).
-// Devuelve { error, pokedollars } o { pokedollars } con el nuevo saldo.
-const spendPokedollars = async (id_personaje, cantidad) => {
-  const amt = Math.max(0, Math.floor(Number(cantidad) || 0))
-  const { rows } = await query(`SELECT pokedollars_personaje FROM ${T} WHERE id_personaje = $1`, [id_personaje])
-  if (!rows[0]) return { error: 'notfound' }
-  const actual = Number(rows[0].pokedollars_personaje) || 0
-  if (actual < amt) return { error: 'insufficient', pokedollars: actual }
-  const nuevo = actual - amt
-  await query(`UPDATE ${T} SET pokedollars_personaje = $1 WHERE id_personaje = $2`, [nuevo, id_personaje])
-  return { pokedollars: nuevo }
-}
-
-// Suma pokédollars al personaje. Devuelve { error } o { pokedollars } con el nuevo saldo.
-const addPokedollars = async (id_personaje, cantidad) => {
-  const amt = Math.max(0, Math.floor(Number(cantidad) || 0))
-  if (amt > MAX_POKEDOLLARS_ADD) return { error: 'toomuch', max: MAX_POKEDOLLARS_ADD }
-  const { rows } = await query(`SELECT pokedollars_personaje FROM ${T} WHERE id_personaje = $1`, [id_personaje])
-  if (!rows[0]) return { error: 'notfound' }
-  const actual = Number(rows[0].pokedollars_personaje) || 0
-  // El saldo no puede pasar del tope, aunque cada operación esté dentro del límite
-  if (actual + amt > MAX_POKEDOLLARS_TOTAL) {
-    return { error: 'maxtotal', max: MAX_POKEDOLLARS_TOTAL, pokedollars: actual }
-  }
-  const nuevo = actual + amt
-  await query(`UPDATE ${T} SET pokedollars_personaje = $1 WHERE id_personaje = $2`, [nuevo, id_personaje])
-  return { pokedollars: nuevo }
-}
-
-// "En centro Pokémon" (personaje_en_centro_pokemon): sin él, el entrenador no
-// mueve, libera ni transfiere Pokémon de su cinturón y Femputadora.
-const setCentroPokemon = async (id_personaje, en_centro) => {
-  const { rows } = await query(
-    `UPDATE ${T} SET personaje_en_centro_pokemon = $1 WHERE id_personaje = $2
-     RETURNING id_personaje, personaje_en_centro_pokemon`,
-    [!!en_centro, id_personaje]
-  )
-  return rows[0] || null
-}
-
-const enCentroPokemon = async (id_personaje) => {
-  const { rows } = await query(
-    `SELECT personaje_en_centro_pokemon FROM ${T} WHERE id_personaje = $1`, [id_personaje])
-  return !!rows[0]?.personaje_en_centro_pokemon
-}
-
-// Activa/desactiva la edición del personaje (personaje_is_editable)
-const setEditable = async (id_personaje, is_editable) => {
-  const { rows } = await query(
-    `UPDATE ${T} SET personaje_is_editable = $1 WHERE id_personaje = $2
-     RETURNING id_personaje, personaje_is_editable`,
-    [!!is_editable, id_personaje]
-  )
-  return rows[0] || null
-}
-
-// Marca/desmarca el punto de inspiración (personaje_inspirado). Lo activa el
-// máster desde el mismo panel donde activa la edición.
-const setInspirado = async (id_personaje, inspirado) => {
-  const { rows } = await query(
-    `UPDATE ${T} SET personaje_inspirado = $1 WHERE id_personaje = $2
-     RETURNING id_personaje, personaje_inspirado`,
-    [!!inspirado, id_personaje]
-  )
-  return rows[0] || null
 }
 
 /**

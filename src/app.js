@@ -2,6 +2,7 @@ require('dotenv').config()
 const path    = require('path')
 const express = require('express')
 const cors    = require('cors')
+const helmet  = require('helmet')
 
 const authRoutes             = require('./routes/auth.routes')
 const rolesRoutes            = require('./routes/roles.routes')
@@ -39,10 +40,23 @@ const pathsRoutes            = require('./routes/paths.routes')
 
 const app = express()
 
-app.use(cors({
-  origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : '*',
-}))
-app.use(express.json())
+// Detrás del proxy de Vercel la IP real viene en X-Forwarded-For
+app.set('trust proxy', 1)
+app.disable('x-powered-by')
+
+// En producción solo se acepta el front declarado en CORS_ORIGIN (varios,
+// separados por coma). Sin la variable, en producción no se abre a nadie; en
+// local se deja abierto para el front de Vite y los celulares de la LAN.
+const enProduccion = !!process.env.VERCEL || process.env.NODE_ENV === 'production'
+const origenes = (process.env.CORS_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean)
+if (enProduccion && !origenes.length) {
+  console.error('CORS_ORIGIN no está definida: el navegador rechazará las llamadas del front.')
+}
+app.use(cors({ origin: origenes.length ? origenes : !enProduccion }))
+// Cabeceras de seguridad. Las imágenes (sprites, avatares) se sirven a otro
+// origen (el front), por eso la política de recursos es cross-origin.
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
+app.use(express.json({ limit: '200kb' }))
 app.use(express.static(path.join(__dirname, '../public')))
 
 // Health check
@@ -50,18 +64,6 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() })
 })
 
-// Debug: ver config de DB (sin password)
-app.get('/api/debug', (_req, res) => {
-  res.json({
-    DB_HOST:   process.env.DB_HOST     || '(no definido)',
-    DB_PORT:   process.env.DB_PORT     || '(no definido)',
-    DB_NAME:   process.env.DB_NAME     || '(no definido)',
-    DB_USER:   process.env.DB_USER     || '(no definido)',
-    DB_SSL:    process.env.DB_SSL      || '(no definido)',
-    DB_SCHEMA: process.env.DB_SCHEMA   || '(no definido)',
-    HAS_PASS:  !!process.env.DB_PASSWORD,
-  })
-})
 
 // Rutas
 app.use('/api/auth',              authRoutes)
@@ -105,8 +107,15 @@ app.use((_req, res) => {
 
 // Error handler global
 app.use((err, _req, res, _next) => {
+  // Errores con código propio (JSON mal formado, archivo demasiado grande...)
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'JSON inválido' })
+  if (err.type === 'entity.too.large' || err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({ error: 'El archivo o el contenido es demasiado grande' })
+  }
+  if (err.code === 'TIPO_ARCHIVO') return res.status(400).json({ error: err.message })
+  // El detalle (mensajes de SQL incluidos) se queda en el log del servidor
   console.error('GLOBAL ERROR:', err.message, err.code, err.stack)
-  res.status(500).json({ error: 'Error interno del servidor', detail: err.message })
+  res.status(500).json({ error: 'Error interno del servidor' })
 })
 
 module.exports = app

@@ -58,7 +58,9 @@ const descuentoBola = (clave, ctx) => {
     case 'dive':   return ctx.condicion ? { valor: 10, motivo: 'Dive Ball: bajo el agua' } : null
     case 'dusk':   return ctx.condicion ? { valor: 10, motivo: 'Dusk Ball: de noche o a oscuras' } : null
     case 'moon':   return ctx.condicion ? { valor: 10, motivo: 'Moon Ball: evoluciona con Moon Stone' } : null
-    case 'dream':  return ctx.condicion ? { valor: 5,  motivo: 'Dream Ball: está dormido' } : null
+    // Dormido: lo sabe el servidor por los estados del campo (`dormido`);
+    // `condicion` queda para el modo en que el DM lo lleva a mano
+    case 'dream':  return (ctx.dormido ?? ctx.condicion) ? { valor: 5,  motivo: 'Dream Ball: está dormido' } : null
     // Las que descuentan un modificador del entrenador o de su Pokémon: lo
     // calcula su ficha en el cliente, igual que el Animal Handling
     case 'safari': return { valor: entero(ctx.bonoBola, -10, 30), motivo: 'Safari Ball: modificador de Nature' }

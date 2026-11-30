@@ -1,5 +1,7 @@
 const { pasoDeTurno } = require('../lib/turno')
 const { query, SCHEMA } = require('../config/db')
+const { accionesAlEmpezarTurno, sanearCasillas } = require('../lib/efectos')
+const efectosSvc = require('./efectos.service')
 const T = `"${SCHEMA}"."partida"`
 
 const findActiveByUser = async (user_id) => {
@@ -137,20 +139,32 @@ const setMapaPin = async (id_partida, owner_id, pin) => {
 // "sin clima".
 const CLIMAS = ['sol', 'lluvia', 'arena', 'granizo', 'nieve', 'niebla']
 
-const findClima = async (id_partida) => {
-  const { rows } = await query(`SELECT partida_clima FROM ${T} WHERE id_partida = $1`, [id_partida])
-  if (!rows.length) return { error: 'notfound' }
-  return { clima: rows[0].partida_clima ?? null }
+// Quién provocó el clima (arena y granizo hacen daño por turno solo si fue
+// un Pokémon; el daño es la mitad de su nivel y no lo sufren los de su tipo).
+const sanearClimaMeta = (meta) => {
+  const c = meta?.causante
+  if (!c) return null
+  const nivel = Math.max(1, Math.min(20, Math.floor(Number(c.nivel) || 0)))
+  if (!Number(c.nivel)) return null
+  const tipos = (Array.isArray(c.tipos) ? c.tipos : []).map(t => String(t || '').trim()).filter(Boolean).slice(0, 2)
+  return { causante: { nombre: String(c.nombre || '').trim().slice(0, 60) || null, nivel, tipos } }
 }
 
-const setClima = async (id_partida, owner_id, clima) => {
-  const valor = CLIMAS.includes(clima) ? clima : null
-  const { rows } = await query(
-    `UPDATE ${T} SET partida_clima = $3, updated_at = now()
-      WHERE id_partida = $1 AND owner_partida = $2
-      RETURNING partida_clima`, [id_partida, owner_id, valor])
+const findClima = async (id_partida) => {
+  const { rows } = await query(`SELECT partida_clima, partida_clima_meta FROM ${T} WHERE id_partida = $1`, [id_partida])
   if (!rows.length) return { error: 'notfound' }
-  return { clima: rows[0].partida_clima ?? null }
+  return { clima: rows[0].partida_clima ?? null, meta: rows[0].partida_clima_meta ?? null }
+}
+
+const setClima = async (id_partida, owner_id, clima, meta = null) => {
+  const valor = CLIMAS.includes(clima) ? clima : null
+  const m = valor ? sanearClimaMeta(meta) : null
+  const { rows } = await query(
+    `UPDATE ${T} SET partida_clima = $3, partida_clima_meta = $4::jsonb, updated_at = now()
+      WHERE id_partida = $1 AND owner_partida = $2
+      RETURNING partida_clima, partida_clima_meta`, [id_partida, owner_id, valor, m ? JSON.stringify(m) : null])
+  if (!rows.length) return { error: 'notfound' }
+  return { clima: rows[0].partida_clima ?? null, meta: rows[0].partida_clima_meta ?? null }
 }
 
 // ── Iniciativa ──────────────────────────────────────────────────────────────
@@ -197,6 +211,8 @@ const findIniciativa = async (id_partida) => {
  * Sin él escribe directo, para los cambios que ya vienen validados de dentro.
  */
 const guardarIniciativa = async (id_partida, iniciativa, owner_id = null) => {
+  // Sin iniciativa no hay rondas que contar: los efectos con cuenta se van
+  if (!iniciativa) await efectosSvc.limpiarDeCombate(id_partida).catch(() => {})
   const { rows } = await query(
     `UPDATE ${T} SET iniciativa = $2, updated_at = now()
       WHERE id_partida = $1 ${owner_id != null ? 'AND owner_partida = $3' : ''}
@@ -359,7 +375,39 @@ const avanzarTurno = async (id_partida, user_id, esMaster, direccion = 'siguient
 
   // Adelante suma ronda al dar la vuelta; atrás la resta (ver lib/turno.js)
   const paso = pasoDeTurno({ turno, ronda: num(ini.ronda, 1), total: ini.participantes.length, direccion })
-  return guardarIniciativa(id_partida, { ...ini, ...paso })
+  // Quien empieza su turno recupera sus casillas (acción, adicional,
+  // reacción, movimiento). Hacia atrás no se toca: es una corrección del DM.
+  let acciones = ini.acciones || {}
+  if (direccion === 'siguiente') {
+    const empieza = ini.participantes[paso.turno]
+    if (empieza) acciones = accionesAlEmpezarTurno(acciones, empieza.clave)
+    // Los efectos con duración que ya cumplieron sus rondas se van solos
+    await efectosSvc.caducar(id_partida, paso.ronda, paso.turno)
+  }
+  return guardarIniciativa(id_partida, { ...ini, ...paso, acciones })
 }
 
-module.exports = { findClima, setClima, avanzarTurno, findActiveByUser, findByOwner, findById, create, updateSprites, update, toggleActivada, remove, findMapaPin, setMapaPin, findIniciativa, guardarIniciativa, abrirIniciativa, tirarIniciativa, intercambiarIniciativa }
+/**
+ * Marca o desmarca casillas de acción de UN participante (la clave la arma el
+ * controlador con quien pide: nadie toca las de otro). Se escribe con una
+ * fusión de JSON en la propia consulta, para no pisar un cambio de turno que
+ * llegue a la vez.
+ */
+const marcarAcciones = async (id_partida, clave, patch) => {
+  const casillas = sanearCasillas(patch)
+  if (!Object.keys(casillas).length) return { error: 'datos' }
+  const { rows } = await query(
+    `UPDATE ${T}
+        SET iniciativa = iniciativa || jsonb_build_object('acciones',
+              COALESCE(iniciativa->'acciones', '{}'::jsonb) || jsonb_build_object($2::text,
+                COALESCE(iniciativa->'acciones'->$2::text, '{}'::jsonb) || $3::jsonb)),
+            updated_at = now()
+      WHERE id_partida = $1 AND iniciativa IS NOT NULL AND iniciativa->>'estado' = 'activa'
+        AND EXISTS (SELECT 1 FROM jsonb_array_elements(iniciativa->'participantes') p WHERE p->>'clave' = $2::text)
+      RETURNING iniciativa`,
+    [id_partida, clave, JSON.stringify(casillas)])
+  if (!rows.length) return { error: 'sinronda' }
+  return { iniciativa: rows[0].iniciativa }
+}
+
+module.exports = { findClima, setClima, avanzarTurno, marcarAcciones, findActiveByUser, findByOwner, findById, create, updateSprites, update, toggleActivada, remove, findMapaPin, setMapaPin, findIniciativa, guardarIniciativa, abrirIniciativa, tirarIniciativa, intercambiarIniciativa }

@@ -75,7 +75,7 @@ const capturar = async (id_partida, user_id, body = {}) => {
     // El Pokémon: bloqueado hasta terminar, para que otro lanzamiento
     // simultáneo espere y luego lo encuentre ya atrapado.
     const { rows: campo } = await client.query(
-      `SELECT c.id_campo, c.campo_hidden, c.campo_in_ball, mp.id_master_pokemon, mp.id_pokemon,
+      `SELECT c.id_campo, c.campo_hidden, c.campo_in_ball, c.campo_estados, mp.id_master_pokemon, mp.id_pokemon,
               mp.pokemon_level, mp.pokemon_hp, mp.pokemon_current_hp, mp.pokemon_apodo,
               pk.pokemon_name, pk.pokemon_sr, pk.pokemon_size,
               t1.pokemon_types_name AS tipo1, t2.pokemon_types_name AS tipo2
@@ -126,6 +126,7 @@ const capturar = async (id_partida, user_id, body = {}) => {
       primeraRonda: Number(ini?.ronda) === 1,
       yaAtrapada: previas.length > 0,
       condicion: !!body.condicion, turnos: body.turnos, bonoBola: body.bono_bola,
+      dormido: String(poke.campo_estados || '').split(',').map(x => x.trim()).includes('dormido'),
     })
     if (!calc.automatica && (d20 < 1 || d20 > 20)) return { error: 'tirada' }
 

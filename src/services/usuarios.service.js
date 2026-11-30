@@ -38,6 +38,19 @@ const findByUsername = async (user_name) => {
   return rows[0] || null
 }
 
+const findByEmail = async (email) => {
+  const TA = `"${SCHEMA}"."avatar"`
+  const { rows } = await query(
+    `SELECT u.*, r.role_name, a.avatar_sprite_face
+     FROM ${T} u
+     JOIN ${TR} r ON r.role_id = u.role_id
+     LEFT JOIN ${TA} a ON a.avatar_id = u.avatar_id
+     WHERE lower(u.user_email) = lower($1)`,
+    [String(email || '').trim()]
+  )
+  return rows[0] || null
+}
+
 const create = async ({ user_name, user_password, role_id, avatar_id }) => {
   const hashed = await bcrypt.hash(user_password, SALT_ROUNDS)
   const { rows } = await query(
@@ -84,9 +97,16 @@ const update = async (id, { user_name, user_password, role_id, avatar_id }) => {
   return rows[0] || null
 }
 
+/** ¿Ese role_id es el de máster? Los másters solo se crean por base de datos. */
+const esRolMaster = async (role_id) => {
+  if (role_id == null || role_id === '') return false
+  const { rows } = await query(`SELECT 1 FROM ${TR} WHERE role_id = $1 AND role_name = 'master'`, [role_id])
+  return rows.length > 0
+}
+
 const remove = async (id) => {
   const { rowCount } = await query(`DELETE FROM ${T} WHERE user_id = $1`, [id])
   return rowCount > 0
 }
 
-module.exports = { findAll, findById, findByUsername, create, update, remove }
+module.exports = { esRolMaster, findAll, findById, findByUsername, findByEmail, create, update, remove }

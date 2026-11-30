@@ -7,14 +7,28 @@ const terrenoCtrl = require('../controllers/terreno.controller')
 const logCtrl = require('../controllers/partida_log.controller')
 const capturaCtrl = require('../controllers/captura.controller')
 const xpCtrl = require('../controllers/xp_mesa.controller')
+const efectosCtrl = require('../controllers/efectos.controller')
 const { authenticate, requireRole } = require('../middleware/auth.middleware')
+const acceso = require('../middleware/acceso.middleware')
 
-const upload = multer({ storage: multer.memoryStorage() })
+// Solo imágenes y hasta 4 MB cada una (Vercel corta la petición en 4,5 MB)
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 4 * 1024 * 1024, files: 3 },
+  fileFilter: (_req, file, cb) => {
+    if (/^image\/(png|jpe?g|webp|gif)$/.test(file.mimetype)) return cb(null, true)
+    const e = new Error('Solo se aceptan imágenes PNG, JPG, WEBP o GIF'); e.code = 'TIPO_ARCHIVO'
+    cb(e)
+  },
+})
 const sprites = upload.fields([
   { name: 'sprite1', maxCount: 1 },
   { name: 'sprite2', maxCount: 1 },
   { name: 'sprite3', maxCount: 1 },
 ])
+
+// Todo lo que cuelga de /:id exige estar en esa partida (o ser su máster)
+router.use('/:id', authenticate, acceso.partida)
 
 // Accesible para cualquier usuario autenticado
 router.get('/mis-partidas', authenticate, ctrl.getMisPartidas)
@@ -32,6 +46,13 @@ router.get('/:id/iniciativa',            authenticate, ctrl.getIniciativa)
 router.patch('/:id/iniciativa/tirada',   authenticate, ctrl.tirarIniciativa)
 // Pasar turno: el máster siempre; el dueño del turno, solo hacia adelante
 router.patch('/:id/iniciativa/turno',    authenticate, ctrl.avanzarTurno)
+// Casillas de acción del turno: cada quien marca las suyas
+router.patch('/:id/iniciativa/acciones', authenticate, ctrl.marcarAcciones)
+// Efectos con duración (recordatorios): los lee y los pone cualquiera de la
+// mesa; quitarlos, quien los puso o el DM
+router.get('/:id/efectos',              authenticate, efectosCtrl.listar)
+router.post('/:id/efectos',             authenticate, efectosCtrl.crear)
+router.delete('/:id/efectos/:idefecto', authenticate, efectosCtrl.quitar)
 // Intercambio de Alert / Alert Pokemon: cualquiera de los dos lados lo puede
 // llamar, la validación de quién tiene el feat vive en el service.
 router.patch('/:id/iniciativa/intercambio', authenticate, ctrl.intercambiarIniciativa)
@@ -54,11 +75,11 @@ router.post('/:id/xp/reparto/:idr/asignar', authenticate, xpCtrl.asignarReparto)
 router.post('/:id/xp/personaje/:idp/guardada/:idpp', authenticate, xpCtrl.aplicarGuardada)
 
 // Solo master
-const master = [authenticate, requireRole('master')]
+const master = [authenticate, requireRole('master'), acceso.duenoPartida]
 router.get('/',                        ...master, ctrl.getByOwner)
 router.get('/:id',                     ...master, ctrl.getById)
-router.post('/',          sprites,     ...master, ctrl.create)
-router.put('/:id',        sprites,     ...master, ctrl.update)
+router.post('/',          ...master, sprites, ctrl.create)
+router.put('/:id',        ...master, sprites, ctrl.update)
 router.patch('/:id/toggle',            ...master, ctrl.toggleActivada)
 router.patch('/:id/mapa-pin',          ...master, ctrl.setMapaPin)
 router.patch('/:id/clima',             ...master, ctrl.setClima)

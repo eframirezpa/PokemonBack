@@ -21,16 +21,16 @@ const getById = async (req, res, next) => {
 // PATCH /api/personaje/:id/combate → HP actual / exhaust / dsts / dstf del personaje
 const updateCombate = async (req, res, next) => {
   try {
-    const { current_hp, exhaust_lvl, dsts, dstf, sr } = req.body
-    res.json(await svc.updateCombate(req.params.id, { current_hp, exhaust_lvl, dsts, dstf, sr }) || {})
+    const { current_hp, delta_hp, tope_hp, exhaust_lvl, dsts, dstf, sr } = req.body
+    res.json(await svc.updateCombate(req.params.id, { current_hp, delta_hp, tope_hp, exhaust_lvl, dsts, dstf, sr }) || {})
   } catch (e) { next(e) }
 }
 
 // PATCH /api/personaje/:id/pokemon/:idpp/combate → HP actual / exhaust / dsts / dstf del pokémon
 const updatePokemonCombate = async (req, res, next) => {
   try {
-    const { current_hp, exhaust_lvl, dsts, dstf } = req.body
-    res.json(await svc.updatePokemonCombate(req.params.idpp, { current_hp, exhaust_lvl, dsts, dstf }) || {})
+    const { current_hp, delta_hp, tope_hp, exhaust_lvl, dsts, dstf } = req.body
+    res.json(await svc.updatePokemonCombate(req.params.idpp, { current_hp, delta_hp, tope_hp, exhaust_lvl, dsts, dstf }) || {})
   } catch (e) { next(e) }
 }
 
@@ -39,6 +39,8 @@ const getParty = async (req, res, next) => {
   try {
     const id_partida = Number(req.query.id_partida)
     if (!id_partida) return res.status(400).json({ error: 'id_partida requerido' })
+    const a = await require('../services/acceso.service').dePartida(id_partida, req.user)
+    if (!a?.miembro) return res.status(403).json({ error: 'No estás en esa partida' })
     res.json(await svc.findParty(id_partida))
   } catch (e) { next(e) }
 }
