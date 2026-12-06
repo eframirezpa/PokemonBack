@@ -1,0 +1,57 @@
+﻿tabla,registro_id,nombre,campo,en,es,revisado
+origins,1,Islander,origin_description,"You grew up in an isolated tropical island culture where people live close to Pokémon, sea routes, storms, and old traditions. Outsiders may see your customs as unusual, but you know they preserve a practical bond between community, nature, and Pokémon.
+
+This origin fits trainers shaped by islands, rituals, ocean travel, and close relationships with local Pokémon.","Creciste en una cultura isleña tropical y aislada, donde la gente vive cerca de los Pokémon, de las rutas marítimas, de las tormentas y de las viejas tradiciones. Los forasteros pueden ver tus costumbres como extrañas, pero tú sabes que mantienen un vínculo práctico entre la comunidad, la naturaleza y los Pokémon.
+
+Este origen encaja con entrenadores marcados por las islas, los rituales, los viajes por el océano y la relación cercana con los Pokémon locales.",
+origins,1,Islander,origin_ability_scores_description,"You've grown up in a culture deeply connected to their spiritual roots, and you have no qualms explaining to people why that's not a bad thing.","Creciste en una cultura muy unida a sus raíces espirituales, y no tienes problema en explicarle a la gente por qué eso no es algo malo.",
+origins,1,Islander,origin_skill_proficiencies_description,Your homeland has had only a fragment of it's natural beauty touched by man.,El ser humano solo ha tocado una pequeña parte de la belleza natural de tu tierra.,
+origins,2,Highlander,origin_description,"You grew up in a secluded, rugged culture shaped by cold winds, rough terrain, and a reputation for blunt speech. Your people often seem intimidating from the outside, but loyalty and courage are valued above polish.
+
+This origin fits trainers who are direct, tough, and used to proving themselves through action.","Creciste en una cultura apartada y dura, moldeada por vientos fríos, terrenos difíciles y fama de hablar sin rodeos. Desde fuera, tu gente suele parecer intimidante, pero valora la lealtad y el valor por encima de los buenos modales.
+
+Este origen encaja con entrenadores directos, duros y acostumbrados a demostrar lo que valen con hechos.",
+origins,2,Highlander,origin_ability_scores_description,"People from your homeland are never ones to turn down a fight. From the time they can walk, they're often play wrestling or squaring up against their rivals.","La gente de tu tierra nunca rechaza una pelea. Desde que aprenden a caminar, suelen jugar a luchar o plantarse frente a sus rivales.",
+origins,2,Highlander,origin_skill_proficiencies_description,"Due to their rowdy, surly, and generally cold natures, people from your homeland tend to be naturally held at arms length by the rest of the world.","Por su carácter alborotador, hosco y en general frío, el resto del mundo suele mantener a distancia a la gente de tu tierra.",
+origins,3,Archipelago Native,origin_description,"You grew up among varied islands, forests, craters, ports, reefs, and wild routes. Constant travel between different environments taught you flexibility and respect for unpredictable weather and terrain.
+
+This origin fits adaptable trainers who have seen many landscapes and know how to prepare for difficult journeys.","Creciste entre islas, bosques, cráteres, puertos, arrecifes y rutas salvajes muy distintos. Viajar sin parar entre entornos diferentes te enseñó a adaptarte y a respetar el clima y el terreno impredecibles.
+
+Este origen encaja con entrenadores adaptables que han visto muchos paisajes y saben prepararse para viajes difíciles.",
+origins,3,Archipelago Native,origin_ability_scores_description,The varied environments of your homeland have left you with a pretty good grasp on the ways of the world.,Los entornos tan variados de tu tierra te dejaron una buena comprensión de cómo funciona el mundo.,
+origins,3,Archipelago Native,origin_skill_proficiencies_description,"After years of dealing with unpredictable weather and rugged terrains, you've figured out some of the tricks of the trade when it comes to travel.","Tras años lidiando con un clima impredecible y terrenos escarpados, aprendiste algunos trucos del oficio para viajar.",
+origins,4,Traditionalist,origin_description,"You grew up in a land of old shrines, contested rulers, ancestral stories, and strong regional pride. Your people preserve history carefully, but conflict has also taught them practical battle tactics.
+
+This origin fits trainers who value legacy, discipline, and techniques passed down through generations.","Creciste en una tierra de santuarios antiguos, gobernantes en disputa, historias de los ancestros y un fuerte orgullo regional. Tu gente conserva la historia con cuidado, pero los conflictos también le enseñaron tácticas de combate prácticas.
+
+Este origen encaja con entrenadores que valoran el legado, la disciplina y las técnicas transmitidas de generación en generación.",
+origins,4,Traditionalist,origin_ability_scores_description,You've seen and heard countless stories of your region's history and culture over the course of your lifetime.,A lo largo de tu vida has visto y escuchado incontables historias sobre la historia y la cultura de tu región.,
+origins,4,Traditionalist,origin_skill_proficiencies_description,You're well versed in the history of the world.,Conoces bien la historia del mundo.,
+origins,5,Golden Citizen,origin_description,"You grew up in a prosperous culture known for style, trade, art, diplomacy, and polished public life. People from your homeland tend to value elegance, stories, negotiation, and a relaxed confidence that hides sharp ambition.
+
+This origin fits charming trainers, merchants, artists, diplomats, and tacticians who prefer influence over brute force.","Creciste en una cultura próspera, conocida por su estilo, el comercio, el arte, la diplomacia y una vida pública refinada. La gente de tu tierra suele valorar la elegancia, las historias, la negociación y una confianza relajada que esconde una ambición afilada.
+
+Este origen encaja con entrenadores encantadores, comerciantes, artistas, diplomáticos y estrategas que prefieren la influencia a la fuerza bruta.",
+origins,5,Golden Citizen,origin_ability_scores_description,You've been surrounded by charming stories and decent people your entire life. Social situations come to you with ease.,Toda tu vida has estado rodeado de historias encantadoras y de gente decente. Las situaciones sociales se te dan con facilidad.,
+origins,5,Golden Citizen,origin_skill_proficiencies_description,You can generally delight others and talk your way out of any situation.,En general sabes encantar a los demás y salir hablando de cualquier situación.,
+origins,6,Frontier Citizen,origin_description,"You grew up in a rebuilding society where people are expected to find their own path. Education, ambition, and personal choice matter more than old titles or rigid traditions.
+
+This origin fits flexible trainers who define themselves by what they learn and what they choose to become.","Creciste en una sociedad en reconstrucción, donde se espera que cada quien encuentre su propio camino. La educación, la ambición y la elección personal pesan más que los títulos antiguos o las tradiciones rígidas.
+
+Este origen encaja con entrenadores flexibles que se definen por lo que aprenden y por lo que eligen ser.",
+origins,6,Frontier Citizen,origin_ability_scores_description,You know your strengths and weaknesses better than anyone else.,Conoces tus fortalezas y debilidades mejor que nadie.,
+origins,6,Frontier Citizen,origin_skill_proficiencies_description,You pride yourself on being able to learn on the fly with ease.,Te enorgulleces de aprender sobre la marcha con facilidad.,
+origins,7,Frostborn,origin_description,"You grew up in a cold, mountainous, resource-rich culture where strength, discipline, and endurance are highly respected. Harsh conditions shaped both body and will.
+
+This origin fits tough trainers, mercenaries, climbers, miners, and people raised where weakness is costly.","Creciste en una cultura fría, montañosa y rica en recursos, donde se respetan mucho la fuerza, la disciplina y la resistencia. Las condiciones duras moldearon tanto el cuerpo como la voluntad.
+
+Este origen encaja con entrenadores duros, mercenarios, escaladores, mineros y gente criada donde la debilidad sale cara.",
+origins,7,Frostborn,origin_ability_scores_description,Years of living in a harsh region has hardened your will.,Años viviendo en una región dura endurecieron tu voluntad.,
+origins,7,Frostborn,origin_skill_proficiencies_description,Citizens of your homeland are generally known as some of the strongest in the world. A hearty diet and culture has given you more strength than the average person.,"A la gente de tu tierra se la conoce, en general, como una de las más fuertes del mundo. Una dieta y una cultura contundentes te dieron más fuerza que a una persona promedio.",
+origins,8,Cityborn,origin_description,"You grew up in a vast, energetic society of trade cities, busy routes, ranches, and opportunity. People there move with purpose, chase ideas, and rarely wait for permission.
+
+This origin fits quick-thinking trainers, entrepreneurs, scouts, ranch hands, and anyone raised around crowds, motion, and ambition.","Creciste en una sociedad enorme y llena de energía, con ciudades comerciales, rutas concurridas, ranchos y oportunidades. Allí la gente se mueve con un propósito, persigue ideas y rara vez espera permiso.
+
+Este origen encaja con entrenadores rápidos de mente, emprendedores, exploradores, peones de rancho y cualquiera criado entre multitudes, movimiento y ambición.",
+origins,8,Cityborn,origin_ability_scores_description,"Whether you're from a bustling metropolis or a ranch in the country side, people from your homeland move with purpose and goals in mind.","Vengas de una metrópolis bulliciosa o de un rancho en el campo, la gente de tu tierra se mueve con un propósito y metas claras.",
+origins,8,Cityborn,origin_skill_proficiencies_description,"You can often sense when someone is lying, exaggerating, or trying to manipulate you.","A menudo notas cuando alguien miente, exagera o intenta manipularte.",

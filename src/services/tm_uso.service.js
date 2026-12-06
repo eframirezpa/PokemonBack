@@ -8,6 +8,7 @@
 // Confirmado, se gasta una unidad del TM; todo en una transacción.
 const { query, transaction, SCHEMA } = require('../config/db')
 const { numeroTm, tmsCompatibles, esStruggle, movimientosQueCuentan, debeOlvidar } = require('../lib/tm')
+const { rasgoDeRuta } = require('../lib/path_stats')
 
 const T    = `"${SCHEMA}"."personaje"`
 const TPP  = `"${SCHEMA}"."personaje_pokemon"`
@@ -15,6 +16,7 @@ const TPPM = `"${SCHEMA}"."personaje_pokemon_moves"`
 const TEQ  = `"${SCHEMA}"."personaje_equipo"`
 const TUP  = `"${SCHEMA}"."usuarios_partida"`
 const TI   = `"${SCHEMA}"."items"`
+const TPPB = `"${SCHEMA}"."personaje_path_bonus"`
 const TTM  = `"${SCHEMA}"."TM"`
 const TMOV = `"${SCHEMA}"."moves"`
 const TDEX = `"${SCHEMA}"."pokemon"`
@@ -115,18 +117,42 @@ const usar = async (id_personaje, id_equipo, user_id, body) => transaction(async
                           personaje_pokemon_moves_current_pp, personaje_pokemon_moves_max_pp)
      VALUES ($1, $2, $3, $3)`, [tm.move.move_id, idpp, Number(tm.move.move_pp) || 0])
 
+  // Poké Mentor nv 2: cada TM aguanta dos usos. El primero solo se anota en
+  // personaje_path_bonus (tipo 'tm_uses', llave = la fila de la mochila); el
+  // segundo borra la nota y gasta la unidad.
+  const run = (t, q) => client.query(t, q)
+  let aguanta = false
+  if (await rasgoDeRuta(id_personaje, 'tm_double_use', 'trainer', run)) {
+    const { rowCount: yaUsado } = await client.query(
+      `DELETE FROM ${TPPB} WHERE personaje_path_bonus_personaje_id = $1
+          AND lower(personaje_path_bonus_type) = 'tm_uses' AND personaje_path_bonus_llave = $2`,
+      [id_personaje, String(id_equipo)])
+    if (!yaUsado) {
+      await client.query(
+        `INSERT INTO ${TPPB} (personaje_path_bonus_personaje_id, personaje_path_bonus_type,
+                              personaje_path_bonus_llave, personaje_path_bonus_value,
+                              personaje_path_bonus_target, personaje_path_bonus_level)
+         VALUES ($1, 'tm_uses', $2, '1', 'trainer', 2)`, [id_personaje, String(id_equipo)])
+      aguanta = true
+    }
+  }
+
   // El TM se gasta: la fila se queda en 0 como con los demás items de la mochila
-  await client.query(
-    `UPDATE ${TEQ} SET personaje_equipo_cantidad = personaje_equipo_cantidad - 1
-      WHERE id_personaje_equipo = $1 AND personaje_equipo_cantidad > 0`, [id_equipo])
+  if (!aguanta) {
+    await client.query(
+      `UPDATE ${TEQ} SET personaje_equipo_cantidad = personaje_equipo_cantidad - 1
+        WHERE id_personaje_equipo = $1 AND personaje_equipo_cantidad > 0`, [id_equipo])
+  }
 
   const pokemon = p.pokemon_apodo || p.pokemon_name
   const tmTxt = `TM${String(tm.numero).padStart(3, '0')}`
   const texto = `${tm.item.nombre_personaje || 'Un entrenador'} usó el ${tmTxt} con ${pokemon}: aprendió ${tm.move.move_name}`
     + (olvidado ? ` y olvidó ${olvidado}.` : '.')
+    + (aguanta ? ' El TM aguanta un uso más (Poké Mentor).' : '')
   return {
     texto, aprendido: tm.move.move_name, olvidado, pokemon, id_personaje_pokemon: idpp,
-    cantidad: Number(tm.item.cantidad) - 1,
+    cantidad: Number(tm.item.cantidad) - (aguanta ? 0 : 1),
+    tm_aguanta: aguanta,
   }
 })
 

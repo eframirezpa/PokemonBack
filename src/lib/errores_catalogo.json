@@ -1,0 +1,970 @@
+{
+  "ENDPOINT_NO_ENCONTRADO": {
+    "es": "Endpoint no encontrado",
+    "en": "Endpoint not found"
+  },
+  "JSON_INVALIDO": {
+    "es": "JSON inválido",
+    "en": "Invalid JSON"
+  },
+  "ARCHIVO_CONTENIDO_DEMASIADO_GRANDE": {
+    "es": "El archivo o el contenido es demasiado grande",
+    "en": "The file or content is too large"
+  },
+  "ERROR_INTERNO_SERVIDOR": {
+    "es": "Error interno del servidor",
+    "en": "Internal server error"
+  },
+  "ABILITY_NO_ENCONTRADA": {
+    "es": "Ability no encontrada",
+    "en": "Ability not found"
+  },
+  "TIPO_ARMADURA_NO_ENCONTRADO": {
+    "es": "Tipo de armadura no encontrado",
+    "en": "Armor type not found"
+  },
+  "CUENTA_AUN_NO_ESTA_ACTIVA": {
+    "es": "Tu cuenta aún no está activa: abre el enlace que te llegó al correo para confirmarla.",
+    "en": "Your account isn't active yet: open the link we emailed you to confirm it."
+  },
+  "ESE_USUARIO_CORREO_EXISTE": {
+    "es": "Ese usuario o correo ya existe.",
+    "en": "That username or email already exists."
+  },
+  "BACKGROUND_NO_ENCONTRADO": {
+    "es": "Background no encontrado",
+    "en": "Background not found"
+  },
+  "BOND_NO_ENCONTRADO": {
+    "es": "Bond no encontrado",
+    "en": "Bond not found"
+  },
+  "PARTIDA_NO_ENCONTRADA": {
+    "es": "Partida no encontrada",
+    "en": "Game not found"
+  },
+  "CAPTURA_AUTOMATICA_ESTA_APAGADA_DECIDE": {
+    "es": "La captura automática está apagada: decide el máster",
+    "en": "Automatic capture is off: the master decides"
+  },
+  "ESE_PERSONAJE_NO_TUYO_NO": {
+    "es": "Ese personaje no es tuyo o no está en esta partida",
+    "en": "That character isn't yours or isn't in this game"
+  },
+  "ESE_POKEMON_NO_ESTA_CAMPO": {
+    "es": "Ese Pokémon ya no está en el campo",
+    "en": "That Pokémon is no longer on the field"
+  },
+  "ESE_POKEMON_ESTA_DENTRO_POKEBOLA": {
+    "es": "Ese Pokémon está dentro de una pokébola",
+    "en": "That Pokémon is inside a Poké Ball"
+  },
+  "NO_PUEDE_ATRAPAR_POKEMON_DEBILITADO": {
+    "es": "No se puede atrapar un Pokémon debilitado",
+    "en": "A fainted Pokémon can't be caught"
+  },
+  "NO_TE_QUEDAN_POKEBOLAS_ESE": {
+    "es": "No te quedan pokébolas de ese tipo",
+    "en": "You have no Poké Balls of that kind left"
+  },
+  "RUTA_NO_DA_BONO_CAPTURE": {
+    "es": "Tu ruta no da el bono del Capture Styler",
+    "en": "Your path doesn't give the Capture Styler bonus"
+  },
+  "D20_TIENE_ESTAR_ENTRE_1": {
+    "es": "El d20 tiene que estar entre 1 y 20",
+    "en": "The d20 must be between 1 and 20"
+  },
+  "NO_PUDO_LANZAR_POKEBOLA": {
+    "es": "No se pudo lanzar la pokébola",
+    "en": "The Poké Ball couldn't be thrown"
+  },
+  "PERSONAJE_NO_ENCONTRADO": {
+    "es": "Personaje no encontrado",
+    "en": "Character not found"
+  },
+  "HAY_ELEGIR_MENOS_UNO": {
+    "es": "Hay que elegir al menos a uno",
+    "en": "Choose at least one"
+  },
+  "SIN_PUNTOS_VIDA_NO_PUEDE": {
+    "es": "Sin puntos de vida no se puede descansar: {{r_omitidos_join}}",
+    "en": "Can't rest without hit points: {{r_omitidos_join}}"
+  },
+  "NO_ENCONTRADO": {
+    "es": "No encontrado",
+    "en": "Not found"
+  },
+  "NO_HAY_TANTOS_DADOS_GOLPE": {
+    "es": "No hay tantos dados de golpe",
+    "en": "There aren't that many hit dice"
+  },
+  "TIRADA_DEBE_ESTAR_ENTRE": {
+    "es": "La tirada debe estar entre {{r_min}} y {{r_max}}",
+    "en": "The roll must be between {{r_min}} and {{r_max}}"
+  },
+  "FALTAN_NOMBRE_OBJETIVO_EFECTO": {
+    "es": "Faltan el nombre o el objetivo del efecto",
+    "en": "The effect's name or target is missing"
+  },
+  "HAY_DEMASIADOS_EFECTOS_ACTIVOS_QUITA": {
+    "es": "Hay demasiados efectos activos: quita alguno",
+    "en": "Too many active effects: remove one"
+  },
+  "ESE_EFECTO_NO_EXISTE_NO": {
+    "es": "Ese efecto no existe o no lo pusiste tú",
+    "en": "That effect doesn't exist or you didn't add it"
+  },
+  "POKEMON_NO_ENCONTRADO": {
+    "es": "Pokémon no encontrado",
+    "en": "Pokémon not found"
+  },
+  "ESA_EVOLUCION_NO_CORRESPONDE_ESTE": {
+    "es": "Esa evolución no corresponde a este Pokémon",
+    "en": "That evolution doesn't belong to this Pokémon"
+  },
+  "ESTA_EVOLUCION_TIENE_EFECTO_ESPECIAL": {
+    "es": "Esta evolución tiene un efecto especial que debe resolver el DM",
+    "en": "This evolution has a special effect the DM must resolve"
+  },
+  "NO_CUMPLEN_CONDICIONES_EVOLUCION": {
+    "es": "No se cumplen las condiciones de la evolución",
+    "en": "The evolution's conditions aren't met"
+  },
+  "FALTA_DM_CONFIRME_ALGUNA_CONDICION": {
+    "es": "Falta que el DM confirme alguna condición",
+    "en": "The DM still has to confirm a condition"
+  },
+  "ELIGE_HABILIDAD_FORMA_EVOLUCIONADA": {
+    "es": "Elige una habilidad de la forma evolucionada",
+    "en": "Choose an ability of the evolved form"
+  },
+  "PRIMERO_APLICA_MEJORAS_SUBIDA_NIVEL": {
+    "es": "Primero aplica las mejoras de subida de nivel",
+    "en": "Apply the level-up improvements first"
+  },
+  "ESTA_EVOLUCION_NO_DEJA_APARTAR": {
+    "es": "Esta evolución no deja apartar puntos para un feat",
+    "en": "This evolution doesn't let you set points aside for a feat"
+  },
+  "PUNTOS_DEBEN_SER_ENTEROS_POSITIVOS": {
+    "es": "Los puntos deben ser enteros positivos",
+    "en": "Points must be positive whole numbers"
+  },
+  "NO_PUEDEN_PONER_MAS_4": {
+    "es": "No se pueden poner más de 4 puntos en un mismo stat",
+    "en": "You can't put more than 4 points in one stat"
+  },
+  "NINGUN_STAT_PUEDE_PASAR": {
+    "es": "Ningún stat puede pasar de {{r_tope_20}}",
+    "en": "No stat can go above {{r_tope_20}}"
+  },
+  "REPARTO_PUNTOS_NO_VALIDO": {
+    "es": "Reparto de puntos no válido",
+    "en": "Invalid point distribution"
+  },
+  "ELIGE_ENTRE_1_MOVIMIENTOS_SABE": {
+    "es": "Elige entre 1 y {{r_max_4}} movimientos de los que sabe o de su forma nueva",
+    "en": "Choose between 1 and {{r_max_4}} moves it knows or from its new form"
+  },
+  "FEAT_NO_ENCONTRADO": {
+    "es": "Feat no encontrado",
+    "en": "Feat not found"
+  },
+  "BONO_NO_ENCONTRADO": {
+    "es": "Bono no encontrado",
+    "en": "Bonus not found"
+  },
+  "ITEM_NO_ENCONTRADO": {
+    "es": "Item no encontrado",
+    "en": "Item not found"
+  },
+  "NOMBRE_OBLIGATORIO": {
+    "es": "El nombre es obligatorio",
+    "en": "The name is required"
+  },
+  "TIPO_ITEM_INVALIDO": {
+    "es": "Tipo de item inválido",
+    "en": "Invalid item type"
+  },
+  "PRECIO_DEBE_SER_NUMERO": {
+    "es": "El precio debe ser un número",
+    "en": "The price must be a number"
+  },
+  "DESCRIPCION_OBLIGATORIA": {
+    "es": "La descripción es obligatoria",
+    "en": "The description is required"
+  },
+  "NO_PUDO_CREAR_ITEM": {
+    "es": "No se pudo crear el item",
+    "en": "The item couldn't be created"
+  },
+  "NO_PUDO_EDITAR_ITEM": {
+    "es": "No se pudo editar el item",
+    "en": "The item couldn't be edited"
+  },
+  "NO_PUDO_BORRAR_ITEM": {
+    "es": "No se pudo borrar el item",
+    "en": "The item couldn't be deleted"
+  },
+  "HAY_POKEMON_CAMPO": {
+    "es": "Ya hay {{svc_MAX_POKEMON}} Pokémon en el campo",
+    "en": "There are already {{svc_MAX_POKEMON}} Pokémon on the field"
+  },
+  "ESE_POKEMON_NO_TUYO_ESTA": {
+    "es": "Ese Pokémon no es tuyo o ya está en el campo",
+    "en": "That Pokémon isn't yours or is already on the field"
+  },
+  "HAY_NPC_CAMPO": {
+    "es": "Ya hay {{svc_MAX_NPC}} NPC en el campo",
+    "en": "There are already {{svc_MAX_NPC}} NPCs on the field"
+  },
+  "ESE_NPC_NO_TUYO_ESTA": {
+    "es": "Ese NPC no es tuyo o ya está en el campo",
+    "en": "That NPC isn't yours or is already on the field"
+  },
+  "ESE_TIPO_NPC_VA_NIVEL": {
+    "es": "Ese tipo de NPC va del nivel {{rango_min}} al {{rango_max}}",
+    "en": "That NPC type goes from level {{rango_min}} to {{rango_max}}"
+  },
+  "ESE_TIPO_NPC_NO_EXISTE": {
+    "es": "Ese tipo de NPC no existe",
+    "en": "That NPC type doesn't exist"
+  },
+  "NPC_NO_ENCONTRADO": {
+    "es": "NPC no encontrado",
+    "en": "NPC not found"
+  },
+  "APODO_OBLIGATORIO": {
+    "es": "El apodo es obligatorio",
+    "en": "The nickname is required"
+  },
+  "ELIGE_TIPO_NPC_VALIDO": {
+    "es": "Elige un tipo de NPC válido",
+    "en": "Choose a valid NPC type"
+  },
+  "CINTURON_TIENE_6_POKEMON": {
+    "es": "El cinturón ya tiene 6 Pokémon",
+    "en": "The belt already has 6 Pokémon"
+  },
+  "POKEMON_TIENE_ESE_RASGO": {
+    "es": "El Pokémon ya tiene ese rasgo",
+    "en": "The Pokémon already has that feat"
+  },
+  "RASGO_NO_ENCONTRADO": {
+    "es": "Rasgo no encontrado",
+    "en": "Feat not found"
+  },
+  "MOVE_NO_ENCONTRADO": {
+    "es": "Move no encontrado",
+    "en": "Move not found"
+  },
+  "NATURALEZA_NO_ENCONTRADA": {
+    "es": "Naturaleza no encontrada",
+    "en": "Nature not found"
+  },
+  "NOTA_NO_ENCONTRADA": {
+    "es": "Nota no encontrada",
+    "en": "Note not found"
+  },
+  "ORIGEN_NO_ENCONTRADO": {
+    "es": "Origen no encontrado",
+    "en": "Origin not found"
+  },
+  "COORDENADAS_FUERA_MAPA": {
+    "es": "Coordenadas fuera del mapa",
+    "en": "Coordinates outside the map"
+  },
+  "INDICA_CASILLA_CAMBIAR": {
+    "es": "Indica qué casilla cambiar",
+    "en": "Say which box to change"
+  },
+  "NO_HAY_COMBATE_CURSO_PARTICIPES": {
+    "es": "No hay un combate en curso en el que participes",
+    "en": "There's no ongoing combat you're part of"
+  },
+  "NO_HAY_QUIEN_PEDIRLE_INICIATIVA": {
+    "es": "No hay a quién pedirle iniciativa",
+    "en": "There's no one to ask for initiative"
+  },
+  "DADO_DEBE_SER_NUMERO_ENTRE": {
+    "es": "El dado debe ser un número entre 1 y 20",
+    "en": "The die must be a number between 1 and 20"
+  },
+  "NO_HAY_TIRADA_INICIATIVA_ABIERTA": {
+    "es": "No hay una tirada de iniciativa abierta",
+    "en": "There's no open initiative roll"
+  },
+  "NO_ESTAS_ESTA_RONDA": {
+    "es": "No estás en esta ronda",
+    "en": "You're not in this round"
+  },
+  "NO_HAY_COMBATE_CURSO": {
+    "es": "No hay un combate en curso",
+    "en": "There's no ongoing combat"
+  },
+  "NO_TURNO": {
+    "es": "No es tu turno",
+    "en": "It's not your turn"
+  },
+  "FALTA_QUIEN_INTERCAMBIAR": {
+    "es": "Falta con quién intercambiar",
+    "en": "Missing who to swap with"
+  },
+  "NO_HAY_RONDA_INICIATIVA": {
+    "es": "No hay una ronda de iniciativa",
+    "en": "There's no initiative round"
+  },
+  "COMBATE_EMPEZO": {
+    "es": "El combate ya empezó",
+    "en": "Combat has already started"
+  },
+  "NO_PUEDES_INTERCAMBIAR_CONTIGO_MISMO": {
+    "es": "No puedes intercambiar contigo mismo",
+    "en": "You can't swap with yourself"
+  },
+  "ALGUNO_DOS_NO_ESTA_ESTA": {
+    "es": "Alguno de los dos no está en esta ronda",
+    "en": "One of the two isn't in this round"
+  },
+  "NO_PUEDE_INTERCAMBIAR_MASTER": {
+    "es": "No se puede intercambiar con el máster",
+    "en": "You can't swap with the master"
+  },
+  "DOS_TIENEN_HABER_TIRADO": {
+    "es": "Los dos tienen que haber tirado ya",
+    "en": "Both must have rolled already"
+  },
+  "NINGUNO_DOS_TIENE_ALERT_ALERT": {
+    "es": "Ninguno de los dos tiene Alert o Alert Pokemon",
+    "en": "Neither has Alert or Alert Pokemon"
+  },
+  "ESE_INTERCAMBIO_USO_ESTA_RONDA": {
+    "es": "Ese intercambio ya se usó esta ronda",
+    "en": "That swap was already used this round"
+  },
+  "PATH_NO_ENCONTRADO": {
+    "es": "Path no encontrado",
+    "en": "Path not found"
+  },
+  "NO_ESTAS_ESA_PARTIDA": {
+    "es": "No estás en esa partida",
+    "en": "You're not in that game"
+  },
+  "ESTE_ITEM_NO_TM": {
+    "es": "Este item no es un TM",
+    "en": "This item isn't a TM"
+  },
+  "ELIGE_UNO_POKEMON": {
+    "es": "Elige uno de tus Pokémon",
+    "en": "Choose one of your Pokémon"
+  },
+  "ESE_POKEMON_NO_PUEDE_APRENDER": {
+    "es": "Ese Pokémon no puede aprender este TM",
+    "en": "That Pokémon can't learn this TM"
+  },
+  "ESE_POKEMON_SABE_ESE_MOVIMIENTO": {
+    "es": "Ese Pokémon ya sabe ese movimiento",
+    "en": "That Pokémon already knows that move"
+  },
+  "ELIGE_MOVIMIENTO_OLVIDAR": {
+    "es": "Elige qué movimiento olvidar",
+    "en": "Choose which move to forget"
+  },
+  "RUTA_NO_TIENE_ESE_RASGO": {
+    "es": "Tu ruta no tiene ese rasgo",
+    "en": "Your path doesn't have that feature"
+  },
+  "NO_TE_QUEDAN_USOS": {
+    "es": "No te quedan usos",
+    "en": "You have no uses left"
+  },
+  "OBJETIVO_NO_VALIDO": {
+    "es": "Objetivo no válido",
+    "en": "Invalid target"
+  },
+  "POKEMON_DEBILITADO_SOLO_PUEDE_LEVANTAR": {
+    "es": "Un Pokémon debilitado solo se puede levantar con un Revive",
+    "en": "A fainted Pokémon can only be brought back with a Revive"
+  },
+  "ELIGE_ESTADO_NO_VOLATIL_TENGA": {
+    "es": "Elige un estado no volátil que tenga el Pokémon",
+    "en": "Choose a non-volatile condition the Pokémon has"
+  },
+  "TIRADA_NO_VALIDA": {
+    "es": "Tirada no válida",
+    "en": "Invalid roll"
+  },
+  "ESTE_ITEM_NO_CURA_HP": {
+    "es": "Este item no cura HP de forma automática",
+    "en": "This item doesn't restore HP automatically"
+  },
+  "ESTE_ITEM_SOLO_USA_SOBRE": {
+    "es": "Este item solo se usa sobre un Pokémon debilitado",
+    "en": "This item is only used on a fainted Pokémon"
+  },
+  "ELIGE_MOVIMIENTO_POKEMON": {
+    "es": "Elige un movimiento del Pokémon",
+    "en": "Choose one of the Pokémon's moves"
+  },
+  "ESE_SER_VIVO_NO_TIENE": {
+    "es": "Ese ser vivo no tiene un estado que este item pueda curar",
+    "en": "That creature has no condition this item can cure"
+  },
+  "ELIGE_ESTADO_CURAR": {
+    "es": "Elige qué estado curar",
+    "en": "Choose which condition to cure"
+  },
+  "ESE_POKEMON_TIENE_TODOS_PP": {
+    "es": "Ese Pokémon ya tiene todos los PP",
+    "en": "That Pokémon already has full PP"
+  },
+  "NARRATIVA_NO_PERMITE_HACER_ESTO": {
+    "es": "La narrativa no permite hacer esto en este momento.",
+    "en": "The story doesn't allow this right now."
+  },
+  "CINTURON_TIENE_POKEMON": {
+    "es": "El cinturón ya tiene {{result_slots}} Pokémon",
+    "en": "The belt already has {{result_slots}} Pokémon"
+  },
+  "CANTIDAD_INVALIDA": {
+    "es": "Cantidad inválida",
+    "en": "Invalid amount"
+  },
+  "POKEMON_ESTA_NIVEL_MAXIMO": {
+    "es": "El Pokémon ya está en el nivel máximo",
+    "en": "The Pokémon is already at max level"
+  },
+  "NO_HAY_MARGEN_EXPERIENCIA_AGREGAR": {
+    "es": "No hay margen de experiencia para agregar",
+    "en": "There's no room to add experience"
+  },
+  "MAXIMO_AGREGAR": {
+    "es": "El máximo a agregar es {{result_max}}",
+    "en": "The most you can add is {{result_max}}"
+  },
+  "ESTE_PERSONAJE_RECIBIO_POKEMON_INICIAL": {
+    "es": "Este personaje ya recibió su Pokémon inicial",
+    "en": "This character already received its starter Pokémon"
+  },
+  "RECURSO_NO_ENCONTRADO": {
+    "es": "Recurso no encontrado",
+    "en": "Resource not found"
+  },
+  "NO_QUEDAN_PUNTOS_SUFICIENTES": {
+    "es": "No quedan puntos suficientes",
+    "en": "Not enough points left"
+  },
+  "NO_QUEDAN_PUNTOS": {
+    "es": "No quedan puntos",
+    "en": "No points left"
+  },
+  "NO_TIENE_ESA_MEJORA": {
+    "es": "No tiene esa mejora",
+    "en": "It doesn't have that improvement"
+  },
+  "NO_QUEDAN_DADOS_GOLPE": {
+    "es": "No quedan dados de golpe",
+    "en": "No hit dice left"
+  },
+  "SOLO_PUEDE_SUBIR_BAJAR_NIVEL": {
+    "es": "Solo se puede subir o bajar un nivel",
+    "en": "You can only go up or down one level"
+  },
+  "SOLO_PUEDEN_AGREGAR_FEATS_TIPO": {
+    "es": "Solo se pueden agregar feats de tipo General u Origin",
+    "en": "Only General or Origin feats can be added"
+  },
+  "PERSONAJE_TIENE_ESE_RASGO": {
+    "es": "El personaje ya tiene ese rasgo",
+    "en": "The character already has that feat"
+  },
+  "DEBES_COMPLETAR_ELECCIONES_RASGO_ATRIBUTOS": {
+    "es": "Debes completar las elecciones del rasgo (atributos/habilidades)",
+    "en": "You must complete the feat's choices (ability scores/skills)"
+  },
+  "PERSONAJE_NO_CUMPLE_PREREQUISITOS_RASGO": {
+    "es": "El personaje no cumple los prerequisitos del rasgo",
+    "en": "The character doesn't meet the feat's prerequisites"
+  },
+  "DEBES_ELEGIR_TERRENO": {
+    "es": "Debes elegir un terreno",
+    "en": "You must choose a terrain"
+  },
+  "ESPECIALIZACION_NO_ENCONTRADA": {
+    "es": "Especialización no encontrada",
+    "en": "Specialization not found"
+  },
+  "PERSONAJE_TIENE_ESA_ESPECIALIZACION": {
+    "es": "El personaje ya tiene esa especialización",
+    "en": "The character already has that specialization"
+  },
+  "ESE_RASGO_OTORGAN_ORIGEN_BACKGROUND": {
+    "es": "Ese rasgo lo otorgan el origen o el background y no se puede quitar",
+    "en": "That feat comes from the origin or background and can't be removed"
+  },
+  "NO_TIENES_SUFICIENTES_POKEDOLLARS": {
+    "es": "No tienes suficientes pokédollars",
+    "en": "You don't have enough pokédollars"
+  },
+  "MAXIMO_AGREGAR_2": {
+    "es": "El máximo a agregar es {{result_max_toLocaleString}} ₽",
+    "en": "The most you can add is {{result_max_toLocaleString}} ₽"
+  },
+  "NO_PUEDES_SUPERAR": {
+    "es": "No puedes superar {{result_max_toLocaleString}} ₽",
+    "en": "You can't go over {{result_max_toLocaleString}} ₽"
+  },
+  "SOLO_MASTER": {
+    "es": "Solo el máster",
+    "en": "Master only"
+  },
+  "NO_ESTAS_ASOCIADO_ESTA_PARTIDA": {
+    "es": "No estás asociado a esta partida",
+    "en": "You're not part of this game"
+  },
+  "FALTAN_ELECCIONES_FEAT_SKILLED": {
+    "es": "Faltan las elecciones del feat Skilled",
+    "en": "The Skilled feat's choices are missing"
+  },
+  "FALTA_ELEGIR_ESPECIALIDAD": {
+    "es": "Falta elegir la especialidad",
+    "en": "The specialty hasn't been chosen"
+  },
+  "FALTA_ELEGIR_TERRENO_RASGO": {
+    "es": "Falta elegir el terreno del rasgo",
+    "en": "The feat's terrain hasn't been chosen"
+  },
+  "MOVIMIENTO_NO_ENCONTRADO": {
+    "es": "Movimiento no encontrado",
+    "en": "Move not found"
+  },
+  "NO_TIENE_SUFICIENTES_PP": {
+    "es": "No tiene suficientes PP",
+    "en": "Not enough PP"
+  },
+  "APODO_NO_PUEDE_ESTAR_VACIO": {
+    "es": "El apodo no puede estar vacío",
+    "en": "The nickname can't be empty"
+  },
+  "RUTA_NO_DA_SEGUNDA_PASIVA": {
+    "es": "Tu ruta no da una segunda pasiva",
+    "en": "Your path doesn't give a second passive"
+  },
+  "TIENE_DOS_PASIVAS": {
+    "es": "Ya tiene sus dos pasivas",
+    "en": "It already has its two passives"
+  },
+  "ESA_HABILIDAD_NO_ESPECIE": {
+    "es": "Esa habilidad no es de su especie",
+    "en": "That ability isn't from its species"
+  },
+  "RUTA_NO_DA_COMPANERO": {
+    "es": "Tu ruta no da un compañero",
+    "en": "Your path doesn't give a companion"
+  },
+  "ELEGISTE_COMPANERO_CAMBIA_TRAS_DESCANSO": {
+    "es": "Ya elegiste compañero; se cambia tras un descanso largo",
+    "en": "You already chose a companion; it changes after a long rest"
+  },
+  "RUTA_NO_TIENE_ESA_ELECCION": {
+    "es": "Tu ruta no tiene esa elección",
+    "en": "Your path doesn't have that choice"
+  },
+  "ELEGISTE_NO_PUEDE_CAMBIAR": {
+    "es": "Ya elegiste {{r_elegido}}: no se puede cambiar",
+    "en": "You already chose {{r_elegido}}: it can't be changed"
+  },
+  "TIENE_SER_TIPO_ESPECIALIZACIONES": {
+    "es": "Tiene que ser el tipo de una de tus especializaciones",
+    "en": "It must be the type of one of your specializations"
+  },
+  "RUTA_ENTRENADOR_NO_DA_SKILL": {
+    "es": "La ruta del entrenador no da una skill a sus Pokémon",
+    "en": "The trainer's path doesn't give its Pokémon a skill"
+  },
+  "PERSONAJE_DESTINO_NO_ENCONTRADO": {
+    "es": "Personaje destino no encontrado",
+    "en": "Target character not found"
+  },
+  "DESTINO_MISMO_ENTRENADOR": {
+    "es": "El destino es el mismo entrenador",
+    "en": "The target is the same trainer"
+  },
+  "DETALLE_NO_ENCONTRADO": {
+    "es": "Detalle no encontrado",
+    "en": "Detail not found"
+  },
+  "MEJORA_NO_ENCONTRADA_APLICADA": {
+    "es": "Mejora no encontrada o ya aplicada",
+    "en": "Improvement not found or already applied"
+  },
+  "PRIMERO_CONFIRMA_NIVEL": {
+    "es": "Primero confirma el nivel {{r_lvl}}",
+    "en": "Confirm level {{r_lvl}} first"
+  },
+  "TIRADA_DEBE_ESTAR_ENTRE_1": {
+    "es": "La tirada debe estar entre 1 y {{r_max}}",
+    "en": "The roll must be between 1 and {{r_max}}"
+  },
+  "DEBES_ELEGIR_TERRENO_RASGO": {
+    "es": "Debes elegir un terreno para el rasgo",
+    "en": "You must choose a terrain for the feat"
+  },
+  "DEBES_ELEGIR_RASGO": {
+    "es": "Debes elegir un rasgo",
+    "en": "You must choose a feat"
+  },
+  "DEBES_ELEGIR_CARACTERISTICA": {
+    "es": "Debes elegir una característica",
+    "en": "You must choose an ability score"
+  },
+  "ELIGE_ESPECIALIZACION_NO_TENGAS": {
+    "es": "Elige una especialización que no tengas",
+    "en": "Choose a specialization you don't have"
+  },
+  "ELIGE_SALVACION_NO_SEAS_PROFICIENTE": {
+    "es": "Elige una salvación en la que no seas proficiente",
+    "en": "Choose a save you're not proficient in"
+  },
+  "ELIGE_RUTA_VALIDA": {
+    "es": "Elige una ruta válida",
+    "en": "Choose a valid path"
+  },
+  "PRIMERO_DEBES_ELEGIR_RUTA_NIVEL": {
+    "es": "Primero debes elegir tu ruta (nivel 2)",
+    "en": "You must choose your path first (level 2)"
+  },
+  "ELIGE_ESPECIALIZACION_NO_TENGAS_RASGO": {
+    "es": "Elige una especialización que no tengas para el rasgo de ruta",
+    "en": "Choose a specialization you don't have for the path feature"
+  },
+  "DEBES_ELEGIR_EXACTAMENTE_HABILIDAD_RASGO": {
+    "es": "Debes elegir exactamente {{r_cuantas}} habilidad(es) para el rasgo de ruta",
+    "en": "You must choose exactly {{r_cuantas}} skill(s) for the path feature"
+  },
+  "ESTE_POKEMON_NO_TIENE_FEAT": {
+    "es": "Este Pokémon no tiene un feat de evolución pendiente",
+    "en": "This Pokémon has no pending evolution feat"
+  },
+  "NO_TIENES_ESE_ITEM_MOCHILA": {
+    "es": "No tienes ese item en la mochila",
+    "en": "You don't have that item in your bag"
+  },
+  "POKEMON_LLEVA_OBJETO": {
+    "es": "El Pokémon ya lleva un objeto",
+    "en": "The Pokémon is already holding an item"
+  },
+  "OBJETO_EQUIPADO_NO_ENCONTRADO": {
+    "es": "Objeto equipado no encontrado",
+    "en": "Held item not found"
+  },
+  "POKEMON_NO_ENCONTRADO_2": {
+    "es": "Pokemon no encontrado",
+    "en": "Pokemon not found"
+  },
+  "NIVEL_EXPERIENCIA_NO_ENCONTRADO": {
+    "es": "Nivel de experiencia no encontrado",
+    "en": "Experience level not found"
+  },
+  "NIVEL_NO_ENCONTRADO": {
+    "es": "Nivel no encontrado",
+    "en": "Level not found"
+  },
+  "SKILL_NO_ENCONTRADA": {
+    "es": "Skill no encontrada",
+    "en": "Skill not found"
+  },
+  "TERRENO_NO_VALIDO": {
+    "es": "Terreno no válido",
+    "en": "Invalid terrain"
+  },
+  "NO_ENCONTRADO_ESTA_PARTIDA": {
+    "es": "No encontrado en esta partida",
+    "en": "Not found in this game"
+  },
+  "TM_NO_ENCONTRADO": {
+    "es": "TM no encontrado",
+    "en": "TM not found"
+  },
+  "NIVEL_ENTRENADOR_NO_ENCONTRADO": {
+    "es": "Nivel de entrenador no encontrado",
+    "en": "Trainer level not found"
+  },
+  "REQUISITO_NO_ENCONTRADO": {
+    "es": "Requisito no encontrado",
+    "en": "Requirement not found"
+  },
+  "TOTAL_INVALIDO": {
+    "es": "total inválido",
+    "en": "invalid total"
+  },
+  "MASTERS_SOLO_ADMINISTRAN_DESDE_BASE": {
+    "es": "Los másters solo se administran desde la base de datos",
+    "en": "Masters are only managed from the database"
+  },
+  "USUARIO_NO_ENCONTRADO": {
+    "es": "Usuario no encontrado",
+    "en": "User not found"
+  },
+  "NOMBRE_USUARIO_EXISTE": {
+    "es": "El nombre de usuario ya existe",
+    "en": "The username already exists"
+  },
+  "USER_ID_REQUERIDO": {
+    "es": "user_id es requerido",
+    "en": "user_id is required"
+  },
+  "USUARIO_PERTENECE_ESTA_PARTIDA": {
+    "es": "El usuario ya pertenece a esta partida",
+    "en": "The user already belongs to this game"
+  },
+  "RELACION_NO_ENCONTRADA": {
+    "es": "Relación no encontrada",
+    "en": "Relation not found"
+  },
+  "PROPIEDAD_ARMA_NO_ENCONTRADA": {
+    "es": "Propiedad de arma no encontrada",
+    "en": "Weapon property not found"
+  },
+  "TIPO_ARMA_NO_ENCONTRADO": {
+    "es": "Tipo de arma no encontrado",
+    "en": "Weapon type not found"
+  },
+  "ESE_PERSONAJE_POKEMON_NO_TUYO": {
+    "es": "Ese personaje o Pokémon no es tuyo en esta partida",
+    "en": "That character or Pokémon isn't yours in this game"
+  },
+  "TIPO_INTERVENCION_INVALIDO": {
+    "es": "Tipo de intervención inválido",
+    "en": "Invalid intervention type"
+  },
+  "MOTIVO_INVALIDO": {
+    "es": "Motivo inválido",
+    "en": "Invalid reason"
+  },
+  "ESTE_POKEMON_NO_TIENE_EXPERIENCIA": {
+    "es": "Este Pokémon no tiene experiencia calculable (SR variable): a criterio del DM",
+    "en": "This Pokémon has no computable experience (variable SR): at the DM's discretion"
+  },
+  "ESA_EXPERIENCIA_RESOLVIO": {
+    "es": "Esa experiencia ya se resolvió",
+    "en": "That experience was already resolved"
+  },
+  "ELIGE_MENOS_ENTRENADOR": {
+    "es": "Elige al menos un entrenador",
+    "en": "Choose at least one trainer"
+  },
+  "HAY_ENTRENADOR_NO_ESTA_PARTIDA": {
+    "es": "Hay un entrenador que no es de esta partida",
+    "en": "One trainer isn't from this game"
+  },
+  "REPARTO_PASA_TOTAL": {
+    "es": "El reparto pasa del total",
+    "en": "The split goes over the total"
+  },
+  "ESE_POKEMON_NO_TUYO": {
+    "es": "Ese Pokémon no es tuyo",
+    "en": "That Pokémon isn't yours"
+  },
+  "REPARTO_DEBE_SUMAR_EXACTAMENTE_PARTE": {
+    "es": "El reparto debe sumar exactamente tu parte",
+    "en": "The split must add up exactly to your share"
+  },
+  "COMPLETA_PRIMERO_MEJORAS_NIVEL_ESE": {
+    "es": "Completa primero las mejoras del nivel de ese Pokémon",
+    "en": "Complete that Pokémon's level improvements first"
+  },
+  "PETICION_INVALIDA": {
+    "es": "Petición inválida",
+    "en": "Invalid request"
+  },
+  "USUARIO_DEBE_TENER_ENTRE_3": {
+    "es": "El usuario debe tener entre 3 y 30 caracteres: letras, números, espacios, punto, guion o guion bajo.",
+    "en": "The username must be 3 to 30 characters: letters, numbers, spaces, period, hyphen or underscore."
+  },
+  "ESCRIBE_CORREO_VALIDO": {
+    "es": "Escribe un correo válido.",
+    "en": "Enter a valid email."
+  },
+  "CONTRASENA_DEBE_TENER_MENOS_8": {
+    "es": "La contraseña debe tener al menos 8 caracteres.",
+    "en": "The password must be at least 8 characters."
+  },
+  "POKEMON_LLEGA_MOVIMIENTOS": {
+    "es": "El Pokémon ya llega a {{tope}} movimientos",
+    "en": "The Pokémon already has {{tope}} moves"
+  },
+  "NO_TIENES_PERMISO_ESTO": {
+    "es": "No tienes permiso para esto",
+    "en": "You don't have permission for this"
+  },
+  "SOLO_MASTER_PARTIDA": {
+    "es": "Solo el máster de la partida",
+    "en": "Only the game's master"
+  },
+  "ESA_PARTIDA_NO_TUYA": {
+    "es": "Esa partida no es tuya",
+    "en": "That game isn't yours"
+  },
+  "TOKEN_INVALIDO_EXPIRADO": {
+    "es": "Token inválido o expirado",
+    "en": "Invalid or expired token"
+  },
+  "SIN_PERMISOS_SUFICIENTES": {
+    "es": "Sin permisos suficientes",
+    "en": "Insufficient permissions"
+  },
+  "SOLO_ACEPTAN_IMAGENES_PNG_JPG": {
+    "es": "Solo se aceptan imágenes PNG, JPG, WEBP o GIF",
+    "en": "Only PNG, JPG, WEBP or GIF images are accepted"
+  },
+  "NO_PUDO_TRANSFERIR_POKEMON_ATRAPADO": {
+    "es": "No se pudo transferir el Pokémon atrapado: {{transferencia_error}}",
+    "en": "The caught Pokémon couldn't be transferred: {{transferencia_error}}"
+  },
+  "NO_PUDO_ENVIAR_CORREO_INTENTALO": {
+    "es": "No se pudo enviar el correo. Inténtalo de nuevo en unos minutos.",
+    "en": "The email couldn't be sent. Try again in a few minutes."
+  },
+  "ESE_NOMBRE_USUARIO_EXISTE": {
+    "es": "Ese nombre de usuario ya existe.",
+    "en": "That username already exists."
+  },
+  "ESE_CORREO_ESTA_ASOCIADO_CUENTA": {
+    "es": "Ese correo ya está asociado a una cuenta.",
+    "en": "That email is already linked to an account."
+  },
+  "ENLACE_NO_VALIDO": {
+    "es": "El enlace no es válido.",
+    "en": "The link isn't valid."
+  },
+  "ESTE_ENLACE_USO": {
+    "es": "Este enlace ya se usó.",
+    "en": "This link was already used."
+  },
+  "ENLACE_VENCIO_PIDE_UNO_NUEVO": {
+    "es": "El enlace venció. Pide uno nuevo.",
+    "en": "The link expired. Request a new one."
+  },
+  "ESE_CORREO_QUEDO_ASOCIADO_OTRA": {
+    "es": "Ese correo ya quedó asociado a otra cuenta.",
+    "en": "That email is now linked to another account."
+  },
+  "ESCRIBE_USUARIO_CORREO": {
+    "es": "Escribe tu usuario o tu correo.",
+    "en": "Enter your username or email."
+  },
+  "USUARIO_NO_ENCONTRADO_2": {
+    "es": "Usuario no encontrado.",
+    "en": "User not found."
+  },
+  "IDIOMA_NO_VALIDO": {
+    "es": "Idioma no válido.",
+    "en": "Invalid language."
+  },
+  "CONTRASENA_ACTUAL_NO_CORRECTA": {
+    "es": "La contraseña actual no es correcta.",
+    "en": "The current password is incorrect."
+  },
+  "ESE_CORREO": {
+    "es": "Ese ya es tu correo.",
+    "en": "That's already your email."
+  },
+  "ESE_CORREO_ESTA_ASOCIADO_OTRA": {
+    "es": "Ese correo ya está asociado a otra cuenta.",
+    "en": "That email is already linked to another account."
+  },
+  "ESPERA_MINUTO_ANTES_PEDIR_OTRO": {
+    "es": "Espera un minuto antes de pedir otro correo.",
+    "en": "Wait a minute before requesting another email."
+  },
+  "CONTRASENA_NUEVA_DEBE_TENER_MENOS": {
+    "es": "La contraseña nueva debe tener al menos 8 caracteres.",
+    "en": "The new password must be at least 8 characters."
+  },
+  "NO_PUEDE_BORRAR_ESTA_USO": {
+    "es": "No se puede borrar: está en uso ({{partes_join}})",
+    "en": "Can't delete: it's in use ({{partes_join}})"
+  },
+  "USER_NAME_USER_PASSWORD_SON": {
+    "es": "user_name y user_password son requeridos",
+    "en": "user_name and user_password are required"
+  },
+  "CREDENCIALES_INCORRECTAS": {
+    "es": "Credenciales incorrectas",
+    "en": "Incorrect credentials"
+  },
+  "DEBES_REPARTIR_PUNTOS": {
+    "es": "Debes repartir {{r_debe}} puntos",
+    "en": "You must distribute {{r_debe}} points"
+  },
+  "ID_FEAT_REQUERIDO": {
+    "es": "id_feat requerido",
+    "en": "id_feat required"
+  },
+  "FALTA_ID_MASTER_POKEMON": {
+    "es": "Falta id_master_pokemon",
+    "en": "Missing id_master_pokemon"
+  },
+  "FALTA_ID_MASTER_NPC": {
+    "es": "Falta id_master_npc",
+    "en": "Missing id_master_npc"
+  },
+  "ID_POKEMON_REQUERIDO": {
+    "es": "id_pokemon requerido",
+    "en": "id_pokemon required"
+  },
+  "ID_PERSONAJE_REQUERIDO": {
+    "es": "id_personaje requerido",
+    "en": "id_personaje required"
+  },
+  "FALTA_TEXTO": {
+    "es": "Falta texto",
+    "en": "Missing text"
+  },
+  "ID_PARTIDA_REQUERIDO": {
+    "es": "id_partida requerido",
+    "en": "id_partida required"
+  },
+  "ID_ARMOR_REQUERIDO": {
+    "es": "id_armor requerido",
+    "en": "id_armor required"
+  },
+  "ID_WEAPON_REQUERIDO": {
+    "es": "id_weapon requerido",
+    "en": "id_weapon required"
+  },
+  "ID_ITEM_REQUERIDO": {
+    "es": "id_item requerido",
+    "en": "id_item required"
+  },
+  "ID_SPECIALIZATION_REQUERIDO": {
+    "es": "id_specialization requerido",
+    "en": "id_specialization required"
+  },
+  "SKILL_DESCONOCIDA": {
+    "es": "Skill desconocida",
+    "en": "Unknown skill"
+  },
+  "ID_PERSONAJE_DESTINO_REQUERIDO": {
+    "es": "id_personaje_destino requerido",
+    "en": "id_personaje_destino required"
+  },
+  "DEBES_REPARTIR_EXACTAMENTE_PUNTOS": {
+    "es": "Debes repartir exactamente {{r_puntos}} puntos",
+    "en": "You must distribute exactly {{r_puntos}} points"
+  },
+  "USER_NAME_USER_PASSWORD_ROLE": {
+    "es": "user_name, user_password y role_id son requeridos",
+    "en": "user_name, user_password and role_id are required"
+  },
+  "TOKEN_REQUERIDO": {
+    "es": "Token requerido",
+    "en": "Token required"
+  },
+  "DEMASIADOS_INTENTOS_ESPERA_UNOS_MINUTOS": {
+    "es": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
+    "en": "Too many attempts. Wait a few minutes and try again."
+  }
+}

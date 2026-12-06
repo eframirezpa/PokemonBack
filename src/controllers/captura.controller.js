@@ -26,6 +26,7 @@ const ERRORES = {
   enbola:     [409, 'Ese Pokémon está dentro de una pokébola'],
   debilitado: [409, 'No se puede atrapar un Pokémon debilitado'],
   sinbola:    [409, 'No te quedan pokébolas de ese tipo'],
+  styler:     [400, 'Tu ruta no da el bono del Capture Styler'],
   tirada:     [400, 'El d20 tiene que estar entre 1 y 20'],
 }
 

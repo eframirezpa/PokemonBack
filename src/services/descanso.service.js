@@ -24,6 +24,8 @@ const { hitDiceMax } = require('../lib/hitdice')
 const { maximoOCero, maximoEnProsa, esDado } = require('../lib/recurso_formula')
 const { recursosDeFeats } = require('../lib/feat_recursos')
 const { reponerFeatures } = require('../lib/features_nivel')
+const { reponerUsosDeRuta } = require('../lib/path_usos')
+const { soltarCompanero } = require('../lib/companero_ruta')
 const { extraDelRasgo } = require('../lib/bond')
 const { findFullById, findPokemonDetail } = require('./personaje.service')
 
@@ -170,6 +172,10 @@ const longRest = async (id_personaje, { entrenador = false, pokemons = [] } = {}
       }
       // Features de nivel: sus usos vuelven con el descanso, como todo lo demás
       await reponerFeatures((t, p) => client.query(t, p), id_personaje, nivelEntrenador)
+      // Usos por descanso de la ruta (Cheerleader, Pokéchef, Spirit…)
+      await reponerUsosDeRuta((t, p) => client.query(t, p), id_personaje, { descanso: 'long rest' })
+      // Ranger nv 9: tras el descanso largo se vuelve a elegir compañero
+      await soltarCompanero((t, p) => client.query(t, p), id_personaje)
 
       // Puntos de los feats: mismo trato, otra tabla
       for (const r of recursosFeat) {
@@ -214,6 +220,9 @@ const longRest = async (id_personaje, { entrenador = false, pokemons = [] } = {}
             AND personaje_pokemon_moves_current_pp IS DISTINCT FROM personaje_pokemon_moves_max_pp`,
         [idpp])
       hecho.movimientos += rowCount || 0
+      // Usos de ruta que son de cada Pokémon (Show Me What You've Got)
+      await reponerUsosDeRuta((t, p) => client.query(t, p), id_personaje,
+        { descanso: 'long rest', entrenador: false, pokemons: [idpp] })
       hecho.pokemons.push(idpp)
     }
 
@@ -283,6 +292,8 @@ const shortRest = async (id_personaje, { objetivo, idpp, dados, resultado } = {}
       await client.query(
         `UPDATE ${T} SET personaje_current_hp = $2, personaje_hit_dice_left = $3
           WHERE id_personaje = $1`, [id_personaje, hpNuevo, dadosNuevo])
+      // Lo que vuelve con un descanso corto (Cheerleader)
+      await reponerUsosDeRuta((t, p) => client.query(t, p), id_personaje, { descanso: 'short rest' })
     }
     return {
       current_hp: hpNuevo, max_hp: maximoHp,

@@ -79,4 +79,93 @@ const aplicarAStatsPokemon = (stats, bonos, { nivel = 1, efectos = null } = {}) 
   return stats
 }
 
-module.exports = { STAT_KEYS, statsDeRuta, aplicarAStatsPokemon }
+// ── Salvaciones que da la ruta a todos los Pokémon (Guru nv 5, Mind) ──
+//
+// Se leen del catálogo, como los bonos de ataque: filtrando por la ruta del
+// entrenador y el nivel que ya alcanzó, sin persistir nada. La llave trae la
+// característica con su nombre completo ('wisdom') o abreviada ('wis').
+const ABREVIATURA = {
+  strength: 'str', dexterity: 'dex', constitution: 'con',
+  intelligence: 'int', wisdom: 'wis', charisma: 'cha',
+}
+const statDeLlave = (llave) => {
+  const k = String(llave ?? '').toLowerCase().trim()
+  return STAT_KEYS.includes(k) ? k : (ABREVIATURA[k] || null)
+}
+
+/** Características en cuya salvación la ruta hace competentes a sus Pokémon */
+const salvacionesDeRuta = async (id_personaje, run = query) => {
+  if (id_personaje == null) return []
+  const { rows } = await run(
+    `SELECT pb.path_bonus_key AS llave
+       FROM "${SCHEMA}"."personaje" p
+       JOIN "${SCHEMA}"."path_bonus" pb ON pb.path_id = p.personaje_path
+      WHERE p.id_personaje = $1
+        AND lower(pb.path_bonus_type) = 'saving_throw'
+        AND lower(pb.path_bonus_target) = 'all_pokemon'
+        AND pb.path_bonus_level <= COALESCE(p.personaje_level, 0)`, [id_personaje])
+  return [...new Set(rows.map(r => statDeLlave(r.llave)).filter(Boolean))]
+}
+
+/**
+ * Marca esas salvaciones en la fila de stats del Pokémon (pokemon_stats_<k>_prof),
+ * que es donde las leen la ficha, la mesa y el DM. No se guarda: es al leer.
+ */
+const aplicarSalvacionesAPokemon = (stats, claves = []) => {
+  if (!stats) return stats
+  for (const k of claves) if (STAT_KEYS.includes(k)) stats[`pokemon_stats_${k}_prof`] = true
+  return stats
+}
+
+/** ¿La ruta ya le dio un rasgo de este tipo a ese target? ('confusion_roll', 'all_pokemon') */
+const rasgoDeRuta = async (id_personaje, tipo, target, run = query) => {
+  if (id_personaje == null) return false
+  const { rows } = await run(
+    `SELECT 1
+       FROM "${SCHEMA}"."personaje" p
+       JOIN "${SCHEMA}"."path_bonus" pb ON pb.path_id = p.personaje_path
+      WHERE p.id_personaje = $1
+        AND lower(pb.path_bonus_type) = $2
+        AND lower(pb.path_bonus_target) = $3
+        AND pb.path_bonus_level <= COALESCE(p.personaje_level, 0)
+      LIMIT 1`, [id_personaje, String(tipo).toLowerCase(), String(target).toLowerCase()])
+  return rows.length > 0
+}
+const rasgoDeRutaPokemon = (id_personaje, tipo, run = query) => rasgoDeRuta(id_personaje, tipo, 'all_pokemon', run)
+
+/** Valor numérico del rasgo (el del nivel más alto alcanzado); null si no lo tiene */
+const valorDeRuta = async (id_personaje, tipo, target, run = query) => {
+  if (id_personaje == null) return null
+  const { rows } = await run(
+    `SELECT pb.path_bonus_value AS v
+       FROM "${SCHEMA}"."personaje" p
+       JOIN "${SCHEMA}"."path_bonus" pb ON pb.path_id = p.personaje_path
+      WHERE p.id_personaje = $1
+        AND lower(pb.path_bonus_type) = $2
+        AND lower(pb.path_bonus_target) = $3
+        AND pb.path_bonus_level <= COALESCE(p.personaje_level, 0)
+      ORDER BY pb.path_bonus_level DESC LIMIT 1`, [id_personaje, String(tipo).toLowerCase(), String(target).toLowerCase()])
+  if (!rows.length) return null
+  const n = Number.parseInt(String(rows[0].v).replace(/\s+/g, ''), 10)
+  return Number.isFinite(n) ? n : null
+}
+
+/**
+ * Ranger nv 2: "your walking speed increases by 10, and you gain a climbing
+ * and swimming speed equal to half your walking speed". La velocidad guardada
+ * no se toca: se suma al leerla.
+ * @returns null | { caminar, extra: [['Climb', n], ['Swim', n]] }
+ */
+const velocidadesDeRuta = async (id_personaje, base, run = query) => {
+  const bono = await valorDeRuta(id_personaje, 'speed_bonus', 'trainer', run)
+  if (bono == null) return null
+  const caminar = (Number(base) || 0) + bono
+  const mitad = Math.floor(caminar / 2)
+  const derivadas = await rasgoDeRuta(id_personaje, 'speed_derived', 'trainer', run)
+  return { bono, caminar, extra: derivadas ? [['Climb', mitad], ['Swim', mitad]] : [] }
+}
+
+module.exports = {
+  STAT_KEYS, statDeLlave, statsDeRuta, aplicarAStatsPokemon,
+  salvacionesDeRuta, aplicarSalvacionesAPokemon, rasgoDeRuta, rasgoDeRutaPokemon, valorDeRuta, velocidadesDeRuta,
+}

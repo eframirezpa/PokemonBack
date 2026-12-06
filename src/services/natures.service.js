@@ -1,10 +1,11 @@
 const { query, SCHEMA } = require('../config/db')
+const { condicionBusqueda } = require('../lib/traduccion')
 const T = `"${SCHEMA}"."natures"`
 
 const findAll = async ({ limit = 100, offset = 0, search = '' }) => {
   const params = []
   const where = search
-    ? (params.push(`%${search}%`), `WHERE nature_name ILIKE $1`)
+    ? (params.push(`%${search}%`), `WHERE ${condicionBusqueda('natures', '$1')}`)
     : ''
   params.push(limit, offset)
 

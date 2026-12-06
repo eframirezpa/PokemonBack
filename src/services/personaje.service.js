@@ -3,8 +3,14 @@ const { effectiveMaxHp, effectivePokemonMaxHp } = require('../lib/hp')
 const { esRecurso, esTerreno, MAX_TERRENO, opcionesDeTerreno, pideTerreno, proficienciaDe,
         filasDeRecurso, filasDeTerreno, recursosDeFeats } = require('../lib/feat_recursos')
 const { recursosDeNivel } = require('../lib/features_nivel')
-const { ataqueDeRuta } = require('../lib/path_attack')
-const { statsDeRuta, aplicarAStatsPokemon } = require('../lib/path_stats')
+const { ataqueDeRuta, danoDeRuta } = require('../lib/path_attack')
+const { statsDeRuta, aplicarAStatsPokemon, salvacionesDeRuta, aplicarSalvacionesAPokemon, rasgoDeRuta, rasgoDeRutaPokemon, valorDeRuta, velocidadesDeRuta } = require('../lib/path_stats')
+const { skillsDeRutaPokemon, setSkillDeRutaPokemon } = require('../lib/path_skills')
+const { usosDeRuta } = require('../lib/path_usos')
+const { pasivaDeRuta, agregarPasivaDeRuta } = require('../lib/pasiva_ruta')
+const { creditosFeat } = require('../lib/feat_evolucion')
+const { companeroDeRuta, elegirCompanero } = require('../lib/companero_ruta')
+const { efectosTypeMaster, eleccionesDeRuta, elegirDeRuta } = require('../lib/type_master')
 const { recalcularSeguro } = require('./trainer_level.service')
 const { stabExtraDelPersonaje } = require('../lib/stab')
 const { bondExtraDelPersonaje, rutaDelBonoBond, setBondNivel, opcionesDeBond, spendBondPoints, setBondPoints } = require('../lib/bond')
@@ -642,25 +648,23 @@ const findPokemonDetail = async (id_personaje_pokemon) => {
   // La ruta del entrenador puede dar proficiencia a TODOS sus Pokémon
   // (path_bonus con target all_pokemon). No se copia a pokemon_skills: se
   // resuelve al leer, así que sirve también para los que llegan después.
-  const { rows: skills } = await query(
+  // Hobbyist nv 15 permite además una skill distinta por Pokémon: esa fila
+  // (con el id del Pokémon) reemplaza a la general del mismo nivel.
+  const rutaSkills = await skillsDeRutaPokemon(pp.id_personaje, id_personaje_pokemon)
+  const { rows: skillsBase } = await query(
     `SELECT s.skill_name, s.skill_related_ability,
-            (ps.pokemon_skill_pref OR pb.llave IS NOT NULL) AS pokemon_skill_pref,
-            ps.pokemon_skill_expert,
-            (pb.llave IS NOT NULL) AS por_ruta
+            ps.pokemon_skill_pref, ps.pokemon_skill_expert
      FROM ${TPSK} ps
      JOIN ${TSKILLS} s ON s.skill_id = ps.id_skill
-     JOIN ${TPP} pp ON pp.id_personaje_pokemon = ps.id_personaje_pokemon
-     LEFT JOIN (
-       SELECT personaje_path_bonus_personaje_id AS pid,
-              lower(personaje_path_bonus_llave) AS llave
-         FROM "${SCHEMA}"."personaje_path_bonus"
-        WHERE lower(personaje_path_bonus_target) = 'all_pokemon'
-          AND lower(personaje_path_bonus_value)  = 'prof'
-     ) pb ON pb.pid = pp.id_personaje AND pb.llave = lower(s.skill_name)
      WHERE ps.id_personaje_pokemon = $1
      ORDER BY ps.id_pokemon_skills`,
     [id_personaje_pokemon]
   )
+  const porRuta = new Set(rutaSkills.map(r => r.skill.toLowerCase()))
+  const skills = skillsBase.map(s => {
+    const ruta = porRuta.has(String(s.skill_name).toLowerCase())
+    return { ...s, pokemon_skill_pref: !!s.pokemon_skill_pref || ruta, por_ruta: ruta }
+  })
   const { rows: moves } = await query(
     `SELECT pm.personaje_pokemon_moves_id, pm.personaje_pokemon_moves_current_pp, pm.personaje_pokemon_moves_max_pp,
             m.move_id, m.move_name, m.move_type, m.move_pp, m.move_time, m.move_range,
@@ -713,10 +717,13 @@ const findPokemonDetail = async (id_personaje_pokemon) => {
   // El bono de característica de la ruta se suma ANTES de calcular nada: la
   // vida, las habilidades y los modificadores salen todos de aquí, y sumarlo
   // después dejaría cada uno con un número distinto.
-  const stats = aplicarAStatsPokemon(
+  // Las salvaciones que la ruta da a todos sus Pokémon (Guru nv 5) se marcan
+  // en la misma fila, donde las busca todo el que lee al Pokémon
+  const savesRuta = await salvacionesDeRuta(pp.id_personaje)
+  const stats = aplicarSalvacionesAPokemon(aplicarAStatsPokemon(
     statsRows[0] || null,
     await statsDeRuta(pp.id_personaje, 'pokemon'),
-    { nivel: pp.pokemon_level, efectos })
+    { nivel: pp.pokemon_level, efectos }), savesRuta)
   const pokemon_hp = effectivePokemonMaxHp(pp, stats, feats)
   // Mismo bono de STAB que en el listado, resuelto al leer
   const stabExtra = pp.id_personaje
@@ -738,7 +745,10 @@ const findPokemonDetail = async (id_personaje_pokemon) => {
   const espExtra = pp.id_personaje
     ? (await coincidenciasPorPokemon(pp.id_personaje)).get(Number(id_personaje_pokemon)) || 0
     : 0
-  for (const s of skills) s.especializacion_extra = espExtra
+  // Ranger nv 9 (Partners): el compañero del día suma la WIS del entrenador
+  const companero = await companeroDeRuta(pp.id_personaje, id_personaje_pokemon)
+  const rutaExtra = companero?.es ? companero.bono : 0
+  for (const s of skills) { s.especializacion_extra = espExtra; s.ruta_extra = rutaExtra }
 
   // Recursos de ruta con target 'pokemon': son los de ESTE Pokémon, ya con el
   // punto extra del rasgo. Si el entrenador no tiene el rasgo, bondInfo viene
@@ -750,6 +760,10 @@ const findPokemonDetail = async (id_personaje_pokemon) => {
     maximo: bondInfo.maximo,
     extra: bondInfo.extra,
   }] : []
+  // Usos de ruta que son de cada Pokémon (Commander nv 9: Show Me What You've
+  // Got, una vez por Pokémon y descanso largo). Van en la misma lista: el panel
+  // los distingue por `tipo` para saber a qué ruta escribir.
+  if (pp.id_personaje) path_recursos.push(...await usosDeRuta(pp.id_personaje, id_personaje_pokemon))
 
   // Efectos de los feats que se resuelven al leer (AC, huecos de objeto, tope de
   // movimientos, PP, bonos de ataque). Ver lib/pokemon_feats.js.
@@ -783,8 +797,33 @@ const findPokemonDetail = async (id_personaje_pokemon) => {
     trainer_path: rutaTrainer.path,
     trainer_path_recursos: rutaTrainer.recursos,
     trainer_path_level: nivelTrainer,   // para mostrar solo los rasgos alcanzados
+    // Skills que la ruta le da (Hobbyist nv 15): cuál y si es la propia del
+    // Pokémon o la general del entrenador
+    path_skills: rutaSkills,
+    // Salvaciones que le da la ruta (ya marcadas en stats): para señalarlas
+    saves_ruta: savesRuta,
+    // Guru nv 5: en la tabla de Confuso tira dos veces y usa la mayor
+    confuso_mayor_de_dos: await rasgoDeRutaPokemon(pp.id_personaje, 'confusion_roll'),
+    // Nurse nv 15 (Tip-top): ventaja en salvaciones para no recibir estados
+    ventaja_contra_estados: await rasgoDeRutaPokemon(pp.id_personaje, 'status_save_advantage'),
+    // Hobbyist nv 9 (Generalist): media proficiencia en las skills que no domina
+    media_proficiencia: await rasgoDeRutaPokemon(pp.id_personaje, 'half_proficiency'),
+    // Guru nv 9 (Body): la segunda pasiva que puede elegir
+    pasiva_ruta: await pasivaDeRuta(pp.id_personaje, id_personaje_pokemon),
+    // Researcher nv 9: feats que dejó una evolución y faltan por elegir
+    feats_evolucion: await creditosFeat(pp.id_personaje, id_personaje_pokemon),
+    companero_ruta: companero,
+    // Collector nv 9 (Disciplined Strikes): puede dejar en 1 HP al que debilitaría
+    no_letal_ruta: await rasgoDeRutaPokemon(pp.id_personaje, 'nonlethal_option'),
     // Bono de ataque que la ruta del entrenador da a TODOS sus Pokémon
-    attack_bonus_path: await ataqueDeRuta(pp.id_personaje, 'pokemon'),
+    attack_bonus_path: await ataqueDeRuta(pp.id_personaje, 'pokemon', { idpp: id_personaje_pokemon }),
+    // Y el de daño (Ace Trainer: +1 a ataque y daño)
+    damage_bonus_path: await danoDeRuta(pp.id_personaje, 'pokemon', { idpp: id_personaje_pokemon }),
+    // Type Master: resistencia elegida (nv 9) y STAB en cualquier movimiento (nv 15)
+    ...await (async () => {
+      const tm = await efectosTypeMaster(pp.id_personaje, id_personaje_pokemon)
+      return { resistencia_ruta: tm.resistencia, stab_todo_movimiento: tm.stab_todo_movimiento }
+    })(),
     // Bonos de elemento del Pokémon: el tipo elegido se cambia desde el panel,
     // así que viaja con el id de su fila.
     feat_elementos: await elementosDePokemon(query, id_personaje_pokemon),
@@ -960,6 +999,20 @@ const pendingRenames = async (id_personaje) => {
 }
 
 // Renombra el Pokémon (apodo). Se usa al recibir uno nuevo.
+// Guru nv 9: la segunda pasiva del Pokémon
+const addPasivaRuta = (id_personaje, id_personaje_pokemon, ability_id) =>
+  agregarPasivaDeRuta(id_personaje, Number(id_personaje_pokemon), ability_id)
+
+// Type Master nv 9: la resistencia elegida (una vez, para siempre)
+const setPathEleccion = (id_personaje, bonus_id, valor) => elegirDeRuta(id_personaje, bonus_id, valor)
+
+// Ranger nv 9: el compañero del día
+const setCompaneroRuta = (id_personaje, id_personaje_pokemon) => elegirCompanero(Number(id_personaje), Number(id_personaje_pokemon))
+
+// Hobbyist nv 15: la skill de ruta propia de un Pokémon (null = la general)
+const setPathSkillPokemon = (id_personaje, id_personaje_pokemon, skill, nivel = null) =>
+  setSkillDeRutaPokemon(id_personaje, id_personaje_pokemon, skill, nivel)
+
 const renamePokemon = async (id_personaje, id_personaje_pokemon, apodo) => {
   const nombre = String(apodo ?? '').trim()
   if (!nombre) return { error: 'apodo' }
@@ -1176,6 +1229,8 @@ const findFullById = async (id_personaje) => {
             personaje_path_bonus_level  AS level
        FROM "${SCHEMA}"."personaje_path_bonus"
       WHERE personaje_path_bonus_personaje_id = $1
+        AND personaje_path_bonus_pokemon_id IS NULL   -- las de un Pokémon van en su ficha
+        AND lower(COALESCE(personaje_path_bonus_type, '')) NOT IN ('feature_uses', 'tm_uses')   -- contadores, no rasgos
       ORDER BY personaje_path_bonus_level, personaje_path_bonus_id`, [id_personaje])
 
   return {
@@ -1205,6 +1260,14 @@ const findFullById = async (id_personaje) => {
     ],
     // Bono de ataque que le da su ruta, para la fórmula del panel
     attack_bonus_path: await ataqueDeRuta(id_personaje, 'trainer'),
+    // Elecciones de la ruta que se hacen fuera de la subida de nivel (Storing)
+    path_elecciones: await eleccionesDeRuta(id_personaje),
+    // Hobbyist nv 9 (Generalist): media proficiencia en las skills que no domina
+    media_proficiencia: await rasgoDeRuta(id_personaje, 'half_proficiency', 'trainer'),
+    // Ranger nv 5 (Capture Styler): +N a la captura si le dio la vuelta
+    bono_captura_ruta: await valorDeRuta(id_personaje, 'capture_bonus', 'trainer'),
+    // Ranger nv 2: +10 al caminar y trepar/nadar a la mitad de eso
+    velocidades_ruta: await velocidadesDeRuta(id_personaje, personaje.personaje_speed),
   }
 }
 
@@ -1920,6 +1983,7 @@ const addPokemon = async (id_personaje, { id_pokemon, apodo, genero, id_nature, 
 }
 
 module.exports = {
+  setPathSkillPokemon, setPathEleccion, addPasivaRuta, setCompaneroRuta,
   ESTADOS, sanearEstados, setEstadosPersonaje, setEstadosPokemon,
   updateBondPoints, bondOpciones, gastarBondPoints, fijarBondPoints,
   spendPathResource, setPathResource, spendFeatResource, setFeatResource,

@@ -7,6 +7,7 @@
 const bcrypt = require('bcrypt')
 const { query, SCHEMA } = require('../config/db')
 const correo = require('../lib/correo')
+const { normalizarIdioma, POR_DEFECTO } = require('../lib/idioma')
 const {
   ESPERA_MS, ErrorCuenta, normalizarEmail, esEmail, esPassword, validarRegistro,
   nuevoToken, hashToken, expiraEn,
@@ -43,13 +44,13 @@ const limpiarRegistrosVencidos = async () => {
 
 // Guarda el token y manda el correo. Si el correo falla, el token se borra
 // para que se pueda pedir otro sin esperar.
-const crearYEnviar = async (tipo, { user_id, user_name, email }) => {
+const crearYEnviar = async (tipo, { user_id, user_name, email, idioma }) => {
   const token = nuevoToken()
   const { rows } = await query(
     `INSERT INTO ${TT} (user_id, tipo, token_hash, email, expira) VALUES ($1, $2, $3, $4, $5) RETURNING token_id`,
     [user_id, tipo, hashToken(token), email, expiraEn(tipo)])
   try {
-    await correo.enviar(tipo, { para: email, user_name, token })
+    await correo.enviar(tipo, { para: email, user_name, token, idioma: normalizarIdioma(idioma) || POR_DEFECTO })
   } catch (e) {
     await query(`DELETE FROM ${TT} WHERE token_id = $1`, [rows[0].token_id])
     console.error('No se pudo enviar el correo:', e.message)
@@ -65,7 +66,8 @@ const muyPronto = async (user_id, tipo) => {
   return rows.length > 0
 }
 
-const registrar = async ({ user_name, user_email, user_password }) => {
+// idioma: el de la interfaz al registrarse; queda como preferencia de la cuenta
+const registrar = async ({ user_name, user_email, user_password }, idioma = POR_DEFECTO) => {
   validarRegistro({ user_name, user_email, user_password })
   const nombre = String(user_name).trim()
   const email = normalizarEmail(user_email)
@@ -80,11 +82,11 @@ const registrar = async ({ user_name, user_email, user_password }) => {
   const { rows: rol } = await query(`SELECT role_id FROM ${TR} WHERE role_name = 'trainer'`)
   const hash = await bcrypt.hash(user_password, SALT_ROUNDS)
   const { rows } = await query(
-    `INSERT INTO ${TU} (user_name, user_password, role_id, user_activo) VALUES ($1, $2, $3, false) RETURNING user_id`,
-    [nombre, hash, rol[0].role_id])
+    `INSERT INTO ${TU} (user_name, user_password, role_id, user_activo, idioma) VALUES ($1, $2, $3, false, $4) RETURNING user_id`,
+    [nombre, hash, rol[0].role_id, normalizarIdioma(idioma) || POR_DEFECTO])
   const user_id = rows[0].user_id
   try {
-    await crearYEnviar('registro', { user_id, user_name: nombre, email })
+    await crearYEnviar('registro', { user_id, user_name: nombre, email, idioma })
   } catch (e) {
     await query(`DELETE FROM ${TU} WHERE user_id = $1`, [user_id])
     throw e
@@ -117,13 +119,13 @@ const olvide = async (identificador) => {
   const id = String(identificador || '').trim()
   if (!id) throw new ErrorCuenta(400, 'Escribe tu usuario o tu correo.')
   const { rows } = await query(
-    `SELECT user_id, user_name, user_email FROM ${TU}
+    `SELECT user_id, user_name, user_email, idioma FROM ${TU}
       WHERE user_activo AND user_email IS NOT NULL AND (lower(user_name) = lower($1) OR lower(user_email) = lower($1))
       LIMIT 1`, [id])
   const u = rows[0]
   if (!u || await muyPronto(u.user_id, 'reset')) return
   await query(`UPDATE ${TT} SET usado_at = now() WHERE user_id = $1 AND tipo = 'reset' AND usado_at IS NULL`, [u.user_id])
-  await crearYEnviar('reset', { user_id: u.user_id, user_name: u.user_name, email: u.user_email })
+  await crearYEnviar('reset', { user_id: u.user_id, user_name: u.user_name, email: u.user_email, idioma: u.idioma })
 }
 
 const restablecer = async (token, user_password) => {
@@ -140,12 +142,25 @@ const restablecer = async (token, user_password) => {
 
 // Datos de la ventana "Mi cuenta"
 const miCuenta = async (user_id) => {
-  const { rows } = await query(`SELECT user_name, user_email FROM ${TU} WHERE user_id = $1`, [user_id])
+  const { rows } = await query(`SELECT user_name, user_email, idioma FROM ${TU} WHERE user_id = $1`, [user_id])
   if (!rows[0]) throw new ErrorCuenta(404, 'Usuario no encontrado.')
   const { rows: pend } = await query(
     `SELECT email FROM ${TT} WHERE user_id = $1 AND tipo = 'correo' AND usado_at IS NULL AND expira > now()
       ORDER BY created_at DESC LIMIT 1`, [user_id])
-  return { user_name: rows[0].user_name, user_email: rows[0].user_email, email_pendiente: pend[0]?.email ?? null }
+  return {
+    user_name: rows[0].user_name, user_email: rows[0].user_email,
+    idioma: rows[0].idioma || POR_DEFECTO, email_pendiente: pend[0]?.email ?? null,
+  }
+}
+
+// Idioma de la interfaz ('es' | 'en'), elegido en "Mi cuenta"
+const cambiarIdioma = async (user_id, { idioma }) => {
+  const i = normalizarIdioma(idioma)
+  if (!i) throw new ErrorCuenta(400, 'Idioma no válido.')
+  const { rowCount } = await query(
+    `UPDATE ${TU} SET idioma = $2, updated_at = now() WHERE user_id = $1`, [user_id, i])
+  if (!rowCount) throw new ErrorCuenta(404, 'Usuario no encontrado.')
+  return { idioma: i }
 }
 
 const verificarPassword = async (user_id, password) => {
@@ -161,14 +176,14 @@ const pedirCambioCorreo = async (user_id, { user_email, user_password }) => {
   const email = normalizarEmail(user_email)
   if (!esEmail(email)) throw new ErrorCuenta(400, 'Escribe un correo válido.')
   await verificarPassword(user_id, user_password)
-  const { rows } = await query(`SELECT user_name, user_email FROM ${TU} WHERE user_id = $1`, [user_id])
+  const { rows } = await query(`SELECT user_name, user_email, idioma FROM ${TU} WHERE user_id = $1`, [user_id])
   if (normalizarEmail(rows[0].user_email) === email) throw new ErrorCuenta(400, 'Ese ya es tu correo.')
   if (await emailEnUso(email, user_id) || await emailPendienteDeOtro(email, user_id)) {
     throw new ErrorCuenta(409, 'Ese correo ya está asociado a otra cuenta.')
   }
   if (await muyPronto(user_id, 'correo')) throw new ErrorCuenta(429, 'Espera un minuto antes de pedir otro correo.')
   await query(`UPDATE ${TT} SET usado_at = now() WHERE user_id = $1 AND tipo = 'correo' AND usado_at IS NULL`, [user_id])
-  await crearYEnviar('correo', { user_id, user_name: rows[0].user_name, email })
+  await crearYEnviar('correo', { user_id, user_name: rows[0].user_name, email, idioma: rows[0].idioma })
   return { email_pendiente: email }
 }
 
@@ -179,4 +194,4 @@ const cambiarPassword = async (user_id, { actual, nueva }) => {
   await query(`UPDATE ${TU} SET user_password = $1, updated_at = now() WHERE user_id = $2`, [hash, user_id])
 }
 
-module.exports = { registrar, confirmar, olvide, restablecer, miCuenta, pedirCambioCorreo, cambiarPassword, limpiarRegistrosVencidos }
+module.exports = { registrar, confirmar, olvide, restablecer, miCuenta, pedirCambioCorreo, cambiarPassword, cambiarIdioma, limpiarRegistrosVencidos }

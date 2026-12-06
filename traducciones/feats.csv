@@ -1,0 +1,419 @@
+﻿tabla,registro_id,nombre,campo,en,es,revisado
+feats,1,Alert,feat_benefits,"Add your Proficiency Bonus to Initiative rolls. Immediately after Initiative is rolled, you can swap Initiative with one willing ally in the same combat.","Suma tu bono de proficiencia a las tiradas de iniciativa. Justo después de tirar iniciativa, puedes intercambiar tu iniciativa con un aliado que quiera hacerlo en el mismo combate.",
+feats,2,Crafter,feat_benefits,"Gain proficiency with three Artisan's Tools. You receive a 20% discount when buying nonmagical items. After a Long Rest, you can craft one temporary nonmagical item from a short approved list, which lasts until the next Long Rest.","Ganas proficiencia con tres herramientas de artesano. Recibes un 20 % de descuento al comprar objetos no mágicos. Después de un descanso largo, puedes fabricar un objeto no mágico temporal de una lista corta aprobada, que dura hasta el siguiente descanso largo.",
+feats,3,Healer,feat_benefits,"You can use a Healer's Kit to let an ally spend one Hit Point Die and regain HP equal to the roll plus your Proficiency Bonus. When you roll dice to restore HP, you can reroll any 1s.","Puedes usar un kit de curandero para que un aliado gaste un dado de golpe y recupere HP igual a la tirada más tu bono de proficiencia. Cuando tiras dados para recuperar HP, puedes volver a tirar los 1.",
+feats,4,Lucky,feat_benefits,"- You have a number of luck points equal to your Proficiency Bonus.
+- When you make an attack roll, ability check, or saving throw, you may spend 1 luck point to gain advantage on that roll. You may also spend 1 luck point when a creature makes an attack roll against you, imposing disadvantage on that roll.
+- You regain all spent luck points when you finish a Long Rest.","- Tienes una cantidad de puntos de suerte igual a tu bono de proficiencia.
+- Cuando haces una tirada de ataque, una prueba de característica o una tirada de salvación, puedes gastar 1 punto de suerte para tener ventaja en esa tirada. También puedes gastar 1 punto de suerte cuando una criatura hace una tirada de ataque contra ti, para imponerle desventaja.
+- Recuperas todos los puntos de suerte gastados al terminar un descanso largo.",
+feats,5,Musician,feat_benefits,"- You gain proficiency with three musical instruments of your choice.
+- At the end of a Short or Long Rest, you may perform for nearby allies who can hear or see you. Choose a number of allies up to your Proficiency Bonus; each chosen ally gains one inspiration die. A creature may spend this die before making an attack roll, ability check, or saving throw, adding 1d6 to the roll. An unused inspiration die disappears when the creature finishes a Long Rest.","- Ganas proficiencia con tres instrumentos musicales a tu elección.
+- Al final de un descanso corto o largo, puedes tocar para los aliados cercanos que puedan oírte o verte. Elige una cantidad de aliados hasta tu bono de proficiencia; cada aliado elegido gana un dado de inspiración. Una criatura puede gastar ese dado antes de hacer una tirada de ataque, una prueba de característica o una tirada de salvación, y sumar 1d6 a la tirada. Un dado de inspiración sin usar desaparece cuando la criatura termina un descanso largo.",
+feats,6,Pokemon Care Initiate,feat_benefits,"- Once per Long Rest, you may spend 10 minutes tending to a willing Pokémon with basic care, calming routines, and appropriate supplies. That Pokémon gains temporary hit points equal to your Proficiency Bonus + your Wisdom modifier.","- Una vez por descanso largo, puedes pasar 10 minutos atendiendo a un Pokémon que se deje, con cuidados básicos, rutinas para calmarlo y los suministros adecuados. Ese Pokémon gana puntos de vida temporales iguales a tu bono de proficiencia + tu modificador de Sabiduría.",
+feats,7,Pokemon Field Initiate,feat_benefits,"- Choose one type of terrain where you trained, such as forest, desert, mountain, swamp, cave, coast, grassland, tundra, or another terrain approved by the DM. Once per Long Rest, when you make a Nature, Survival, Perception, or Investigation check related to that type of terrain, you may roll with advantage.","- Elige un tipo de terreno donde entrenaste, como bosque, desierto, montaña, pantano, cueva, costa, pradera, tundra u otro terreno que apruebe el DM. Una vez por descanso largo, cuando hagas una prueba de Nature, Survival, Perception o Investigation relacionada con ese tipo de terreno, puedes tirar con ventaja.",
+feats,8,Pokemon Research Initiate,feat_benefits,"- Once per Short or Long Rest, you may compare one Pokémon you currently have outside of its Poké Ball with one target Pokémon you can observe. Choose one measurable statistic to compare. The DM tells you whether the target Pokémon's chosen statistic is higher than, lower than, or equal to the same statistic of your Pokémon. This feature does not reveal the exact value of either statistic.","- Una vez por descanso corto o largo, puedes comparar a uno de tus Pokémon que esté fuera de su Poké Ball con un Pokémon objetivo que puedas observar. Elige una estadística medible para comparar. El DM te dice si esa estadística del Pokémon objetivo es mayor, menor o igual que la misma estadística de tu Pokémon. Este rasgo no revela el valor exacto de ninguna de las dos.",
+feats,9,Savage Attacker,feat_benefits,"- Once per turn, when you hit a target with a melee weapon attack, you may reroll the attack's damage dice. Use either the original damage total or the new damage total.","- Una vez por turno, cuando aciertas a un objetivo con un ataque con arma cuerpo a cuerpo, puedes volver a tirar los dados de daño del ataque. Usa el total de daño original o el nuevo.",
+feats,10,Skilled,feat_benefits,- You gain proficiency in any combination of three skills or tools of your choice.,- Ganas proficiencia en cualquier combinación de tres skills o herramientas a tu elección.,
+feats,11,Tavern Brawler,feat_benefits,"- You are proficient with improvised weapons.
+- Your unarmed strikes can deal 1d4 + your Strength modifier bludgeoning damage.
+- If you roll a 1 on an unarmed strike damage die, you may reroll that die and must use the new result.
+- Once per turn, when you hit a creature with an unarmed strike as part of the Attack action, you may also push that creature 5 feet away from you if it is no more than one size larger than you.","- Tienes proficiencia con armas improvisadas.
+- Tus golpes sin armas pueden hacer 1d4 + tu modificador de Fuerza de daño contundente.
+- Si sacas un 1 en un dado de daño de un golpe sin armas, puedes volver a tirar ese dado y debes usar el nuevo resultado.
+- Una vez por turno, cuando aciertas a una criatura con un golpe sin armas como parte de la acción de Atacar, también puedes empujar a esa criatura 5 pies lejos de ti si no es más de un tamaño mayor que tú.",
+feats,12,Tough,feat_benefits,- Your hit point maximum increases by 2 for each character level you have.,- Tu máximo de puntos de vida aumenta en 2 por cada nivel de personaje que tengas.,
+feats,13,Ability Score Improvement (ASI),feat_prerequisite,Level 4+,Nivel 4+,
+feats,13,Ability Score Improvement (ASI),feat_benefits,"Increase: +2 to one ability score, or +1 to two different ability scores
+Note: This feat cannot increase an ability score above 20.","Aumento: +2 a una característica, o +1 a dos características distintas
+Nota: Este feat no puede subir una característica por encima de 20.",
+feats,13,Ability Score Improvement (ASI),feat_notes,This feat cannot increase an ability score above 20.,Este feat no puede subir una característica por encima de 20.,
+feats,14,Acrobat,feat_benefits,"- Increase your Dexterity score by 1, to a maximum of 20.
+- You gain proficiency in the Acrobatics skill. If you are already proficient in the skill, you add double your Proficiency Bonus to checks you make with it.
+- As a Bonus Action, you can make a DC 15 Dexterity (Acrobatics) check. If you succeed, difficult terrain does not cost you extra movement until the end of the current turn.","- Aumenta tu Destreza en 1, hasta un máximo de 20.
+- Ganas proficiencia en la skill Acrobatics. Si ya tienes proficiencia en ella, sumas el doble de tu bono de proficiencia a las pruebas que hagas con ella.
+- Como acción adicional, puedes hacer una prueba de Destreza (Acrobatics) con DC 15. Si la superas, el terreno difícil no te cuesta movimiento extra hasta el final del turno actual.",
+feats,15,Actor,feat_benefits,"- You have advantage on Charisma (Deception) and Charisma (Performance) checks when trying to imitate another person or sound.
+- You can mimic the speech, accent, or sounds of another creature that you have heard for at least 1 minute.
+- A successful Wisdom (Insight) check contested by your Charisma (Deception) check allows a listener to determine that the effect is faked.","- Tienes ventaja en las pruebas de Carisma (Deception) y Carisma (Performance) cuando intentas imitar a otra persona o un sonido.
+- Puedes imitar el habla, el acento o los sonidos de otra criatura que hayas oído durante al menos 1 minuto.
+- Una prueba de Sabiduría (Insight) superada, enfrentada a tu prueba de Carisma (Deception), permite a quien escucha darse cuenta de que es una imitación.",
+feats,16,Athlete,feat_benefits,"- Climbing does not cost you extra movement.
+- You can stand up from being prone by spending only 5 feet of movement.
+- You can make a running long jump or a running high jump after moving only 5 feet on foot, rather than 10 feet.","- Trepar no te cuesta movimiento extra.
+- Puedes levantarte del suelo gastando solo 5 pies de movimiento.
+- Puedes hacer un salto largo o alto con carrera después de moverte solo 5 pies a pie, en lugar de 10.",
+feats,17,Charger,feat_benefits,"- When you use your action to Dash, you can use a Bonus Action to make one melee attack or to shove a creature. If you move at least 10 feet in a straight line immediately before taking this Bonus Action, you either gain a +5 bonus to the attack's damage roll if you chose to make a melee attack and hit, or push the target up to 10 feet away from you if you chose to shove and you succeed.","- Cuando usas tu acción para Correr, puedes usar una acción adicional para hacer un ataque cuerpo a cuerpo o empujar a una criatura. Si te mueves al menos 10 pies en línea recta justo antes de esa acción adicional, ganas un bono de +5 a la tirada de daño si elegiste atacar cuerpo a cuerpo y aciertas, o empujas al objetivo hasta 10 pies lejos de ti si elegiste empujar y lo logras.",
+feats,18,Crossbow Expert,feat_benefits,"- You ignore the loading quality of crossbows with which you are proficient.
+- Being within 5 feet of a hostile creature does not impose disadvantage on your ranged attack rolls.
+- When you use the Attack action and attack with a one-handed weapon, you can use a Bonus Action to attack with a hand crossbow you are holding.","- Ignoras la propiedad de carga de las ballestas con las que tienes proficiencia.
+- Estar a 5 pies de una criatura hostil no te impone desventaja en tus tiradas de ataque a distancia.
+- Cuando usas la acción de Atacar y atacas con un arma de una mano, puedes usar una acción adicional para atacar con una ballesta de mano que lleves.",
+feats,19,Crusher,feat_prerequisite,Strength 13+,Fuerza 13+,
+feats,19,Crusher,feat_benefits,"- Once per turn, when you hit a creature with an attack that deals bludgeoning damage, you can move it 5 feet to an unoccupied space, provided the target is no more than one size larger than you.
+- When you score a critical hit that deals bludgeoning damage to a creature, attack rolls against that creature are made with advantage until the start of your next turn.","- Una vez por turno, cuando aciertas a una criatura con un ataque que hace daño contundente, puedes moverla 5 pies a un espacio libre, siempre que el objetivo no sea más de un tamaño mayor que tú.
+- Cuando haces un golpe crítico que causa daño contundente a una criatura, las tiradas de ataque contra esa criatura se hacen con ventaja hasta el comienzo de tu siguiente turno.",
+feats,20,Defensive Duelist,feat_prerequisite,Dexterity 13+,Destreza 13+,
+feats,20,Defensive Duelist,feat_benefits,"- When you are wielding a finesse weapon with which you are proficient and another creature hits you with a melee attack, you can use your Reaction to add your Proficiency Bonus to your AC for that attack, potentially causing the attack to miss you.","- Cuando empuñas un arma sutil con la que tienes proficiencia y otra criatura te acierta con un ataque cuerpo a cuerpo, puedes usar tu reacción para sumar tu bono de proficiencia a tu AC contra ese ataque, lo que puede hacer que falle.",
+feats,21,Double Attack,feat_prerequisite,"Level 4+, proficiency with the weapon used for this feat","Nivel 4+, proficiencia con el arma que se usa para este feat",
+feats,21,Double Attack,feat_benefits,"- When you take the Attack action and attack with a weapon you are proficient with, you can make one additional attack with that weapon as part of the same action.
+- This feat does not allow you to make more than two attacks with the same Attack action.
+- This feat does not apply to Pokémon moves, item actions, capture actions, or attacks made by a Pokémon.","- Cuando usas la acción de Atacar y atacas con un arma con la que tienes proficiencia, puedes hacer un ataque adicional con esa arma como parte de la misma acción.
+- Este feat no te permite hacer más de dos ataques con la misma acción de Atacar.
+- Este feat no se aplica a movimientos Pokémon, acciones con items, acciones de captura ni ataques hechos por un Pokémon.",
+feats,22,Dual Wielder,feat_benefits,"- You gain a +1 bonus to AC while you are wielding a separate melee weapon in each hand.
+- You can use two-weapon fighting even when the one-handed melee weapons you are wielding are not light.
+- You can draw or stow two one-handed weapons when you would normally be able to draw or stow only one.","- Ganas un bono de +1 a la AC mientras empuñas un arma cuerpo a cuerpo distinta en cada mano.
+- Puedes combatir con dos armas aunque las armas cuerpo a cuerpo de una mano que empuñas no sean ligeras.
+- Puedes sacar o guardar dos armas de una mano cuando normalmente solo podrías sacar o guardar una.",
+feats,23,Durable,feat_benefits,"- When you roll a Hit Die to regain hit points, the minimum number of hit points you regain from the roll equals twice your Constitution modifier, minimum of 2.","- Cuando tiras un dado de golpe para recuperar puntos de vida, el mínimo de puntos de vida que recuperas con la tirada es el doble de tu modificador de Constitución, mínimo 2.",
+feats,24,Grappler,feat_prerequisite,Strength 13+,Fuerza 13+,
+feats,24,Grappler,feat_benefits,"- You have advantage on attack rolls against a creature you are grappling.
+- You can use your action to try to pin a creature grappled by you. To do so, make another grapple check. If you succeed, you and the creature are both restrained until the grapple ends.","- Tienes ventaja en las tiradas de ataque contra una criatura que estás agarrando.
+- Puedes usar tu acción para intentar inmovilizar a una criatura que tienes agarrada. Para hacerlo, haz otra prueba de agarre. Si la superas, tú y la criatura quedan apresados hasta que termine el agarre.",
+feats,25,Great Weapon Master,feat_benefits,"- On your turn, when you score a critical hit with a melee weapon or reduce a creature to 0 hit points with one, you can make one melee weapon attack as a Bonus Action.
+- Before you make a melee attack with a heavy weapon that you are proficient with, you can choose to take a -5 penalty to the attack roll. If the attack hits, you add +10 to the attack's damage.","- En tu turno, cuando haces un golpe crítico con un arma cuerpo a cuerpo o dejas a una criatura en 0 puntos de vida con una, puedes hacer un ataque con arma cuerpo a cuerpo como acción adicional.
+- Antes de hacer un ataque cuerpo a cuerpo con un arma pesada con la que tienes proficiencia, puedes elegir aceptar un penalizador de -5 a la tirada de ataque. Si el ataque acierta, sumas +10 al daño del ataque.",
+feats,26,Heavily Armored,feat_prerequisite,Proficiency with medium armor,Proficiencia con armadura mediana,
+feats,26,Heavily Armored,feat_benefits,- You gain proficiency with heavy armor.,- Ganas proficiencia con armadura pesada.,
+feats,27,Heavy Armor Master,feat_prerequisite,Proficiency with heavy armor,Proficiencia con armadura pesada,
+feats,27,Heavy Armor Master,feat_benefits,"- While you are wearing heavy armor, bludgeoning, piercing, and slashing damage that you take from nonmagical attacks is reduced by 3.","- Mientras llevas armadura pesada, el daño contundente, perforante y cortante que recibes de ataques no mágicos se reduce en 3.",
+feats,28,Inspiring Leader,feat_prerequisite,Charisma 13+,Carisma 13+,
+feats,28,Inspiring Leader,feat_benefits,"- You can spend 10 minutes inspiring your companions, shoring up their resolve to fight. When you do so, choose up to six friendly creatures, which can include yourself, within 30 feet of you who can see or hear you and who can understand you. Each creature can gain temporary hit points equal to your level + your Charisma modifier. A creature cannot gain temporary hit points from this feat again until it has finished a Short or Long Rest.","- Puedes pasar 10 minutos inspirando a tus compañeros y reforzando su voluntad de luchar. Al hacerlo, elige hasta seis criaturas amistosas, tú incluido, a 30 pies de ti, que puedan verte u oírte y entenderte. Cada criatura puede ganar puntos de vida temporales iguales a tu nivel + tu modificador de Carisma. Una criatura no puede volver a ganar puntos de vida temporales con este feat hasta terminar un descanso corto o largo.",
+feats,29,Keen Mind,feat_benefits,"- You always know which way is north.
+- You always know the number of hours left before the next sunrise or sunset.
+- You can accurately recall anything you have seen or heard within the past month.","- Siempre sabes dónde está el norte.
+- Siempre sabes cuántas horas faltan para el próximo amanecer o atardecer.
+- Puedes recordar con exactitud cualquier cosa que hayas visto u oído en el último mes.",
+feats,30,Long-Range Sniper,feat_prerequisite,"Level 4+, proficiency with at least one ranged weapon that has the Ammunition property","Nivel 4+, proficiencia con al menos un arma a distancia que tenga la propiedad Ammunition",
+feats,30,Long-Range Sniper,feat_benefits,"- Being within 5 feet of a hostile creature does not impose disadvantage on your attacks with ranged weapons with which you are proficient.
+- When you make an attack with a ranged weapon that has the Ammunition property and with which you are proficient, the weapon's normal range and long range are doubled.
+- This feat applies only to weapons that fire physical projectiles, such as pistols, rifles, crossbows, bows, slings, or similar weapons approved by the DM.
+- This feat does not apply to Pokémon moves, attacks made by Pokémon, improvised thrown objects, or weapons that do not use physical projectiles.","- Estar a 5 pies de una criatura hostil no te impone desventaja en tus ataques con armas a distancia con las que tienes proficiencia.
+- Cuando atacas con un arma a distancia que tiene la propiedad Ammunition y con la que tienes proficiencia, el alcance normal y el alcance largo del arma se duplican.
+- Este feat solo se aplica a armas que disparan proyectiles físicos, como pistolas, rifles, ballestas, arcos, hondas u otras armas parecidas que apruebe el DM.
+- Este feat no se aplica a movimientos Pokémon, ataques hechos por Pokémon, objetos lanzados improvisados ni armas que no usen proyectiles físicos.",
+feats,31,Mage Slayer,feat_benefits,"- When a Pokémon within 5 feet of you uses a move, you can use your Reaction to make a melee weapon attack against that creature.
+- When you damage a creature that is concentrating, that creature has disadvantage on the saving throw it makes to maintain its concentration.
+- You have advantage on saving throws against moves made by Pokémon within 5 feet of you.","- Cuando un Pokémon a 5 pies de ti usa un movimiento, puedes usar tu reacción para hacer un ataque con arma cuerpo a cuerpo contra esa criatura.
+- Cuando dañas a una criatura que se está concentrando, esa criatura tiene desventaja en la tirada de salvación para mantener la concentración.
+- Tienes ventaja en las tiradas de salvación contra movimientos de Pokémon que están a 5 pies de ti.",
+feats,32,Martial Weapon Training,feat_benefits,- You gain proficiency with three martial weapons of your choice.,- Ganas proficiencia con tres armas marciales a tu elección.,
+feats,33,Medium Armor Master,feat_prerequisite,Proficiency with medium armor,Proficiencia con armadura mediana,
+feats,33,Medium Armor Master,feat_benefits,"- Wearing medium armor does not impose disadvantage on Dexterity (Stealth) checks.
+- You can add up to +3 of your Dexterity modifier to the AC of medium armor instead of +2.","- Llevar armadura mediana no te impone desventaja en las pruebas de Destreza (Stealth).
+- Puedes sumar hasta +3 de tu modificador de Destreza a la AC de la armadura mediana, en lugar de +2.",
+feats,34,Moderately Armored,feat_prerequisite,Proficiency with light armor,Proficiencia con armadura ligera,
+feats,34,Moderately Armored,feat_benefits,- You gain proficiency with medium armor and shields.,- Ganas proficiencia con armadura mediana y escudos.,
+feats,35,Mounted Combatant,feat_benefits,"- You have advantage on melee attack rolls against any unmounted creature that is smaller than your mount.
+- You can force an attack targeted at your mount to target you instead.
+- If your mount is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, it instead takes no damage if it succeeds on the saving throw, and only half damage if it fails.","- Tienes ventaja en las tiradas de ataque cuerpo a cuerpo contra cualquier criatura sin montura que sea más pequeña que tu montura.
+- Puedes hacer que un ataque dirigido a tu montura te tenga a ti como objetivo.
+- Si tu montura sufre un efecto que le permite hacer una tirada de salvación de Destreza para recibir solo la mitad del daño, en su lugar no recibe daño si supera la salvación, y solo la mitad si la falla.",
+feats,36,Observant,feat_benefits,"- If you can see a creature's mouth while it is speaking a language you understand, you can interpret what it is saying by reading its lips.
+- You have a +5 bonus to your passive Wisdom (Perception) and passive Intelligence (Investigation) scores.","- Si puedes ver la boca de una criatura mientras habla un idioma que entiendes, puedes interpretar lo que dice leyéndole los labios.
+- Tienes un bono de +5 a tus puntuaciones pasivas de Sabiduría (Perception) e Inteligencia (Investigation).",
+feats,37,Piercer,feat_benefits,"- Once per turn, when you hit a creature with an attack that deals piercing damage, you can reroll one of the attack's damage dice, and you must use the new roll.
+- When you score a critical hit that deals piercing damage to a creature, you can roll one additional damage die when determining the extra piercing damage the target takes.","- Una vez por turno, cuando aciertas a una criatura con un ataque que hace daño perforante, puedes volver a tirar uno de los dados de daño del ataque y debes usar la nueva tirada.
+- Cuando haces un golpe crítico que causa daño perforante a una criatura, puedes tirar un dado de daño adicional para calcular el daño perforante extra que recibe el objetivo.",
+feats,38,Poisoner,feat_benefits,"- When you make a damage roll, you ignore resistance to poison damage.
+- You can coat a weapon in poison as a Bonus Action, instead of an action.
+- You gain proficiency with the Poisoner's Kit if you do not already have it. With one hour of work using a Poisoner's Kit and expending 50 dollars worth of materials, you can create a number of doses of potent poison equal to your Proficiency Bonus. Once applied to a weapon or piece of ammunition, the poison retains its potency for 1 minute or until you hit with the weapon or ammunition. When a creature takes damage from the coated weapon or ammunition, that creature must succeed on a DC 14 Constitution saving throw or take 2d8 poison damage and become poisoned until the end of your next turn.","- Cuando haces una tirada de daño, ignoras la resistencia al daño de veneno.
+- Puedes untar un arma con veneno como acción adicional, en lugar de como acción.
+- Ganas proficiencia con el kit de envenenador si aún no la tienes. Con una hora de trabajo usando un kit de envenenador y gastando 50 dólares en materiales, puedes crear una cantidad de dosis de veneno potente igual a tu bono de proficiencia. Una vez aplicado a un arma o a una munición, el veneno conserva su potencia durante 1 minuto o hasta que aciertes con esa arma o munición. Cuando una criatura recibe daño del arma o la munición envenenada, debe superar una tirada de salvación de Constitución con DC 14 o recibir 2d8 de daño de veneno y quedar Envenenado hasta el final de tu siguiente turno.",
+feats,39,Polearm Master,feat_benefits,"- When you take the Attack action and attack with only a glaive, halberd, quarterstaff, or spear, you can use a Bonus Action to make a melee attack with the opposite end of the weapon. This attack uses the same ability modifier as the primary attack. The weapon's damage die for this attack is a d4, and it deals bludgeoning damage.
+- While you are wielding a glaive, halberd, pike, quarterstaff, or spear, other creatures provoke an opportunity attack from you when they enter the reach you have with that weapon.","- Cuando usas la acción de Atacar y atacas solo con una guja, una alabarda, un bastón o una lanza, puedes usar una acción adicional para hacer un ataque cuerpo a cuerpo con el otro extremo del arma. Este ataque usa el mismo modificador de característica que el ataque principal. El dado de daño del arma para este ataque es un d4, y hace daño contundente.
+- Mientras empuñas una guja, una alabarda, una pica, un bastón o una lanza, otras criaturas te provocan un ataque de oportunidad cuando entran en el alcance que tienes con esa arma.",
+feats,40,Resilient,feat_benefits,- You gain proficiency in saving throws using the ability score you chose to increase.,- Ganas proficiencia en las tiradas de salvación de la característica que elegiste aumentar.,
+feats,41,Sentinel,feat_benefits,"- When you hit a creature with an opportunity attack, the creature's speed becomes 0 for the rest of the turn.
+- Creatures provoke opportunity attacks from you even if they take the Disengage action before leaving your reach.
+- When a creature within 5 feet of you makes an attack against a target other than you, and that target does not have this feat, you can use your Reaction to make a melee weapon attack against the attacking creature.","- Cuando aciertas a una criatura con un ataque de oportunidad, la velocidad de la criatura pasa a ser 0 durante el resto del turno.
+- Las criaturas te provocan ataques de oportunidad aunque usen la acción de Retirarse antes de salir de tu alcance.
+- Cuando una criatura a 5 pies de ti ataca a un objetivo que no eres tú, y ese objetivo no tiene este feat, puedes usar tu reacción para hacer un ataque con arma cuerpo a cuerpo contra la criatura que ataca.",
+feats,42,Sharpshooter,feat_benefits,"- Attacking at long range does not impose disadvantage on your ranged weapon attack rolls.
+- Your ranged weapon attacks ignore half cover and three-quarters cover.
+- Before you make an attack with a ranged weapon that you are proficient with, you can choose to take a -5 penalty to the attack roll. If that attack hits, you add +10 to the attack's damage.","- Atacar a largo alcance no te impone desventaja en tus tiradas de ataque con armas a distancia.
+- Tus ataques con armas a distancia ignoran la cobertura media y la de tres cuartos.
+- Antes de hacer un ataque con un arma a distancia con la que tienes proficiencia, puedes elegir aceptar un penalizador de -5 a la tirada de ataque. Si el ataque acierta, sumas +10 al daño del ataque.",
+feats,43,Shield Master,feat_prerequisite,Proficiency with shields,Proficiencia con escudos,
+feats,43,Shield Master,feat_benefits,"- If you take the Attack action on your turn, you can use a Bonus Action to try to shove a creature within 5 feet of you with your shield.
+- If you are not incapacitated, you can add your shield's AC bonus to any Dexterity saving throw you make against a harmful effect that targets only you.
+- If you are subjected to an effect that allows you to make a Dexterity saving throw to take only half damage, you can use your Reaction to take no damage if you succeed on the saving throw, interposing your shield between yourself and the source of the effect.","- Si usas la acción de Atacar en tu turno, puedes usar una acción adicional para intentar empujar con tu escudo a una criatura a 5 pies de ti.
+- Si no estás incapacitado, puedes sumar el bono a la AC de tu escudo a cualquier tirada de salvación de Destreza que hagas contra un efecto dañino que solo te afecta a ti.
+- Si sufres un efecto que te permite hacer una tirada de salvación de Destreza para recibir solo la mitad del daño, puedes usar tu reacción para no recibir daño si superas la salvación, interponiendo tu escudo entre tú y el origen del efecto.",
+feats,44,Skill Expert,feat_benefits,"- You gain proficiency in one skill of your choice.
+- Choose one skill in which you are already proficient. You gain expertise in that skill, doubling your Proficiency Bonus for checks you make with it.","- Ganas proficiencia en una skill a tu elección.
+- Elige una skill en la que ya tengas proficiencia. Ganas experiencia en esa skill, lo que duplica tu bono de proficiencia en las pruebas que hagas con ella.",
+feats,45,Skulker,feat_prerequisite,Dexterity 13+,Destreza 13+,
+feats,45,Skulker,feat_benefits,"- You can try to hide when you are lightly obscured from the creature from which you are hiding.
+- When you are hidden from a creature and miss it with a ranged weapon attack, making the attack does not reveal your position.
+- Dim light does not impose disadvantage on your Wisdom (Perception) checks relying on sight.","- Puedes intentar esconderte cuando estás ligeramente oculto a la vista de la criatura de la que te escondes.
+- Cuando estás escondido de una criatura y fallas un ataque con arma a distancia contra ella, el ataque no revela tu posición.
+- La luz tenue no te impone desventaja en las pruebas de Sabiduría (Perception) que dependen de la vista.",
+feats,46,Slasher,feat_benefits,"- Once per turn when you hit a creature with an attack that deals slashing damage, you can reduce the speed of the target by 10 feet until the start of your next turn.
+- When you score a critical hit that deals slashing damage to a creature, you grievously wound it. Until the start of your next turn, the target has disadvantage on all attack rolls.","- Una vez por turno, cuando aciertas a una criatura con un ataque que hace daño cortante, puedes reducir la velocidad del objetivo en 10 pies hasta el comienzo de tu siguiente turno.
+- Cuando haces un golpe crítico que causa daño cortante a una criatura, la hieres de gravedad. Hasta el comienzo de tu siguiente turno, el objetivo tiene desventaja en todas sus tiradas de ataque.",
+feats,47,Speedy,feat_benefits,"- Your movement speed increases by 10 feet.
+- Moving through difficult terrain does not cost you extra movement.
+- Opportunity attacks against you have disadvantage.","- Tu velocidad de movimiento aumenta en 10 pies.
+- Moverte por terreno difícil no te cuesta movimiento extra.
+- Los ataques de oportunidad contra ti tienen desventaja.",
+feats,48,Weapon Master,feat_benefits,"- You gain proficiency with four simple or martial weapons of your choice.
+- You can change one of the chosen weapons each time you gain a level.","- Ganas proficiencia con cuatro armas simples o marciales a tu elección.
+- Puedes cambiar una de las armas elegidas cada vez que subes de nivel.",
+feats,49,Acrobat Pokemon,feat_benefits,"- Increase your Dexterity score by 1, to a maximum of 20.
+
+- You gain proficiency in the Acrobatics skill. If you are already proficient in the skill, you add double your Proficiency Bonus to checks you make with it.
+
+- As a Bonus Action, you can make a DC 15 Dexterity (Acrobatics) check. If you succeed, difficult terrain does not cost you extra movement until the end of the current turn.","- Aumenta tu Destreza en 1, hasta un máximo de 20.
+
+- Ganas proficiencia en la skill Acrobatics. Si ya tienes proficiencia en ella, sumas el doble de tu bono de proficiencia a las pruebas que hagas con ella.
+
+- Como acción adicional, puedes hacer una prueba de Destreza (Acrobatics) con DC 15. Si la superas, el terreno difícil no te cuesta movimiento extra hasta el final del turno actual.",
+feats,50,Actor Pokemon,feat_benefits,"- You have advantage on Charisma (Deception) and Charisma (Performance) checks when trying to imitate another person or sound.
+
+- You can mimic the speech, accent, or sounds of another creature that you have heard for at least 1 minute.
+
+- A successful Wisdom (Insight) check contested by your Charisma (Deception) check allows a listener to determine that the effect is faked.","- Tienes ventaja en las pruebas de Carisma (Deception) y Carisma (Performance) cuando intentas imitar a otra persona o un sonido.
+
+- Puedes imitar el habla, el acento o los sonidos de otra criatura que hayas oído durante al menos 1 minuto.
+
+- Una prueba de Sabiduría (Insight) superada, enfrentada a tu prueba de Carisma (Deception), permite a quien escucha darse cuenta de que es una imitación.",
+feats,51,Alert Pokemon,feat_benefits,"- You cannot be surprised while conscious. While you are the active Pokémon, add your Proficiency Bonus to initiative rolls.
+
+- After initiative is rolled, you may swap your initiative result with one willing ally you can see, provided neither of you is incapacitated.","- No se te puede sorprender mientras estés consciente. Mientras seas el Pokémon activo, suma tu bono de proficiencia a las tiradas de iniciativa.
+
+- Después de tirar iniciativa, puedes intercambiar tu resultado de iniciativa con un aliado que quiera hacerlo y que puedas ver, siempre que ninguno de los dos esté incapacitado.",
+feats,52,Athlete Pokemon,feat_benefits,"- Climbing does not cost you extra movement.
+
+- You can stand up from being prone by spending only 5 feet of movement.
+
+- You can make a running long jump or a running high jump after moving only 5 feet on foot, rather than 10 feet.","- Trepar no te cuesta movimiento extra.
+
+- Puedes levantarte del suelo gastando solo 5 pies de movimiento.
+
+- Puedes hacer un salto largo o alto con carrera después de moverte solo 5 pies a pie, en lugar de 10.",
+feats,53,Brawny,feat_benefits,"- Increase your Strength score by 1, to a maximum of 20.
+- You gain proficiency in the Athletics skill. If you are already proficient in the skill, you add double your Proficiency Bonus to checks you make with it.
+- You count as if you were one size larger for the purpose of determining your carrying capacity.","- Aumenta tu Fuerza en 1, hasta un máximo de 20.
+- Ganas proficiencia en la skill Athletics. Si ya tienes proficiencia en ella, sumas el doble de tu bono de proficiencia a las pruebas que hagas con ella.
+- Cuentas como si fueras un tamaño más grande para calcular tu capacidad de carga.",
+feats,54,Charger Pokemon,feat_benefits,"- When you use your action to Dash, you can use a Bonus Action to make one melee attack or to shove a creature. If you move at least 10 feet in a straight line immediately before taking this Bonus Action, you either gain a +5 bonus to the attack's damage roll if you chose to make a melee attack and hit, or push the target up to 10 feet away from you if you chose to shove and you succeed.","- Cuando usas tu acción para Correr, puedes usar una acción adicional para hacer un ataque cuerpo a cuerpo o empujar a una criatura. Si te mueves al menos 10 pies en línea recta justo antes de esa acción adicional, ganas un bono de +5 a la tirada de daño si elegiste atacar cuerpo a cuerpo y aciertas, o empujas al objetivo hasta 10 pies lejos de ti si elegiste empujar y lo logras.",
+feats,55,Durable Pokemon,feat_benefits,"- When you roll a Hit Die to regain hit points, the minimum number of hit points you regain from the roll equals twice your Constitution modifier, minimum of 2.","- Cuando tiras un dado de golpe para recuperar puntos de vida, el mínimo de puntos de vida que recuperas con la tirada es el doble de tu modificador de Constitución, mínimo 2.",
+feats,56,Elemental Adept,feat_benefits,"- Choose one of the Pokémon damage types.
+- Moves you use ignore resistance to damage of the chosen type.
+- When you deal damage of the chosen type, any result of 1 on a damage die becomes 2.
+- You can select this feat multiple times. Each time you do so, you must choose a different damage type.","- Elige uno de los tipos de daño Pokémon.
+- Los movimientos que usas ignoran la resistencia al daño del tipo elegido.
+- Cuando haces daño del tipo elegido, cualquier 1 en un dado de daño pasa a ser 2.
+- Puedes elegir este feat varias veces. Cada vez, debes elegir un tipo de daño distinto.",
+feats,57,Mobile,feat_benefits,"- Your speed increases by 10 feet.
+- When you use the Dash action, difficult terrain does not cost you extra movement on that turn.
+- When you make a melee attack against a creature, you do not provoke opportunity attacks from that creature for the rest of the turn, whether you hit or not.","- Tu velocidad aumenta en 10 pies.
+- Cuando usas la acción de Correr, el terreno difícil no te cuesta movimiento extra en ese turno.
+- Cuando haces un ataque cuerpo a cuerpo contra una criatura, no provocas ataques de oportunidad de esa criatura durante el resto del turno, aciertes o no.",
+feats,58,Observant Pokemon,feat_benefits,"- If you can see a creature's mouth while it is speaking a language you understand, you can interpret what it is saying by reading its lips.
+
+- You have a +5 bonus to your passive Wisdom (Perception) and passive Intelligence (Investigation) scores.","- Si puedes ver la boca de una criatura mientras habla un idioma que entiendes, puedes interpretar lo que dice leyéndole los labios.
+
+- Tienes un bono de +5 a tus puntuaciones pasivas de Sabiduría (Perception) e Inteligencia (Investigation).",
+feats,59,Perceptive,feat_benefits,"- Increase your Wisdom score by 1, to a maximum of 20.
+- You gain proficiency in the Perception skill. If you are already proficient in the skill, you add double your Proficiency Bonus to checks you make with it.
+- Being in a lightly obscured area does not impose disadvantage on your Wisdom (Perception) checks if you can both see and hear.","- Aumenta tu Sabiduría en 1, hasta un máximo de 20.
+- Ganas proficiencia en la skill Perception. Si ya tienes proficiencia en ella, sumas el doble de tu bono de proficiencia a las pruebas que hagas con ella.
+- Estar en una zona ligeramente oscurecida no te impone desventaja en las pruebas de Sabiduría (Perception) si puedes ver y oír.",
+feats,60,Quick-Fingered,feat_benefits,"- Increase your Dexterity score by 1, to a maximum of 20.
+- You gain proficiency in the Sleight of Hand skill. If you are already proficient in the skill, you add double your Proficiency Bonus to checks you make with it.
+- As a Bonus Action, you can make a Dexterity (Sleight of Hand) check to plant something on someone else, conceal an object on a creature, lift a purse, or take something from a pocket.","- Aumenta tu Destreza en 1, hasta un máximo de 20.
+- Ganas proficiencia en la skill Sleight of Hand. Si ya tienes proficiencia en ella, sumas el doble de tu bono de proficiencia a las pruebas que hagas con ella.
+- Como acción adicional, puedes hacer una prueba de Destreza (Sleight of Hand) para colocarle algo a otra persona, esconder un objeto en una criatura, robar una bolsa o sacar algo de un bolsillo.",
+feats,61,Resilient Pokemon,feat_benefits,- You gain proficiency in saving throws using the ability score you chose to increase.,- Ganas proficiencia en las tiradas de salvación de la característica que elegiste aumentar.,
+feats,62,Savage Attacker Pokemon,feat_benefits,"- Once per turn, when you hit a target with a melee weapon attack, you may reroll the attack's damage dice. Use either the original damage total or the new damage total.","- Una vez por turno, cuando aciertas a un objetivo con un ataque con arma cuerpo a cuerpo, puedes volver a tirar los dados de daño del ataque. Usa el total de daño original o el nuevo.",
+feats,63,Sentinel Pokemon,feat_benefits,"- When you hit a creature with an opportunity attack, the creature's speed becomes 0 for the rest of the turn.
+
+- Creatures provoke opportunity attacks from you even if they take the Disengage action before leaving your reach.
+
+- When a creature within 5 feet of you makes an attack against a target other than you, and that target does not have this feat, you can use your Reaction to make a melee weapon attack against the attacking creature.","- Cuando aciertas a una criatura con un ataque de oportunidad, la velocidad de la criatura pasa a ser 0 durante el resto del turno.
+
+- Las criaturas te provocan ataques de oportunidad aunque usen la acción de Retirarse antes de salir de tu alcance.
+
+- Cuando una criatura a 5 pies de ti ataca a un objetivo que no eres tú, y ese objetivo no tiene este feat, puedes usar tu reacción para hacer un ataque con arma cuerpo a cuerpo contra la criatura que ataca.",
+feats,64,Skilled Pokemon,feat_benefits,- You gain proficiency in one skill. This skill cannot be Animal Handling or Pokémon Handling.,- Ganas proficiencia en una skill. Esta skill no puede ser Animal Handling ni Pokémon Handling.,
+feats,65,Skulker Pokemon,feat_prerequisite,Dexterity 13+,Destreza 13+,
+feats,65,Skulker Pokemon,feat_benefits,"- You can try to hide when you are lightly obscured from the creature from which you are hiding.
+
+- When you are hidden from a creature and miss it with a ranged weapon attack, making the attack does not reveal your position.
+
+- Dim light does not impose disadvantage on your Wisdom (Perception) checks relying on sight.","- Puedes intentar esconderte cuando estás ligeramente oculto a la vista de la criatura de la que te escondes.
+
+- Cuando estás escondido de una criatura y fallas un ataque con arma a distancia contra ella, el ataque no revela tu posición.
+
+- La luz tenue no te impone desventaja en las pruebas de Sabiduría (Perception) que dependen de la vista.",
+feats,66,Stealthy,feat_benefits,"- Increase your Dexterity score by 1, to a maximum of 20.
+- You gain proficiency in the Stealth skill. If you are already proficient in the skill, you add double your Proficiency Bonus to checks you make with it.
+- If you are hidden, you can move up to 10 feet in the open without revealing yourself if you end the move in a position where you are not clearly visible.","- Aumenta tu Destreza en 1, hasta un máximo de 20.
+- Ganas proficiencia en la skill Stealth. Si ya tienes proficiencia en ella, sumas el doble de tu bono de proficiencia a las pruebas que hagas con ella.
+- Si estás escondido, puedes moverte hasta 10 pies al descubierto sin revelarte si terminas el movimiento en una posición donde no se te vea con claridad.",
+feats,67,Tough Pokemon,feat_benefits,- Your hit point maximum increases by 2 for each character level you have.,- Tu máximo de puntos de vida aumenta en 2 por cada nivel de personaje que tengas.,
+feats,68,A Different Bond,feat_benefits,"People from your homeland often form unusually intuitive bonds with Pokémon.
+
+Once per long rest, for the next 10 minutes, you can clearly understand the intentions, emotions, and general meaning expressed by any Pokémon, as if you were having a direct conversation with it. This does not allow the Pokémon to speak a language it does not know, but it allows you to interpret its meaning clearly.","La gente de tu tierra suele formar vínculos con los Pokémon de una intuición poco común.
+
+Una vez por descanso largo, durante los siguientes 10 minutos, puedes entender con claridad las intenciones, las emociones y el sentido general de lo que expresa cualquier Pokémon, como si tuvieras una conversación directa con él. Esto no permite que el Pokémon hable un idioma que no conoce, pero sí que interpretes con claridad lo que quiere decir.",
+feats,69,Shrug It Off,feat_benefits,"People from your homeland are able to naturally shrug off some attacks in the heat of the moment
+
+Once per long or short rest, when you take damage, you can use your reaction to roll a d12. Add your Constitution modifier to the number rolled and reduce the damage by that total.","La gente de tu tierra puede aguantar algunos ataques de forma natural en el calor del momento.
+
+Una vez por descanso corto o largo, cuando recibes daño, puedes usar tu reacción para tirar un d12. Suma tu modificador de Constitución al resultado y reduce el daño en ese total.",
+feats,70,No Place Like Home,feat_benefits,"Choose one familiar environment and gain a related boon.
+
+- Coast: You gain a swimming speed equal to your walking speed.
+- Desert: You do not have to make Constitution saves against the normal effects of hot weather.
+- Forest: You can attempt to hide when lightly obscured by foliage or natural phenomena.
+- Mountain: You gain a climbing speed of 10 ft.","Elige un entorno que conozcas bien y gana un beneficio relacionado.
+
+- Costa: ganas una velocidad para nadar igual a tu velocidad al caminar.
+- Desierto: no tienes que hacer salvaciones de Constitución contra los efectos normales del calor.
+- Bosque: puedes intentar esconderte cuando estás ligeramente oculto por el follaje o por fenómenos naturales.
+- Montaña: ganas una velocidad para trepar de 10 pies.",
+feats,71,Practiced Strikes,feat_benefits,"Traditional combat training taught you how to exploit a perfect opening.
+
+When you score a critical hit with a weapon attack, you can roll one of the weapon’s damage dice one additional time and add it to the extra damage of the critical hit.","El entrenamiento de combate tradicional te enseñó a aprovechar una apertura perfecta.
+
+Cuando haces un golpe crítico con un ataque con arma, puedes tirar uno de los dados de daño del arma una vez más y sumarlo al daño extra del golpe crítico.",
+feats,72,Good Fortune,feat_benefits,"An attribute of your laid back attitude is your good luck. Things just seem to work out for you.
+
+When you roll a 1 on the d20 for an attack roll, ability check, or saving throw, you can reroll the die and must use the new roll. This applies only to trainer rolls, not Pokémon rolls.","Una de las cosas de tu actitud relajada es tu buena suerte. Las cosas simplemente parecen salirte bien.
+
+Cuando sacas un 1 en el d20 de una tirada de ataque, una prueba de característica o una tirada de salvación, puedes volver a tirar el dado y debes usar la nueva tirada. Esto solo se aplica a las tiradas del entrenador, no a las de los Pokémon.",
+feats,73,My Time to Shine,feat_benefits,"You developed a talent that sets you apart.
+
+You may choose any one feat, subject to DM approval.","Desarrollaste un talento que te distingue.
+
+Puedes elegir cualquier feat, con la aprobación del DM.",
+feats,74,Body and Mind,feat_benefits,"You are used to surviving harsh conditions and pushing through pain.
+
+You gain proficiency in Constitution saving throws.","Estás acostumbrado a sobrevivir en condiciones duras y a aguantar el dolor.
+
+Ganas proficiencia en las tiradas de salvación de Constitución.",
+feats,75,Many Talents,feat_benefits,"A fast-moving life forced you to learn more than one trade.
+
+You gain proficiency in two skills of your choice.","Una vida agitada te obligó a aprender más de un oficio.
+
+Ganas proficiencia en dos skills a tu elección.",
+feats,76,Able-Bodied Pokemon,feat_benefits,"- Your Pokémon's body is trained to learn from and fight off ailments for long periods of time.
+
+- The status ""grace period"" for this Pokémon is extended by two rounds.","- El cuerpo de tu Pokémon está entrenado para aprender de las dolencias y resistirlas durante mucho tiempo.
+
+- El ""periodo de gracia"" de los estados de este Pokémon se alarga dos rondas.",
+feats,77,AC Up Pokemon,feat_benefits,"- Your Pokémon’s AC increases by 2.
+
+- This bonus is included through a Pokémon’s evolutions.","- La AC de tu Pokémon aumenta en 2.
+
+- Este bono se mantiene en las evoluciones del Pokémon.",
+feats,78,Ambidextrous Pokemon,feat_benefits,- Your Pokémon can hold one additional held item.,- Tu Pokémon puede llevar un objeto equipado adicional.,
+feats,78,Ambidextrous Pokemon,feat_notes,This feat can only be taken once.,Este feat solo se puede tomar una vez.,
+feats,79,Combo Master Pokemon,feat_benefits,"- Your Pokémon is an expert in combining strikes against a foe.
+
+- Moves that have the ability to hit more than once after the same attack roll are guaranteed to hit at least twice.
+
+- Examples include Fury Swipes, Double Slap, Water Shuriken, and similar moves.","- Tu Pokémon es experto en encadenar golpes contra un rival.
+
+- Los movimientos que pueden acertar más de una vez con la misma tirada de ataque aciertan al menos dos veces seguro.
+
+- Por ejemplo, Fury Swipes, Double Slap, Water Shuriken y movimientos parecidos.",
+feats,80,Extra Move Pokemon,feat_benefits,"- Your Pokémon can know one more move.
+
+- The first time this feat is taken, your Pokémon can know five total moves instead of four.
+
+- You may later take this feat again to gain the ability to know one more move, to a maximum of six moves total.","- Tu Pokémon puede saber un movimiento más.
+
+- La primera vez que se toma este feat, tu Pokémon puede saber cinco movimientos en total en lugar de cuatro.
+
+- Más adelante puedes volver a tomar este feat para poder saber un movimiento más, hasta un máximo de seis movimientos en total.",
+feats,80,Extra Move Pokemon,feat_notes,"Repeatable, but only until the Pokémon reaches a maximum of six known moves.  Struggle does not count as a move known by the pokemon","Se puede repetir, pero solo hasta que el Pokémon llegue a un máximo de seis movimientos conocidos. Struggle no cuenta como movimiento conocido del Pokémon.",
+feats,81,Gifted Pokemon,feat_prerequisite,Level 10+,Nivel 10+,
+feats,81,Gifted Pokemon,feat_benefits,"- Increase one ability score of your choice by 1, to a maximum of 22.
+
+- The chosen ability score’s maximum becomes 22.","- Aumenta en 1 una característica a tu elección, hasta un máximo de 22.
+
+- El máximo de la característica elegida pasa a ser 22.",
+feats,81,Gifted Pokemon,feat_notes,"Repeatable. Each time this feat is taken, choose one ability score to increase.","Se puede repetir. Cada vez que se toma este feat, elige una característica para aumentar.",
+feats,82,Hidden Ability Pokemon,feat_benefits,"- Your Pokémon reaches inside itself to discover a new ability.
+
+- It gains access to the Hidden Ability in its stat block.","- Tu Pokémon busca en su interior y descubre una nueva habilidad.
+
+- Gana acceso a la Hidden Ability de su ficha.",
+feats,83,Melee Master Pokemon,feat_benefits,"- Your Pokémon is a master of close combat.
+
+- Your Pokémon gains advantage on all attacks of opportunity.
+
+- When your Pokémon hits a creature with a melee move that uses STR as its move power as part of the Attack action on its turn, it can cause the attack to deal extra damage to the target. The extra damage equals your Pokémon’s Proficiency Bonus.","- Tu Pokémon domina el combate cuerpo a cuerpo.
+
+- Tu Pokémon gana ventaja en todos los ataques de oportunidad.
+
+- Cuando tu Pokémon acierta a una criatura con un movimiento cuerpo a cuerpo que usa STR como poder del movimiento, como parte de la acción de Atacar en su turno, puede hacer que el ataque haga daño extra al objetivo. El daño extra es igual al bono de proficiencia de tu Pokémon.",
+feats,84,Natural Mount Pokemon,feat_benefits,"- While this Pokémon is mounted, if the creature mounting it is attacked, this Pokémon can force the attack to target itself instead.
+
+- If this Pokémon or its mounter is forced to make a Dexterity saving throw that would result in half damage on a success, this Pokémon can deploy additional defenses.
+
+- When this happens, this Pokémon can choose either itself or its mounter. The chosen creature takes no damage on a successful saving throw and only half damage on a failed saving throw.","- Mientras alguien monta a este Pokémon, si atacan a quien lo monta, este Pokémon puede hacer que el ataque lo tenga a él como objetivo.
+
+- Si este Pokémon o quien lo monta debe hacer una tirada de salvación de Destreza que reduciría el daño a la mitad al superarla, este Pokémon puede desplegar defensas adicionales.
+
+- Cuando pasa esto, este Pokémon puede elegirse a sí mismo o a quien lo monta. La criatura elegida no recibe daño si supera la salvación y solo recibe la mitad si la falla.",
+feats,85,Power Sculpter Pokemon,feat_benefits,"- Your Pokémon is able to sculpt the power of its moves around its allies.
+
+- For area of effect moves your Pokémon activates, choose 1 + MOVE allies in range to automatically succeed on their saving throw against taking damage or an effect.
+
+- If the damage is halved for a successful save, those allies take no damage instead.","- Tu Pokémon puede moldear el poder de sus movimientos alrededor de sus aliados.
+
+- En los movimientos de área que activa tu Pokémon, elige 1 + MOVE aliados en el alcance para que superen automáticamente su tirada de salvación contra el daño o el efecto.
+
+- Si el daño se reduce a la mitad al superar la salvación, esos aliados no reciben daño.",
+feats,86,Ranged Master Pokemon,feat_benefits,"- Your Pokémon is a sharpshooter.
+
+- Your Pokémon’s ranged attacks ignore half cover and three-fourths cover.
+
+- Being within 5 feet of an enemy does not impose Disadvantage on your Pokémon’s ranged move attack rolls.","- Tu Pokémon es un tirador certero.
+
+- Los ataques a distancia de tu Pokémon ignoran la cobertura media y la de tres cuartos.
+
+- Estar a 5 pies de un enemigo no impone desventaja a las tiradas de ataque de los movimientos a distancia de tu Pokémon.",
+feats,87,Terrain Adept Pokemon,feat_benefits,"- Your Pokémon is especially skilled when fighting on a specific terrain.
+
+- Choose one of the following terrains when selecting this feat: Coastal, Swamp, Forest, Arctic, Desert, Grassland, Hill, Mountain, or Underwater.
+
+- Your Pokémon gains +3 to attack rolls when in the chosen terrain.","- Tu Pokémon es especialmente hábil al combatir en un terreno concreto.
+
+- Elige uno de estos terrenos al tomar este feat: Coastal, Swamp, Forest, Arctic, Desert, Grassland, Hill, Mountain o Underwater.
+
+- Tu Pokémon gana +3 a las tiradas de ataque en el terreno elegido.",
+feats,87,Terrain Adept Pokemon,feat_notes,"Repeatable. Each time this feat is taken, choose a different terrain.","Se puede repetir. Cada vez que se toma este feat, elige un terreno distinto.",
+feats,88,Tireless Pokemon,feat_benefits,"- Your Pokémon endures hours of rigorous training, allowing it to stay in battle longer than the average Pokémon.
+
+- Your Pokémon gains +1 PP on all current moves.
+
+- If your Pokémon replaces one of these moves, the new move also gains +1 PP.","- Tu Pokémon aguanta horas de entrenamiento riguroso, lo que le permite seguir en combate más tiempo que un Pokémon promedio.
+
+- Tu Pokémon gana +1 PP en todos sus movimientos actuales.
+
+- Si tu Pokémon reemplaza uno de estos movimientos, el nuevo movimiento también gana +1 PP.",
+feats,89,Wrangler Pokemon,feat_benefits,"- Your Pokémon has developed a unique set of skills that allow it to grapple and hold an opponent down with steady and strong hands.
+
+- Your Pokémon has Advantage on attack rolls against a creature Grappled by it.
+
+- Your Pokémon does not have to spend extra movement to move a creature Grappled by it if the creature is its size or smaller.
+
+- When your Pokémon hits a creature with a single-target melee move that uses STR as its move power as part of the Attack action on its turn, it may simultaneously attempt to Grapple the target.
+
+- Your Pokémon can use this benefit only once per turn.","- Tu Pokémon desarrolló un conjunto único de habilidades que le permite agarrar y sujetar a un rival con manos firmes y fuertes.
+
+- Tu Pokémon tiene ventaja en las tiradas de ataque contra una criatura que tiene agarrada.
+
+- Tu Pokémon no tiene que gastar movimiento extra para mover a una criatura que tiene agarrada si es de su tamaño o más pequeña.
+
+- Cuando tu Pokémon acierta a una criatura con un movimiento cuerpo a cuerpo de un solo objetivo que usa STR como poder del movimiento, como parte de la acción de Atacar en su turno, puede intentar agarrar al objetivo a la vez.
+
+- Tu Pokémon solo puede usar este beneficio una vez por turno.",
+feats,90,Boon of Fortitude,feat_benefits,Your hit point maximum increases by 40.,Tu máximo de puntos de vida aumenta en 40.,

@@ -1,4 +1,6 @@
 const svc = require('../services/personaje_pokemon_feat.service')
+const { query } = require('../config/db')
+const { creditosFeat, gastarCredito } = require('../lib/feat_evolucion')
 
 // GET /api/personaje/:id/pokemon/:idpp/feats → feats del Pokémon del entrenador
 const getFeats = async (req, res, next) => {
@@ -12,7 +14,13 @@ const addFeat = async (req, res, next) => {
   try {
     const feat_id = Number(req.body.feat_id)
     if (!feat_id) return res.status(400).json({ error: 'feat_id requerido' })
+    // Feat de Evolution Expert (Researcher nv 9): gasta el crédito que dejó la evolución
+    const credito = !!req.body.credito_ruta
+    if (credito && !(await creditosFeat(Number(req.params.id), Number(req.params.idpp)))) {
+      return res.status(409).json({ error: 'Este Pokémon no tiene un feat de evolución pendiente' })
+    }
     const result = await svc.addFeat(req.params.idpp, feat_id, req.body.bonos)
+    if (credito && !result.error) await gastarCredito(query, Number(req.params.id), Number(req.params.idpp))
     if (result.error === 'notfound')     return res.status(404).json({ error: 'Pokémon no encontrado' })
     if (result.error === 'featnotfound') return res.status(404).json({ error: 'Feat no encontrado' })
     if (result.error === 'duplicate')    return res.status(409).json({ error: 'El Pokémon ya tiene ese rasgo' })

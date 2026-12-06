@@ -47,3 +47,17 @@ test('aplicarAStatsPokemon: sin bono para esa stat, no toca nada', () => {
 test('aplicarAStatsPokemon: sin stats no revienta, devuelve tal cual', () => {
   assert.equal(aplicarAStatsPokemon(null, { dex: 5 }, { nivel: 5 }), null)
 })
+
+const { statDeLlave, aplicarSalvacionesAPokemon } = require('../src/lib/path_stats')
+
+test('statDeLlave: nombre completo o abreviado', () => {
+  assert.equal(statDeLlave('wisdom'), 'wis')
+  assert.equal(statDeLlave('WIS'), 'wis')
+  assert.equal(statDeLlave('luck'), null)
+})
+
+test('aplicarSalvacionesAPokemon: marca la proficiencia sin tocar las demás (Guru, Mind)', () => {
+  const out = aplicarSalvacionesAPokemon({ pokemon_stats_wis_prof: false, pokemon_stats_dex_prof: true }, ['wis'])
+  assert.equal(out.pokemon_stats_wis_prof, true)
+  assert.equal(out.pokemon_stats_dex_prof, true)
+})

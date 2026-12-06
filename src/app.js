@@ -56,6 +56,13 @@ app.use(cors({ origin: origenes.length ? origenes : !enProduccion }))
 // Cabeceras de seguridad. Las imágenes (sprites, avatares) se sirven a otro
 // origen (el front), por eso la política de recursos es cross-origin.
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }))
+// Idioma de la petición (Accept-Language): req.idioma = 'es' | 'en'. Va antes
+// de express.json para que también el error de JSON inválido salga traducido.
+app.use(require('./lib/idioma').conIdioma)
+// { error } de las respuestas en el idioma de la petición, con su code
+app.use(require('./lib/errores').conErroresTraducidos)
+// Textos del catálogo traducidos (`tr`) en las respuestas de los GET
+app.use(require('./lib/traduccion').conTraducciones)
 app.use(express.json({ limit: '200kb' }))
 app.use(express.static(path.join(__dirname, '../public')))
 

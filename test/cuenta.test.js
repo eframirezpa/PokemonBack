@@ -47,3 +47,15 @@ test('el correo lleva el enlace al front y escapa el nombre', async () => {
   assert.ok(!enviados[0].html.includes('<b>Ash</b>'))
   assert.match(enviados[0].subject, /contraseña/)
 })
+
+test('el correo sale en el idioma de la cuenta (otro idioma → español)', async () => {
+  const enviados = []
+  correo.usarTransporte({ sendMail: async (m) => { enviados.push(m); return m } })
+  await correo.enviar('reset', { para: 'a@b.c', user_name: 'Ash', token: 't', idioma: 'en' })
+  await correo.enviar('reset', { para: 'a@b.c', user_name: 'Ash', token: 't', idioma: 'fr' })
+  assert.match(enviados[0].subject, /Reset your/)
+  assert.match(enviados[0].html, /lang="en"/)
+  assert.match(enviados[0].html, /copy this link/)
+  assert.match(enviados[1].subject, /Restablece/)
+  correo.usarTransporte(null)
+})

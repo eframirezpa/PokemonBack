@@ -9,6 +9,7 @@
 // Las dos son idénticas salvo por el nivel, el tope, el nombre y la columna,
 // así que van en una tabla y no en dos bloques de código gemelos.
 const { query, SCHEMA } = require('../config/db')
+const RUTA = require('./path_usos')
 
 const SKILL_ANIMAL_HANDLING = 2   // juego.skills — la expertise que da el Tracker
 
@@ -44,6 +45,14 @@ const porNombre = (nombre) => FEATURES.find(f =>
 // gastarla, así que usarlo como marca la haría desaparecer justo al usarla.
 const laTiene = (f, personaje_level) => (Number(personaje_level) || 0) >= f.nivel
 
+// El tope puede subirlo la ruta: Expert Tracker (Collector nv 15) deja usar
+// el Pokemon Tracker dos veces por descanso largo.
+const maximoDe = async (f, id_personaje, run = query) => {
+  if (f.clave !== 'tracker') return f.maximo
+  const deRuta = await RUTA.topeTrackerDeRuta(id_personaje, run)
+  return deRuta != null ? Math.max(f.maximo, deRuta) : f.maximo
+}
+
 const leer = async (id_personaje, f, run = query) => {
   // La columna sale de la tabla de arriba, nunca de la petición
   const { rows } = await run(
@@ -64,21 +73,25 @@ const recursosDeNivel = async (id_personaje, run = query) => {
   for (const f of FEATURES) {
     const fila = await leer(id_personaje, f, run)
     if (!fila || !laTiene(f, fila.personaje_level)) continue
+    const maximo = await maximoDe(f, id_personaje, run)
     out.push({
       id: `${f.clave}-${id_personaje}`,   // no es una fila de bono: la clave es sintética
       clave: f.clave,
       nombre: f.nombre,
-      actual: Math.min(f.maximo, Math.max(0, Number(fila.actual) || 0)),
-      maximo: f.maximo,
+      actual: Math.min(maximo, Math.max(0, Number(fila.actual) || 0)),
+      maximo,
       tipo: 'feature',
       feat: { feat_name: f.nombre, feat_benefits: f.texto },
     })
   }
+  // Y los usos por descanso que da la ruta (Cheerleader, Pokéchef, Spirit…)
+  out.push(...await RUTA.usosDeRuta(id_personaje, null, run))
   return out
 }
 
 /** Gasta un uso. Nunca baja de 0. */
 const gastarFeature = async (id_personaje, clave) => {
+  if (RUTA.esClaveDeRuta(clave)) return RUTA.gastarUsoDeRuta(id_personaje, clave)
   const f = porClave(clave)
   if (!f) return { error: 'notfound' }
   const fila = await leer(id_personaje, f)
@@ -88,20 +101,22 @@ const gastarFeature = async (id_personaje, clave) => {
   await query(
     `UPDATE "${SCHEMA}"."personaje" SET "${f.columna}" = $2 WHERE id_personaje = $1`,
     [id_personaje, actual - 1])
-  return { actual: actual - 1, maximo: f.maximo }
+  return { actual: actual - 1, maximo: await maximoDe(f, id_personaje) }
 }
 
 /** Fija el valor (el lápiz). Se corta entre 0 y su tope. */
 const fijarFeature = async (id_personaje, clave, valorRaw) => {
+  if (RUTA.esClaveDeRuta(clave)) return RUTA.fijarUsoDeRuta(id_personaje, clave, valorRaw)
   const f = porClave(clave)
   if (!f) return { error: 'notfound' }
   const fila = await leer(id_personaje, f)
   if (!fila || !laTiene(f, fila.personaje_level)) return { error: 'notfound' }
-  const actual = Math.min(f.maximo, Math.max(0, Math.floor(Number(valorRaw) || 0)))
+  const maximo = await maximoDe(f, id_personaje)
+  const actual = Math.min(maximo, Math.max(0, Math.floor(Number(valorRaw) || 0)))
   await query(
     `UPDATE "${SCHEMA}"."personaje" SET "${f.columna}" = $2 WHERE id_personaje = $1`,
     [id_personaje, actual])
-  return { actual, maximo: f.maximo }
+  return { actual, maximo }
 }
 
 /**
@@ -116,7 +131,7 @@ const reponerFeatures = async (run, id_personaje, personaje_level) => {
     if (!laTiene(f, personaje_level)) continue
     await run(
       `UPDATE "${SCHEMA}"."personaje" SET "${f.columna}" = $2 WHERE id_personaje = $1`,
-      [id_personaje, f.maximo])
+      [id_personaje, await maximoDe(f, id_personaje, run)])
     repuestas++
   }
   return repuestas

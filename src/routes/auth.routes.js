@@ -15,6 +15,7 @@ router.post('/restablecer', ctrl.restablecer)
 router.get('/cuenta',            authenticate, ctrl.miCuenta)
 router.post('/cuenta/correo',    authenticate, ctrl.cambiarCorreo)
 router.post('/cuenta/password',  authenticate, ctrl.cambiarPassword)
+router.put('/cuenta/idioma',     authenticate, ctrl.cambiarIdioma)
 
 router.get('/me', authenticate, (req, res) => {
   res.json(req.user)

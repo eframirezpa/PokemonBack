@@ -1,5 +1,6 @@
 const svc = require('../services/personaje.service')
 const FEATURES = require('../lib/features_nivel')
+const RUTA_USOS = require('../lib/path_usos')
 
 // GET /api/personaje?id_partida=123  → personajes del usuario autenticado en esa partida
 const getMine = async (req, res, next) => {
@@ -92,6 +93,40 @@ const usarTm = async (req, res, next) => {
 }
 
 // POST /api/personaje/:id/equipo/:idEquipo/usar  { tipo, id_personaje, id_personaje_pokemon?, tirada? }
+// Curación de la ruta (Nurse): la golosina del Pokéchef y Field Medic
+const curacionRuta = async (req, res, next) => {
+  try { res.json(await require('../services/item_curacion.service').curacionRuta(req.params.id)) } catch (e) { next(e) }
+}
+
+const ERRORES_CURA_RUTA = (r) => ({
+  notfound:   [404, 'Tu ruta no tiene ese rasgo'],
+  sinUsos:    [409, 'No te quedan usos'],
+  objetivo:   [400, 'Objetivo no válido'],
+  debilitado: [400, 'Un Pokémon debilitado solo se puede levantar con un Revive'],
+  estado:     [400, 'Elige un estado no volátil que tenga el Pokémon'],
+  tirada:     [400, r.min != null ? `La tirada debe estar entre ${r.min} y ${r.max}` : 'Tirada no válida'],
+})
+
+const usarGolosina = async (req, res, next) => {
+  try {
+    const r = await require('../services/item_curacion.service').usarGolosina(
+      req.params.id, req.user.user_id, req.body || {}, req.body?.tirada)
+    const e = r.error && ERRORES_CURA_RUTA(r)[r.error]
+    if (e) return res.status(e[0]).json({ error: e[1] })
+    res.json(r)
+  } catch (e) { next(e) }
+}
+
+const primerosAuxilios = async (req, res, next) => {
+  try {
+    const r = await require('../services/item_curacion.service').primerosAuxilios(
+      req.params.id, req.user.user_id, req.body || {}, req.body?.tirada, req.body?.estado)
+    const e = r.error && ERRORES_CURA_RUTA(r)[r.error]
+    if (e) return res.status(e[0]).json({ error: e[1] })
+    res.json(r)
+  } catch (e) { next(e) }
+}
+
 const usarItemCurativo = async (req, res, next) => {
   try {
     const r = await require('../services/item_curacion.service').usar(
@@ -251,6 +286,25 @@ const spendFeature = async (req, res, next) => {
 const setFeature = async (req, res, next) => {
   try {
     const r = await FEATURES.fijarFeature(req.params.id, req.params.clave, req.body.actual)
+    if (r.error === 'notfound') return res.status(404).json({ error: 'No tiene esa mejora' })
+    res.json(r)
+  } catch (e) { next(e) }
+}
+
+// PATCH/PUT /api/personaje/:id/pokemon/:idpp/feature/:clave → usos de ruta de
+// UN Pokémon (Show Me What You've Got). Mismo trato que los del entrenador.
+const spendFeaturePokemon = async (req, res, next) => {
+  try {
+    const r = await RUTA_USOS.gastarUsoDeRuta(req.params.id, req.params.clave, Number(req.params.idpp))
+    if (r.error === 'notfound')     return res.status(404).json({ error: 'No tiene esa mejora' })
+    if (r.error === 'insufficient') return res.status(409).json({ error: 'No te quedan usos', actual: r.actual })
+    res.json(r)
+  } catch (e) { next(e) }
+}
+
+const setFeaturePokemon = async (req, res, next) => {
+  try {
+    const r = await RUTA_USOS.fijarUsoDeRuta(req.params.id, req.params.clave, req.body.actual, Number(req.params.idpp))
     if (r.error === 'notfound') return res.status(404).json({ error: 'No tiene esa mejora' })
     res.json(r)
   } catch (e) { next(e) }
@@ -542,6 +596,52 @@ const renamePokemon = async (req, res, next) => {
   } catch (e) { next(e) }
 }
 
+// POST /api/personaje/:id/pokemon/:idpp/pasiva-ruta { ability_id } → Guru nv 9
+const addPasivaRuta = async (req, res, next) => {
+  try {
+    const r = await svc.addPasivaRuta(req.params.id, req.params.idpp, req.body?.ability_id)
+    if (r.error === 'notfound') return res.status(404).json({ error: 'Tu ruta no da una segunda pasiva' })
+    if (r.error === 'lleno')    return res.status(409).json({ error: 'Ya tiene sus dos pasivas' })
+    if (r.error === 'opcion')   return res.status(400).json({ error: 'Esa habilidad no es de su especie' })
+    res.json(r)
+  } catch (e) { next(e) }
+}
+
+// POST /api/personaje/:id/pokemon/:idpp/companero-ruta → Ranger nv 9 (Partners)
+const setCompaneroRuta = async (req, res, next) => {
+  try {
+    const r = await svc.setCompaneroRuta(req.params.id, req.params.idpp)
+    if (r.error === 'notfound') return res.status(404).json({ error: 'Tu ruta no da un compañero' })
+    if (r.error === 'pokemon')  return res.status(404).json({ error: 'Pokémon no encontrado' })
+    if (r.error === 'ya')       return res.status(409).json({ error: 'Ya elegiste compañero; se cambia tras un descanso largo' })
+    res.json(r)
+  } catch (e) { next(e) }
+}
+
+// PUT /api/personaje/:id/path-eleccion/:idb { valor } → Type Master nv 9:
+// la resistencia que tendrán sus Pokémon especializados. No se puede cambiar.
+const setPathEleccion = async (req, res, next) => {
+  try {
+    const r = await svc.setPathEleccion(req.params.id, req.params.idb, req.body?.valor)
+    if (r.error === 'notfound') return res.status(404).json({ error: 'Tu ruta no tiene esa elección' })
+    if (r.error === 'ya')       return res.status(409).json({ error: `Ya elegiste ${r.elegido}: no se puede cambiar` })
+    if (r.error === 'opcion')   return res.status(400).json({ error: 'Tiene que ser el tipo de una de tus especializaciones' })
+    res.json(r)
+  } catch (e) { next(e) }
+}
+
+// PUT /api/personaje/:id/pokemon/:idpp/path-skill { skill, nivel? }
+// Hobbyist nv 15: la skill que la ruta le da a ESTE Pokémon. skill null vuelve
+// a la general que se eligió al subir de nivel.
+const setPathSkillPokemon = async (req, res, next) => {
+  try {
+    const r = await svc.setPathSkillPokemon(req.params.id, req.params.idpp, req.body?.skill ?? null, req.body?.nivel ?? null)
+    if (r.error === 'sin_rasgo') return res.status(400).json({ error: 'La ruta del entrenador no da una skill a sus Pokémon' })
+    if (r.error === 'skill')     return res.status(400).json({ error: 'Skill desconocida' })
+    res.json(r)
+  } catch (e) { next(e) }
+}
+
 // DELETE /api/personaje/:id/pokemon/:idpp → libera (borra) el Pokémon
 const releasePokemon = async (req, res, next) => {
   try {
@@ -585,16 +685,16 @@ const setEstadosPokemon = async (req, res, next) => {
 }
 
 module.exports = {
-  usarItemCurativo, candidatosTm, usarTm,
+  usarItemCurativo, candidatosTm, usarTm, curacionRuta, usarGolosina, primerosAuxilios,
   setEstados, setEstadosPokemon,
   getMine, getParty, getById, getFull, updateCombate, updatePokemonCombate,
   getEquipo, addEquipo, updateEquipo,
   getArmor, addArmor, updateArmorInUse,
   getWeapon, addWeapon, updateWeaponInUse,
-  spendPathResource, setPathResource, spendFeatResource, setFeatResource, spendFeature, setFeature, updateBondPoints, getBondOpciones, spendBondPoints, setBondPoints,
+  spendPathResource, setPathResource, spendFeatResource, setFeatResource, spendFeature, setFeature, spendFeaturePokemon, setFeaturePokemon, updateBondPoints, getBondOpciones, spendBondPoints, setBondPoints,
   spendHitDice, setHitDice, spendHitDicePokemon, setHitDicePokemon,
   getPokemon, getPokemonDetail, updatePokemonEnEquipo, updatePokemonEnJuego, addPokemon, addPokemonExperience,
-  renamePokemon, releasePokemon, transferPokemon, pendingRenames, spendMovePP, setMovePP,
+  setPathSkillPokemon, setPathEleccion, addPasivaRuta, setCompaneroRuta, renamePokemon, releasePokemon, transferPokemon, pendingRenames, spendMovePP, setMovePP,
   getFeats, addFeat, removeFeat, setFeatAvailable, setEditable, setCentroPokemon, setInspirado, spendPokedollars, addPokedollars,
   addSpecialization, removeSpecialization,
   create,

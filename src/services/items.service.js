@@ -1,4 +1,5 @@
 const { query, SCHEMA } = require('../config/db')
+const { condicionBusqueda } = require('../lib/traduccion')
 const T = `"${SCHEMA}"."items"`
 
 const findAll = async ({ limit = 20, offset = 0, search = '', type = '', excludeType = '' }) => {
@@ -7,7 +8,8 @@ const findAll = async ({ limit = 20, offset = 0, search = '', type = '', exclude
 
   if (search) {
     params.push(`%${search}%`)
-    conditions.push(`item_name ILIKE $${params.length}`)
+    // Por el nombre original o el traducido (Poción / Potion)
+    conditions.push(condicionBusqueda('items', `$${params.length}`))
   }
   if (type) {
     // "held item,berry" → cualquiera de los dos. Sigue aceptando un solo

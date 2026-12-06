@@ -28,7 +28,7 @@ const conErrores = (fn) => async (req, res, next) => {
 }
 
 const registro = conErrores(async (req, res) => {
-  const { email } = await cuenta.registrar(req.body || {})
+  const { email } = await cuenta.registrar(req.body || {}, req.idioma)
   res.status(201).json({ ok: true, email })
 })
 const confirmar = conErrores(async (req, res) => {
@@ -52,5 +52,8 @@ const cambiarPassword = conErrores(async (req, res) => {
   await cuenta.cambiarPassword(req.user.user_id, req.body || {})
   res.json({ ok: true })
 })
+const cambiarIdioma = conErrores(async (req, res) => {
+  res.json(await cuenta.cambiarIdioma(req.user.user_id, req.body || {}))
+})
 
-module.exports = { login, registro, confirmar, olvide, restablecer, miCuenta, cambiarCorreo, cambiarPassword }
+module.exports = { login, registro, confirmar, olvide, restablecer, miCuenta, cambiarCorreo, cambiarPassword, cambiarIdioma }

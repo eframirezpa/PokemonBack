@@ -12,6 +12,7 @@ const { evaluarCondiciones, validarPuntos, topeStat, STAT_KEYS } = require('../l
 const { claveMove, SQL_CLAVE_MOVE } = require('../lib/move_name')
 const { movePoolNames, STRUGGLE_ID } = require('./personaje_pokemon_improvement.service')
 const { efectosDePokemon } = require('../lib/pokemon_feats')
+const { featEnEvolucion, darCredito } = require('../lib/feat_evolucion')
 
 const TPP   = `"${SCHEMA}"."personaje_pokemon"`
 const TPK   = `"${SCHEMA}"."pokemon"`
@@ -188,6 +189,8 @@ const opciones = async (id_personaje, id_personaje_pokemon) => {
     pasiva_actual: c.pasiva ? { id: Number(c.pasiva.id_abilitie), nombre: c.pasiva.ability_name } : null,
     movimientos_actuales: c.sabidos,
     max_moves: c.maxMoves,
+    // Researcher nv 9: puede apartar puntos para un feat (null si no)
+    feat_ruta: await featEnEvolucion(id_personaje),
     opciones: c.opciones,
   }
 }
@@ -200,7 +203,7 @@ const typeId = async (run, name) => {
 }
 
 /** POST: aplica la evolución elegida. Todo se revalida aquí, no en el cliente. */
-const evolucionar = async (id_personaje, id_personaje_pokemon, { evolution_id, stat_adds, id_abilitie, confirmadas, move_ids }) => {
+const evolucionar = async (id_personaje, id_personaje_pokemon, { evolution_id, stat_adds, id_abilitie, confirmadas, move_ids, feat_ruta }) => {
   return transaction(async (client) => {
     const run = (t, p) => client.query(t, p)
     // Bloquea la fila: un doble clic no puede evolucionarlo dos veces
@@ -220,7 +223,14 @@ const evolucionar = async (id_personaje, id_personaje_pokemon, { evolution_id, s
 
     const base = statsBase(c.stats)
     const adds = Object.fromEntries(STAT_KEYS.map(k => [k, Number(stat_adds?.[k] ?? 0)]))
-    const vp = validarPuntos(base, adds, op.puntos, c.ctx.nivel)
+    // Evolution Expert: los puntos que se apartan para un feat no se reparten
+    let apartados = 0
+    if (feat_ruta) {
+      const fr = await featEnEvolucion(id_personaje, run)
+      if (!fr || op.puntos < fr.costo) return { error: 'feat_ruta' }
+      apartados = fr.costo
+    }
+    const vp = validarPuntos(base, adds, op.puntos - apartados, c.ctx.nivel)
     if (vp.error) return { error: 'puntos', detalle: vp.error, debe: vp.debe, tope: vp.tope }
 
     let nuevaPasiva = null
@@ -324,11 +334,27 @@ const evolucionar = async (id_personaje, id_personaje_pokemon, { evolution_id, s
         [id_personaje_pokemon, skillsNuevas])
     }
 
-    // 5. Pasiva: solo si la actual no existe en la forma nueva
+    // 5. Pasiva: solo si la actual no existe en la forma nueva. Se cambia la
+    // primera; una segunda (Body, del Guru) se queda si la forma nueva también
+    // la tiene y se quita si no.
     if (nuevaPasiva != null) {
-      const { rowCount } = await run(`UPDATE ${TPPA} SET id_abilitie = $2 WHERE id_personaje_pokemon = $1`, [id_personaje_pokemon, nuevaPasiva])
+      const { rowCount } = await run(
+        `UPDATE ${TPPA} SET id_abilitie = $2 WHERE id_personaje_pokemon_pasiva_id = (
+           SELECT id_personaje_pokemon_pasiva_id FROM ${TPPA} WHERE id_personaje_pokemon = $1
+            ORDER BY id_personaje_pokemon_pasiva_id LIMIT 1)`, [id_personaje_pokemon, nuevaPasiva])
       if (!rowCount) await run(`INSERT INTO ${TPPA} (id_abilitie, id_personaje_pokemon) VALUES ($1, $2)`, [nuevaPasiva, id_personaje_pokemon])
     }
+    const habsNuevas = habilidadesDe(pk).filter(a => !a.hidden).map(a => a.id)
+    await run(
+      `DELETE FROM ${TPPA} WHERE id_personaje_pokemon = $1
+          AND id_personaje_pokemon_pasiva_id <> (
+            SELECT MIN(id_personaje_pokemon_pasiva_id) FROM ${TPPA} WHERE id_personaje_pokemon = $1)
+          AND (NOT (id_abilitie = ANY($2::int[]))
+               OR id_abilitie = (SELECT id_abilitie FROM ${TPPA} WHERE id_personaje_pokemon = $1
+                                  ORDER BY id_personaje_pokemon_pasiva_id LIMIT 1))`, [id_personaje_pokemon, habsNuevas])
+
+    // 5b. Evolution Expert: el feat se elige después, con el crédito
+    if (apartados) await darCredito(run, id_personaje, id_personaje_pokemon, nivel, pk.pokemon_name)
 
     // 6. Movimientos: se quitan los que no eligió (Struggle se queda siempre)
     // y se agregan los nuevos con los PP llenos. Los que conserva mantienen
@@ -352,6 +378,7 @@ const evolucionar = async (id_personaje, id_personaje_pokemon, { evolution_id, s
       a: pk.pokemon_name,
       apodo: upd[0]?.pokemon_apodo,
       hp_ganado: hpGanado,
+      feat_ruta: apartados > 0,
       sprite: (c.pp.pokemon_is_shiny && pk.pokemon_media_main_shiny) ? pk.pokemon_media_main_shiny : (pk.pokemon_media_main || pk.pokemon_media_sprite),
       confirmadas_dm: op.condiciones.filter(x => x.cumple === null).map(x => x.texto),
     }

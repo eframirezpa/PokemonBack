@@ -1,4 +1,5 @@
 const { aplicarElecciones } = require('../lib/feat_elecciones')
+const { costosDeFeat, costoDeFeat } = require('../lib/feat_costo')
 const { efectosDePokemon, topeAlcanzado, guardarBonos, cambiarTerreno } = require('../lib/pokemon_feats')
 const { query, transaction, SCHEMA } = require('../config/db')
 
@@ -51,7 +52,7 @@ const movePoolNames = (pk, level) => {
 // pool) y, para elegir feats, stats, skills, pasivas ocultas y feats que ya
 // tiene. Lo usan la subida de nivel (listPending) y el lápiz de feats
 // manuales de la Femputadora (contextoFeats).
-const completarContexto = async (item, p, isAsi) => {
+const completarContexto = async (item, p, isAsi, id_personaje = null) => {
   const level = item.level
   // Los movimientos se pueden reacomodar en cualquier subida de nivel,
   // así que se calculan siempre (antes solo en los niveles sin ASI).
@@ -134,6 +135,8 @@ const completarContexto = async (item, p, isAsi) => {
     const line = await evolutionLine(p.id_pokemon)
     item.evolution_line = line
     item.points = pointsForLine(line)
+    // Feats que la ruta del entrenador abarata: { feat_id: costo }. El resto cuesta 2.
+    item.feat_costos = Object.fromEntries(await costosDeFeat(id_personaje))
   }
 }
 
@@ -167,7 +170,7 @@ const listPending = async (id_personaje) => {
       hit_dice: p.pokemon_hit_dice || null,
       hit_dice_max: hitDiceMax(p.pokemon_hit_dice),
     }
-    await completarContexto(item, p, isAsi)
+    await completarContexto(item, p, isAsi, id_personaje)
     out.push(item)
   }
   return out
@@ -281,7 +284,8 @@ const confirmAsi = async (id_personaje, id_personaje_pokemon, statAdds, feat, hp
 
   const statSum = STAT_KEYS.reduce((a, k) => a + Math.max(0, Math.floor(Number(statAdds?.[k]) || 0)), 0)
   const hasFeat = !!(feat && feat.feat_id)
-  const featCost = hasFeat ? 2 : 0
+  // Por regla un feat cuesta 2; la ruta puede abaratar alguno (Retention, Body)
+  const featCost = hasFeat ? await costoDeFeat(id_personaje, feat.feat_id) : 0
   // Se deben gastar todos los puntos disponibles
   if (statSum + featCost !== points) return { error: 'points', points }
 
@@ -364,7 +368,7 @@ const contextoFeats = async (id_personaje, idpp) => {
   const p = rows[0]
   if (!p) return null
   const item = { id_personaje_pokemon: p.idpp, apodo: p.pokemon_apodo, name: p.pokemon_name, level: Number(p.pokemon_level) || 1 }
-  await completarContexto(item, p, true)
+  await completarContexto(item, p, true, id_personaje)
   return item
 }
 

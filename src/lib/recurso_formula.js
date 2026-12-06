@@ -168,6 +168,11 @@ const STATS_PROSA = {
   int: 'personaje_int', wis: 'personaje_wis', cha: 'personaje_cha',
 }
 
+const ABREVIATURA = {
+  strength: 'str', dexterity: 'dex', constitution: 'con',
+  intelligence: 'int', wisdom: 'wis', charisma: 'cha',
+}
+
 // "minimum 1" en uses_limit: el piso del resultado. Sin él, un modificador
 // negativo dejaría el recurso en cero y el rasgo sin efecto.
 const pisoDeLimite = (limite) => {
@@ -183,8 +188,11 @@ const pisoDeLimite = (limite) => {
  * @returns número, o null si la fórmula no se reconoce
  */
 const maximoEnProsa = async (formula, id_personaje, limite = '', run = query) => {
-  const txt = String(formula || '').trim().toLowerCase()
+  let txt = String(formula || '').trim().toLowerCase()
   if (!txt) return null
+  // El piso puede venir en la propia fórmula: "1 + Wisdom modifier, minimum 1"
+  const conPiso = /,\s*(minimum\s+-?\d+)\s*$/.exec(txt)
+  if (conPiso) { limite = `${limite} ${conPiso[1]}`; txt = txt.slice(0, conPiso.index).trim() }
 
   // Se parte en términos con su signo: "1 + dex modifier" → ['+1', '+dex modifier']
   const terminos = txt.replace(/\s*([+-])\s*/g, ' $1').split(/\s+(?=[+-])|^(?=[^+-])/)
@@ -198,15 +206,25 @@ const maximoEnProsa = async (formula, id_personaje, limite = '', run = query) =>
 
     if (/^\d+$/.test(cuerpo)) { total += signo * Number(cuerpo); continue }
 
-    const m = /^([a-z]{3})\s+modifier$/.exec(cuerpo)
-    if (!m || !STATS_PROSA[m[1]]) return null   // término desconocido
+    // "proficiency modifier" / "proficiency bonus": la proficiencia del entrenador
+    if (/^proficiency\s+(modifier|bonus)$/.test(cuerpo)) {
+      const { rows } = await run(
+        `SELECT personaje_prof FROM "${SCHEMA}"."personaje" WHERE id_personaje = $1`, [id_personaje])
+      total += signo * (Number(rows[0]?.personaje_prof) || 0)
+      continue
+    }
+
+    // "dex modifier" o con el nombre completo: "wisdom modifier"
+    const m = /^([a-z]+)\s+modifier$/.exec(cuerpo)
+    const clave = m && (m[1].length === 3 ? m[1] : ABREVIATURA[m[1]])
+    if (!clave || !STATS_PROSA[clave]) return null   // término desconocido
 
     if (!stats) {
       const { rows } = await run(
         `SELECT * FROM "${SCHEMA}"."personaje_stats" WHERE id_personaje = $1`, [id_personaje])
       stats = rows[0] || {}
     }
-    const col = STATS_PROSA[m[1]]
+    const col = STATS_PROSA[clave]
     const valor = (Number(stats[col]) || 0) + (Number(stats[`${col}_bonus`]) || 0)
     total += signo * Math.floor((valor - 10) / 2)
   }

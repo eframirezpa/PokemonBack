@@ -1,0 +1,243 @@
+﻿tabla,registro_id,nombre,campo,en,es,revisado
+backgrounds,1,Shrine Attendant,background_description,"You served at a community shrine, sanctuary, or Pokémon care site, learning local rites, record keeping, and the habits of people who seek guidance through their bonds with Pokémon.
+
+This background fits trainers who are calm, observant, and used to helping others through tradition, discipline, and Pokémon companionship.","Serviste en un santuario comunitario, un refugio o un centro de cuidado de Pokémon, donde aprendiste los ritos locales, a llevar registros y las costumbres de la gente que busca orientación a través de su vínculo con los Pokémon.
+
+Este background encaja con entrenadores tranquilos, observadores y acostumbrados a ayudar a otros mediante la tradición, la disciplina y la compañía de los Pokémon.",
+backgrounds,1,Shrine Attendant,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,1,Shrine Attendant,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,1,Shrine Attendant,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,1,Shrine Attendant,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,1,Shrine Attendant,background_weapon_proficiencies_description,Choose a weapon. Each chosen weapon must fit your character's background and requires DM approval.,Elige un arma. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,1,Shrine Attendant,background_feat_description,You learned basic care practices from shrine keepers and Pokémon caretakers.,Aprendiste prácticas básicas de cuidado de los guardianes del santuario y de los cuidadores de Pokémon.,
+backgrounds,2,Artisan,background_description,"You trained under a craftsperson until you learned how to make practical goods, repair equipment, and deal with customers. Your work may include trainer gear, traveling tools, badges, charms, or simple Poké Ball accessories.
+
+This background fits practical trainers who value preparation, quality materials, and reliable tools.","Te formaste con un artesano hasta aprender a fabricar productos prácticos, reparar equipo y tratar con clientes. Tu trabajo puede incluir equipo de entrenador, herramientas de viaje, insignias, amuletos o accesorios sencillos para Poké Balls.
+
+Este background encaja con entrenadores prácticos que valoran la preparación, los buenos materiales y las herramientas fiables.",
+backgrounds,2,Artisan,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,2,Artisan,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,2,Artisan,background_tool_proficiencies_description,You gain proficiency with one kind of listed tool or tool category.,Ganas proficiencia con un tipo de herramienta o categoría de herramientas de la lista.,
+backgrounds,2,Artisan,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,2,Artisan,background_weapon_proficiencies_description,Choose up to 2 weapons. Each chosen weapon must fit your character's background and requires DM approval.,Elige hasta 2 armas. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,2,Artisan,background_feat_description,"You are trained to build, repair, and maintain useful equipment.","Te entrenaste para construir, reparar y mantener equipo útil.",
+backgrounds,3,Con Artist,background_description,"You survived by selling false claims, forged goods, staged performances, or exaggerated promises. In a world shaped by Pokémon, you learned how to read crowds, fake confidence, and spot people who want to believe.
+
+This background fits deceptive trainers, street performers, scouts, and negotiators.","Sobreviviste vendiendo afirmaciones falsas, productos falsificados, actuaciones montadas o promesas exageradas. En un mundo marcado por los Pokémon, aprendiste a leer a las multitudes, a fingir seguridad y a detectar a la gente que quiere creer.
+
+Este background encaja con entrenadores engañosos, artistas callejeros, exploradores y negociadores.",
+backgrounds,3,Con Artist,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,3,Con Artist,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,3,Con Artist,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,3,Con Artist,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,3,Con Artist,background_weapon_proficiencies_description,Choose up to 2 weapons. Each chosen weapon must fit your character's background and requires DM approval.,Elige hasta 2 armas. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,3,Con Artist,background_feat_description,Your life gave you practical experience across many disciplines.,Tu vida te dio experiencia práctica en muchas disciplinas.,
+backgrounds,4,Outlaw,background_description,"You were part of a gang, smuggling crew, poaching ring, or worked alone outside the law. You learned how to bypass locks, avoid patrols, and move quietly through dangerous places.
+
+This background fits stealthy trainers, scouts, former criminals, and survivors trying to leave a bad past behind.","Formaste parte de una pandilla, una banda de contrabandistas o una red de caza furtiva, o trabajaste solo al margen de la ley. Aprendiste a abrir cerraduras, evitar patrullas y moverte sin ruido por lugares peligrosos.
+
+Este background encaja con entrenadores sigilosos, exploradores, antiguos criminales y supervivientes que intentan dejar atrás un mal pasado.",
+backgrounds,4,Outlaw,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,4,Outlaw,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,4,Outlaw,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,4,Outlaw,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,4,Outlaw,background_weapon_proficiencies_description,Choose up to 3 weapons. Each chosen weapon must fit your character's background and requires DM approval.,Elige hasta 3 armas. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,4,Outlaw,background_feat_description,"Danger, patrol work, or survival habits trained you to react before others can exploit an opening.","El peligro, las patrullas o los hábitos de supervivencia te entrenaron para reaccionar antes de que otros aprovechen una apertura.",
+backgrounds,5,Performer,background_description,"You lived by performing for crowds: music, dance, comedy, acrobatics, Pokémon showcases, or public contests. You know how to hold attention and turn pressure into energy.
+
+This background fits charismatic trainers, coordinators, entertainers, and duelists who like spectacle.","Viviste de actuar para el público: música, baile, comedia, acrobacias, exhibiciones de Pokémon o concursos públicos. Sabes captar la atención y convertir la presión en energía.
+
+Este background encaja con entrenadores carismáticos, coordinadores, artistas y duelistas a los que les gusta el espectáculo.",
+backgrounds,5,Performer,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,5,Performer,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,5,Performer,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,5,Performer,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,5,Performer,background_weapon_proficiencies_description,Choose up to 2 weapons. Each chosen weapon must fit your character's background and requires DM approval.,Elige hasta 2 armas. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,5,Performer,background_feat_description,Your performance can steady allies and prepare them for pressure.,Tu actuación puede calmar a tus aliados y prepararlos para la presión.,
+backgrounds,6,Farmhand,background_description,"You worked fields, raised livestock, transported supplies, or cared for working Pokémon. You respect weather, soil, routine, and the raw strength of living alongside nature.
+
+This background fits sturdy trainers, ranch workers, wilderness guides, and people raised by honest labor.","Trabajaste la tierra, criaste ganado, transportaste suministros o cuidaste de Pokémon de trabajo. Respetas el clima, el suelo, la rutina y la fuerza bruta de vivir junto a la naturaleza.
+
+Este background encaja con entrenadores robustos, trabajadores de rancho, guías de la naturaleza y gente criada con trabajo honrado.",
+backgrounds,6,Farmhand,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,6,Farmhand,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,6,Farmhand,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,6,Farmhand,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,6,Farmhand,background_weapon_proficiencies_description,Choose up to 3 weapons. Each chosen weapon must fit your character's background and requires DM approval.,Elige hasta 3 armas. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,6,Farmhand,background_feat_description,"Labor, hardship, or training made your body unusually resilient.","El trabajo, las penurias o el entrenamiento hicieron tu cuerpo especialmente resistente.",
+backgrounds,7,Guard,background_description,"You watched a gate, road, warehouse, station, settlement, or protected site. You learned to notice trouble early and stand your ground when people or Pokémon become dangerous.
+
+This background fits disciplined trainers, security officers, sentries, and protectors.","Vigilaste una puerta, un camino, un almacén, una estación, un asentamiento o un sitio protegido. Aprendiste a detectar problemas a tiempo y a mantenerte firme cuando la gente o los Pokémon se vuelven peligrosos.
+
+Este background encaja con entrenadores disciplinados, agentes de seguridad, centinelas y protectores.",
+backgrounds,7,Guard,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,7,Guard,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,7,Guard,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,7,Guard,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,7,Guard,background_weapon_proficiencies_description,Choose up to 4 weapons. Each chosen weapon must fit your character's background and requires DM approval.,Elige hasta 4 armas. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,7,Guard,background_feat_description,"Danger, patrol work, or survival habits trained you to react before others can exploit an opening.","El peligro, las patrullas o los hábitos de supervivencia te entrenaron para reaccionar antes de que otros aprovechen una apertura.",
+backgrounds,8,Wilderness Guide,background_description,"You explored wild routes, forests, cliffs, wetlands, ruins, and remote settlements. Rather than magic, your survival knowledge comes from reading terrain and observing Pokémon behavior.
+
+This background fits scouts, rangers, trackers, and trainers who are most comfortable outside city walls.","Exploraste rutas salvajes, bosques, acantilados, humedales, ruinas y asentamientos remotos. Lo que sabes de supervivencia no viene de la magia, sino de leer el terreno y observar el comportamiento de los Pokémon.
+
+Este background encaja con exploradores, guardabosques, rastreadores y entrenadores que se sienten más cómodos fuera de las murallas de la ciudad.",
+backgrounds,8,Wilderness Guide,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,8,Wilderness Guide,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,8,Wilderness Guide,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,8,Wilderness Guide,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,8,Wilderness Guide,background_weapon_proficiencies_description,Choose up to 2 weapons. Each chosen weapon must fit your character's background and requires DM approval.,Elige hasta 2 armas. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,8,Wilderness Guide,background_feat_description,You learned field techniques by watching wild Pokémon and experienced travelers.,Aprendiste técnicas de campo observando a Pokémon salvajes y a viajeros con experiencia.,
+backgrounds,9,Recluse,background_description,"You lived apart from society in a quiet shelter, monastery-like retreat, isolated route, or remote research post. Solitude taught you patience, self-sufficiency, and careful care of the injured.
+
+This background fits thoughtful trainers, healers, researchers, and people who learned discipline away from crowds.","Viviste apartado de la sociedad, en un refugio tranquilo, un retiro parecido a un monasterio, una ruta aislada o un puesto de investigación remoto. La soledad te enseñó paciencia, autosuficiencia y a cuidar con esmero de los heridos.
+
+Este background encaja con entrenadores reflexivos, sanadores, investigadores y gente que aprendió disciplina lejos de las multitudes.",
+backgrounds,9,Recluse,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,9,Recluse,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,9,Recluse,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,9,Recluse,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,9,Recluse,background_weapon_proficiencies_description,Choose a weapon. Each chosen weapon must fit your character's background and requires DM approval.,Elige un arma. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,9,Recluse,background_feat_description,"You know how to use medical supplies, herbs, and Pokémon-safe treatments to help the wounded.","Sabes usar suministros médicos, hierbas y tratamientos seguros para Pokémon para ayudar a los heridos.",
+backgrounds,10,Merchant,background_description,"You traveled between markets, supplied workshops, negotiated contracts, or sold trainer goods. You understand value, risk, bargaining, and how to keep goods moving.
+
+This background fits social trainers, traders, caravan workers, and people who know the price of everything in dollars.","Viajaste entre mercados, abasteciste talleres, negociaste contratos o vendiste productos para entrenadores. Entiendes el valor, el riesgo, el regateo y cómo mantener la mercancía en movimiento.
+
+Este background encaja con entrenadores sociables, comerciantes, trabajadores de caravanas y gente que sabe el precio de todo en dólares.",
+backgrounds,10,Merchant,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,10,Merchant,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,10,Merchant,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,10,Merchant,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,10,Merchant,background_weapon_proficiencies_description,Choose up to 3 weapons. Each chosen weapon must fit your character's background and requires DM approval.,Elige hasta 3 armas. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,10,Merchant,background_feat_description,"You survive through timing, instinct, and an unusual ability to turn bad moments around.","Sobrevives gracias al momento justo, al instinto y a una capacidad poco común para darle la vuelta a los malos momentos.",
+backgrounds,11,Aristocrat,background_description,"You were raised among wealth, etiquette, private tutors, and social expectations. You learned leadership, courtly behavior, negotiation, and how powerful families use Pokémon as symbols of status.
+
+This background fits heirs, diplomats, political trainers, and people trying to live up to a family name.","Te criaste entre riqueza, etiqueta, tutores privados y expectativas sociales. Aprendiste liderazgo, modales cortesanos, negociación y cómo las familias poderosas usan a los Pokémon como símbolos de estatus.
+
+Este background encaja con herederos, diplomáticos, entrenadores políticos y gente que intenta estar a la altura de su apellido.",
+backgrounds,11,Aristocrat,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,11,Aristocrat,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,11,Aristocrat,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,11,Aristocrat,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,11,Aristocrat,background_weapon_proficiencies_description,Choose a weapon. Each chosen weapon must fit your character's background and requires DM approval.,Elige un arma. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,11,Aristocrat,background_feat_description,Your life gave you practical experience across many disciplines.,Tu vida te dio experiencia práctica en muchas disciplinas.,
+backgrounds,12,Scholar,background_description,"Your hunger for knowledge led you to libraries, archives, laboratories, museums, or Pokémon research circles. You studied history, type theory, ecology, and the records left by past civilizations.
+
+This background fits researchers, tactical trainers, archivists, and anyone who solves problems through study.","Tu hambre de conocimiento te llevó a bibliotecas, archivos, laboratorios, museos o círculos de investigación Pokémon. Estudiaste historia, teoría de tipos, ecología y los registros que dejaron civilizaciones pasadas.
+
+Este background encaja con investigadores, entrenadores tácticos, archivistas y cualquiera que resuelve problemas estudiando.",
+backgrounds,12,Scholar,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,12,Scholar,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,12,Scholar,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,12,Scholar,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,12,Scholar,background_weapon_proficiencies_description,Choose a weapon. Each chosen weapon must fit your character's background and requires DM approval.,Elige un arma. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,12,Scholar,background_feat_description,"You studied Pokémon behavior, type interactions, and recorded techniques.","Estudiaste el comportamiento de los Pokémon, las interacciones entre tipos y técnicas documentadas.",
+backgrounds,13,Sailor,background_description,"You lived on ships, docks, riverboats, or coastal routes. You learned to survive bad weather, keep your balance, trade stories, and work alongside Water-type Pokémon.
+
+This background fits hardy travelers, dockhands, mariners, and trainers comfortable around open water.","Viviste en barcos, muelles, barcazas de río o rutas costeras. Aprendiste a sobrevivir al mal tiempo, a mantener el equilibrio, a intercambiar historias y a trabajar junto a Pokémon de tipo Agua.
+
+Este background encaja con viajeros curtidos, estibadores, marineros y entrenadores cómodos en mar abierto.",
+backgrounds,13,Sailor,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,13,Sailor,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,13,Sailor,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,13,Sailor,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,13,Sailor,background_weapon_proficiencies_description,Choose up to 2 weapons. Each chosen weapon must fit your character's background and requires DM approval.,Elige hasta 2 armas. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,13,Sailor,background_feat_description,Rough travel and close-quarters fights taught you to weaponize whatever is nearby.,Los viajes duros y las peleas en espacios cerrados te enseñaron a convertir en arma lo que tengas a mano.,
+backgrounds,14,Scribe,background_description,"You mastered written work: copying records, drafting contracts, maintaining research notes, translating old journals, or preserving trainer logs. You know that information can be as valuable as any battle technique.
+
+This background fits researchers, clerks, legal aides, archivists, and tactical trainers.","Dominaste el trabajo escrito: copiar registros, redactar contratos, llevar notas de investigación, traducir diarios antiguos o conservar bitácoras de entrenadores. Sabes que la información puede valer tanto como cualquier técnica de combate.
+
+Este background encaja con investigadores, oficinistas, asistentes legales, archivistas y entrenadores tácticos.",
+backgrounds,14,Scribe,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,14,Scribe,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,14,Scribe,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,14,Scribe,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,14,Scribe,background_weapon_proficiencies_description,Choose a weapon. Each chosen weapon must fit your character's background and requires DM approval.,Elige un arma. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,14,Scribe,background_feat_description,Your life gave you practical experience across many disciplines.,Tu vida te dio experiencia práctica en muchas disciplinas.,
+backgrounds,15,Soldier,background_description,"You were trained for organized conflict, settlement defense, escort duty, or disciplined Pokémon battle formations. You know drills, commands, armor, weapons, and how to keep moving when fear sets in.
+
+This background fits military trainers, bodyguards, mercenaries, and disciplined front-line characters.","Te entrenaron para el conflicto organizado, la defensa de asentamientos, las escoltas o las formaciones disciplinadas de combate Pokémon. Conoces los ejercicios, las órdenes, las armaduras, las armas y cómo seguir avanzando cuando aparece el miedo.
+
+Este background encaja con entrenadores militares, guardaespaldas, mercenarios y personajes disciplinados de primera línea.",
+backgrounds,15,Soldier,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,15,Soldier,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,15,Soldier,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,15,Soldier,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,15,Soldier,background_weapon_proficiencies_description,Choose up to 4 weapon. Each chosen weapon must fit your character's background and requires DM approval.,Elige hasta 4 armas. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,15,Soldier,background_feat_description,Combat training taught you how to turn a solid hit into a punishing blow.,El entrenamiento de combate te enseñó a convertir un buen golpe en uno demoledor.,
+backgrounds,16,Street Survivor,background_description,"You grew up without reliable protection, surviving alleys, roads, markets, shelters, or forgotten corners of society. You learned to notice danger, move unseen, and rely on yourself before anyone else.
+
+This background fits resourceful trainers, runaways, former orphans, and people who built their own path.","Creciste sin una protección fiable, sobreviviendo en callejones, caminos, mercados, albergues o rincones olvidados de la sociedad. Aprendiste a detectar el peligro, a moverte sin que te vean y a contar contigo antes que con nadie.
+
+Este background encaja con entrenadores ingeniosos, fugitivos, antiguos huérfanos y gente que se abrió su propio camino.",
+backgrounds,16,Street Survivor,background_ability_scores_description,"Choose +2 to one listed ability score and +1 to another, or choose +1 to each of the three listed ability scores.","Elige +2 a una de las características de la lista y +1 a otra, o +1 a cada una de las tres.",
+backgrounds,16,Street Survivor,background_skill_proficiencies_description,You gain proficiency in the listed skills.,Ganas proficiencia en las skills de la lista.,
+backgrounds,16,Street Survivor,background_tool_proficiencies_description,You gain proficiency with the listed tool or tool category.,Ganas proficiencia con la herramienta o la categoría de herramientas de la lista.,
+backgrounds,16,Street Survivor,background_armor_proficiencies_description,You gain proficiency with the listed armor categories.,Ganas proficiencia con las categorías de armadura de la lista.,
+backgrounds,16,Street Survivor,background_weapon_proficiencies_description,Choose up to 3 weapons. Each chosen weapon must fit your character's background and requires DM approval.,Elige hasta 3 armas. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,16,Street Survivor,background_feat_description,"You survive through timing, instinct, and an unusual ability to turn bad moments around.","Sobrevives gracias al momento justo, al instinto y a una capacidad poco común para darle la vuelta a los malos momentos.",
+backgrounds,17,Tech Specialist,background_description,"You worked with computers, phones, digital networks, data systems, security devices, or Pokémon-assisted technology. You learned how to recover information, bypass simple protections, troubleshoot devices, and understand how modern systems fail.
+
+This background fits hackers, IT workers, cyber investigators, data analysts, tech hobbyists, and trainers who solve problems through digital tools.","Trabajaste con computadoras, teléfonos, redes digitales, sistemas de datos, dispositivos de seguridad o tecnología asistida por Pokémon. Aprendiste a recuperar información, saltarte protecciones sencillas, arreglar dispositivos y entender cómo fallan los sistemas modernos.
+
+Este background encaja con hackers, técnicos de sistemas, investigadores informáticos, analistas de datos, aficionados a la tecnología y entrenadores que resuelven problemas con herramientas digitales.",
+backgrounds,17,Tech Specialist,background_ability_scores_description,Choose one of the following ability scores to increase.,Elige una de estas características para aumentarla.,
+backgrounds,17,Tech Specialist,background_skill_proficiencies_description,You gain proficiency in the following skills.,Ganas proficiencia en estas skills.,
+backgrounds,17,Tech Specialist,background_tool_proficiencies_description,You gain proficiency with the following tool.,Ganas proficiencia con esta herramienta.,
+backgrounds,17,Tech Specialist,background_armor_proficiencies_description,You gain proficiency with the following armor type.,Ganas proficiencia con este tipo de armadura.,
+backgrounds,17,Tech Specialist,background_weapon_proficiencies_description,Choose 1 weapon. It should fit the character’s background and requires DM approval.,Elige 1 arma. Debe encajar con el background del personaje y necesita la aprobación del DM.,
+backgrounds,17,Tech Specialist,background_feat_description,Your life gave you practical experience across many disciplines.,Tu vida te dio experiencia práctica en muchas disciplinas.,
+backgrounds,18,Mechanic,background_description,"You trained in garages, workshops, industrial yards, transport stations, or field repair crews. You learned how machines move, break, overheat, jam, and recover. Your work may include cars, motorcycles, generators, lifts, small drones, Pokémon-powered engines, and route equipment.
+
+This background fits vehicle technicians, garage workers, field mechanics, engineers-in-training, repair specialists, and practical trainers who keep machines running.","Te formaste en talleres, garajes, patios industriales, estaciones de transporte o equipos de reparación de campo. Aprendiste cómo se mueven, se rompen, se recalientan, se atascan y se recuperan las máquinas. Tu trabajo puede incluir autos, motos, generadores, elevadores, drones pequeños, motores impulsados por Pokémon y equipo de rutas.
+
+Este background encaja con técnicos de vehículos, trabajadores de taller, mecánicos de campo, aprendices de ingeniería, especialistas en reparaciones y entrenadores prácticos que mantienen las máquinas funcionando.",
+backgrounds,18,Mechanic,background_ability_scores_description,Choose one of the following ability scores to increase.,Elige una de estas características para aumentarla.,
+backgrounds,18,Mechanic,background_skill_proficiencies_description,You gain proficiency in the following skills.,Ganas proficiencia en estas skills.,
+backgrounds,18,Mechanic,background_tool_proficiencies_description,You gain proficiency with the following tool.,Ganas proficiencia con esta herramienta.,
+backgrounds,18,Mechanic,background_armor_proficiencies_description,You gain proficiency with the following armor type.,Ganas proficiencia con este tipo de armadura.,
+backgrounds,18,Mechanic,background_weapon_proficiencies_description,Choose up to 2 weapons. Each chosen weapon must fit your character’s background and requires DM approval.,Elige hasta 2 armas. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,18,Mechanic,background_feat_description,"You are trained to build, repair, and maintain useful equipment.","Te entrenaste para construir, reparar y mantener equipo útil.",
+backgrounds,19,Pilot,background_description,"You learned to operate vehicles, drones, remote systems, or specialized transport equipment. Whether through formal training, courier work, racing, military service, rescue operations, or field travel, you know how to keep control under pressure.
+
+This background fits drivers, drone operators, racers, couriers, transport workers, vehicle scouts, and trainers who rely on speed and mobility.","Aprendiste a manejar vehículos, drones, sistemas a distancia o equipo de transporte especializado. Ya sea por formación, trabajo de mensajería, carreras, servicio militar, operaciones de rescate o viajes de campo, sabes mantener el control bajo presión.
+
+Este background encaja con conductores, operadores de drones, pilotos de carreras, mensajeros, trabajadores del transporte, exploradores en vehículo y entrenadores que dependen de la velocidad y la movilidad.",
+backgrounds,19,Pilot,background_ability_scores_description,Choose one of the following ability scores to increase.,Elige una de estas características para aumentarla.,
+backgrounds,19,Pilot,background_skill_proficiencies_description,You gain proficiency in the following skills.,Ganas proficiencia en estas skills.,
+backgrounds,19,Pilot,background_tool_proficiencies_description,You gain proficiency with the following tool.,Ganas proficiencia con esta herramienta.,
+backgrounds,19,Pilot,background_armor_proficiencies_description,You gain proficiency with the following armor type.,Ganas proficiencia con este tipo de armadura.,
+backgrounds,19,Pilot,background_weapon_proficiencies_description,Choose 1 weapon. It should fit the character’s background and requires DM approval.,Elige 1 arma. Debe encajar con el background del personaje y necesita la aprobación del DM.,
+backgrounds,19,Pilot,background_feat_description,"Danger, patrol work, or survival habits trained you to react before others can exploit an opening.","El peligro, las patrullas o los hábitos de supervivencia te entrenaron para reaccionar antes de que otros aprovechen una apertura.",
+backgrounds,20,Builder,background_description,"You worked in construction, infrastructure, engineering crews, roadwork, demolition, or structural repair. You understand foundations, load-bearing structures, materials, tools, worksite safety, and how large projects are planned and assembled.
+
+This background fits construction workers, civil engineers, demolition crews, architects, infrastructure specialists, and trainers used to working with large-scale projects.","Trabajaste en construcción, infraestructura, cuadrillas de ingeniería, obras viales, demolición o reparación de estructuras. Entiendes de cimientos, estructuras de carga, materiales, herramientas, seguridad en la obra y cómo se planifican y montan los grandes proyectos.
+
+Este background encaja con obreros de la construcción, ingenieros civiles, cuadrillas de demolición, arquitectos, especialistas en infraestructura y entrenadores acostumbrados a proyectos a gran escala.",
+backgrounds,20,Builder,background_ability_scores_description,Choose one of the following ability scores to increase.,Elige una de estas características para aumentarla.,
+backgrounds,20,Builder,background_skill_proficiencies_description,You gain proficiency in the following skills.,Ganas proficiencia en estas skills.,
+backgrounds,20,Builder,background_tool_proficiencies_description,You gain proficiency with the following tool.,Ganas proficiencia con esta herramienta.,
+backgrounds,20,Builder,background_armor_proficiencies_description,You gain proficiency with the following armor types.,Ganas proficiencia con estos tipos de armadura.,
+backgrounds,20,Builder,background_weapon_proficiencies_description,Choose up to 2 weapons. Each chosen weapon must fit your character’s background and requires DM approval.,Elige hasta 2 armas. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,20,Builder,background_feat_description,"You are trained to build, repair, and maintain useful equipment.","Te entrenaste para construir, reparar y mantener equipo útil.",
+backgrounds,21,Emergency Responder,background_description,"You worked in emergency response, rescue operations, disaster control, firefighting, evacuation teams, hazardous-route support, or Pokémon-related crisis intervention. You learned how to act under pressure, move through dangerous environments, stabilize injured people, and coordinate with others during emergencies.
+
+This background fits firefighters, rescue workers, disaster-response trainers, emergency dispatch teams, evacuation officers, crisis volunteers, and people trained to protect civilians during Pokémon attacks, accidents, fires, storms, collapses, or technological failures.","Trabajaste en respuesta a emergencias, operaciones de rescate, control de desastres, extinción de incendios, equipos de evacuación, apoyo en rutas peligrosas o intervención en crisis relacionadas con Pokémon. Aprendiste a actuar bajo presión, moverte por entornos peligrosos, estabilizar a heridos y coordinarte con otros durante las emergencias.
+
+Este background encaja con bomberos, rescatistas, entrenadores de respuesta a desastres, equipos de despacho de emergencias, oficiales de evacuación, voluntarios en crisis y gente entrenada para proteger a civiles durante ataques de Pokémon, accidentes, incendios, tormentas, derrumbes o fallos tecnológicos.",
+backgrounds,21,Emergency Responder,background_ability_scores_description,Choose one of the following ability scores to increase.,Elige una de estas características para aumentarla.,
+backgrounds,21,Emergency Responder,background_skill_proficiencies_description,You gain proficiency in the following skills.,Ganas proficiencia en estas skills.,
+backgrounds,21,Emergency Responder,background_tool_proficiencies_description,You gain proficiency with the following tool.,Ganas proficiencia con esta herramienta.,
+backgrounds,21,Emergency Responder,background_armor_proficiencies_description,You gain proficiency with the following armor types.,Ganas proficiencia con estos tipos de armadura.,
+backgrounds,21,Emergency Responder,background_weapon_proficiencies_description,Choose up to 2 weapons. Each chosen weapon must fit your character’s background and requires DM approval.,Elige hasta 2 armas. Cada arma elegida debe encajar con el background de tu personaje y necesita la aprobación del DM.,
+backgrounds,21,Emergency Responder,background_feat_description,"Labor, hardship, or training made your body unusually resilient.","El trabajo, las penurias o el entrenamiento hicieron tu cuerpo especialmente resistente.",
+backgrounds,22,Medic,background_description,"You trained in clinics, Pokémon Centers, field hospitals, ambulances, research stations, or emergency-care teams. You learned how to treat injuries, stabilize patients, recognize symptoms, assist in recovery, and use medical equipment for both humans and Pokémon.
+
+This background fits paramedics, nurses, Pokémon Center assistants, field medics, clinic workers, medical students, rescue medics, and trainers who focus on keeping others alive during and after dangerous encounters.","Te formaste en clínicas, Centros Pokémon, hospitales de campaña, ambulancias, estaciones de investigación o equipos de atención de emergencias. Aprendiste a tratar heridas, estabilizar pacientes, reconocer síntomas, ayudar en la recuperación y usar equipo médico tanto con personas como con Pokémon.
+
+Este background encaja con paramédicos, enfermeros, asistentes de Centro Pokémon, médicos de campo, trabajadores de clínica, estudiantes de medicina, médicos de rescate y entrenadores que se centran en mantener con vida a los demás durante y después de encuentros peligrosos.",
+backgrounds,22,Medic,background_ability_scores_description,Choose one of the following ability scores to increase.,Elige una de estas características para aumentarla.,
+backgrounds,22,Medic,background_skill_proficiencies_description,You gain proficiency in the following skills.,Ganas proficiencia en estas skills.,
+backgrounds,22,Medic,background_tool_proficiencies_description,You gain proficiency with the following tool.,Ganas proficiencia con esta herramienta.,
+backgrounds,22,Medic,background_armor_proficiencies_description,You gain proficiency with the following armor types.,Ganas proficiencia con estos tipos de armadura.,
+backgrounds,22,Medic,background_weapon_proficiencies_description,Choose 1 weapon. It should fit the character’s background and requires DM approval.,Elige 1 arma. Debe encajar con el background del personaje y necesita la aprobación del DM.,
+backgrounds,22,Medic,background_feat_description,"You know how to use medical supplies, herbs, and Pokémon-safe treatments to help the wounded.","Sabes usar suministros médicos, hierbas y tratamientos seguros para Pokémon para ayudar a los heridos.",

@@ -11,6 +11,8 @@ const { calcularDC, entero } = require('../lib/captura')
 const { healingAtLevel } = require('../lib/hp')
 const { transferirConCliente } = require('./master_pokemon.service')
 const logSvc = require('./partida_log.service')
+const { valorDeRuta } = require('../lib/path_stats')
+const { bondAlCapturar } = require('../lib/bond_captura')
 
 const TP     = `"${SCHEMA}"."partida"`
 const TC     = `"${SCHEMA}"."master_campo"`
@@ -130,12 +132,19 @@ const capturar = async (id_partida, user_id, body = {}) => {
     })
     if (!calc.automatica && (d20 < 1 || d20 > 20)) return { error: 'tirada' }
 
+    // Ranger nv 5 (Capture Styler): +10 si dio la vuelta completa al Pokémon.
+    // Lo marca el jugador; el valor sale del catálogo, no del cliente.
+    let styler = 0
+    if (body.styler) {
+      styler = await valorDeRuta(trainer.id_personaje, 'capture_bonus', 'trainer', (t, p) => client.query(t, p)) || 0
+      if (!styler) return { error: 'styler' }
+    }
     // La pokébola se gasta siempre: si escapa se pierde, y si lo atrapa es su casa
     await client.query(
       `UPDATE ${TEQ} SET personaje_equipo_cantidad = personaje_equipo_cantidad - 1 WHERE id_personaje_equipo = $1`,
       [bola.id_personaje_equipo])
 
-    const total = d20 + bono
+    const total = d20 + bono + styler
     const exito = calc.automatica || total >= calc.dc
 
     // Experiencia en mesa: la Poké Ball cuenta como intervención, atrape o no;
@@ -147,13 +156,15 @@ const capturar = async (id_partida, user_id, body = {}) => {
     if (exito) {
       transferencia = await transferirConCliente(client, owner, poke.id_master_pokemon, trainer.id_personaje)
       if (transferencia.error) throw new Error(`No se pudo transferir el Pokémon atrapado: ${transferencia.error}`)
+      // Commander nv 5 (Follow Me): +1 al vínculo del recién atrapado, hasta +2
+      await bondAlCapturar((t, p) => client.query(t, p), trainer.id_personaje, transferencia.id_personaje_pokemon)
       await xpSvc.insertarXp(client, {
         id_partida, id_campo: poke.id_campo, pokemon: poke.pokemon_apodo || poke.pokemon_name,
         nivel, sr: poke.pokemon_sr, motivo: 'captura' })
     }
 
     return {
-      exito, total, d20, bono, ventaja: !!body.ventaja,
+      exito, total, d20, bono: bono + styler, ventaja: !!body.ventaja, styler,
       dc: calc.dc, automatica: calc.automatica, desglose: calc.desglose,
       uid: String(poke.id_campo),
       oculto: !!poke.campo_hidden,
