@@ -20,6 +20,7 @@
 //
 // TOPE: bonds llega hasta el nivel 3 (Incredible Bond) y baja hasta -3.
 const { query, SCHEMA } = require('../config/db')
+const { valorDeRuta } = require('./path_stats')
 
 const T    = `"${SCHEMA}"."personaje"`
 const TPP  = `"${SCHEMA}"."personaje_pokemon"`
@@ -63,18 +64,23 @@ const sincronizarPuntosConNivel = async (id_personaje_pokemon, run = query, extr
  */
 const opcionesDeBond = async (id_personaje_pokemon, run = query) => {
   const { rows: act } = await run(
-    `SELECT COALESCE(b.bond_level, 0) AS nivel, b.bond_id
+    `SELECT COALESCE(b.bond_level, 0) AS nivel, b.bond_id, pp.id_personaje
        FROM ${TPP} pp LEFT JOIN ${TB} b ON b.bond_id = pp.personaje_pokemon_bond
       WHERE pp.id_personaje_pokemon = $1`, [id_personaje_pokemon])
   if (!act.length) return { error: 'notfound' }
   const nivel = Number(act[0].nivel)
+  // Commander nv 5: el vínculo de sus Pokémon no baja. La regla dice "por
+  // perder un combate", pero la app no sabe por qué lo baja el DM: el usuario
+  // decidió quitar la opción de bajar del todo.
+  const sinBajar = act[0].id_personaje != null &&
+    !!(await valorDeRuta(act[0].id_personaje, 'bond_no_lower', 'pokemon', run))
 
   const { rows } = await run(
     `SELECT bond_id, bond_name, bond_level, bond_description
        FROM ${TB} WHERE bond_level BETWEEN $1 AND $2
       ORDER BY bond_level DESC`,
-    [Math.max(BOND_MIN, nivel - 1), Math.min(BOND_MAX, nivel + 1)])
-  return { actual: act[0].bond_id ?? null, nivel, opciones: rows }
+    [sinBajar ? nivel : Math.max(BOND_MIN, nivel - 1), Math.min(BOND_MAX, nivel + 1)])
+  return { actual: act[0].bond_id ?? null, nivel, opciones: rows, sin_bajar: sinBajar }
 }
 
 /**

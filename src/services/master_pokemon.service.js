@@ -201,6 +201,16 @@ const setPokemonEnEquipo = async (id_master, id_master_pokemon, enEquipo) => {
 }
 
 // Marca (o desmarca) el Pokémon invocado. Solo uno puede estar en juego a la vez.
+// Ranger nv 9 (Partners) suma la WIS solo contra salvajes: lo marca el DM
+const setPokemonSalvaje = async (id_master, id_master_pokemon, salvaje) => {
+  const { rows } = await query(
+    `UPDATE ${TMP} SET pokemon_salvaje = $1
+      WHERE id_master_pokemon = $2 AND id_master = $3
+      RETURNING id_master_pokemon, pokemon_salvaje`,
+    [!!salvaje, id_master_pokemon, id_master])
+  return rows[0] || null
+}
+
 const setPokemonEnJuego = async (id_master, id_master_pokemon, enJuego) => {
   return transaction(async (client) => {
     if (enJuego) {
@@ -766,6 +776,6 @@ const transferirConCliente = async (client, id_master, id_master_pokemon, id_per
 
 module.exports = {
   findPokemon, findPokemonDetail, updatePokemonCombate, levelPreview, tagPorDefecto,
-  setPokemonEnEquipo, setPokemonEnJuego, addPokemon, updatePokemon, removePokemon,
+  setPokemonEnEquipo, setPokemonEnJuego, setPokemonSalvaje, addPokemon, updatePokemon, removePokemon,
   transferToPersonaje, transferirConCliente,
 }

@@ -73,6 +73,15 @@ const updatePokemonEnJuego = async (req, res, next) => {
   } catch (e) { next(e) }
 }
 
+// PATCH /api/master/pokemon/:idmp/salvaje { salvaje } → salvaje o de un entrenador
+const updatePokemonSalvaje = async (req, res, next) => {
+  try {
+    const result = await svc.setPokemonSalvaje(req.user.user_id, req.params.idmp, !!req.body.salvaje)
+    if (!result) return res.status(404).json({ error: 'Pokémon no encontrado' })
+    res.json(result)
+  } catch (e) { next(e) }
+}
+
 // PATCH /api/master/pokemon/:idmp → edita los campos del Pokémon del master
 const updatePokemon = async (req, res, next) => {
   try {
@@ -109,6 +118,6 @@ const transferPokemon = async (req, res, next) => {
 
 module.exports = {
   getPokemon, getPokemonDetail, getLevelPreview, addPokemon, updatePokemon,
-  updatePokemonCombate, updatePokemonEnEquipo, updatePokemonEnJuego, removePokemon,
+  updatePokemonCombate, updatePokemonEnEquipo, updatePokemonEnJuego, updatePokemonSalvaje, removePokemon,
   transferPokemon,
 }
