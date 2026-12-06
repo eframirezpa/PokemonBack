@@ -1,38 +1,23 @@
 // Sesiones de juego a partir del registro de la partida. No hay un "iniciar
-// sesión": se juega una vez al mes, así que dos líneas del log separadas por
-// más de 6 horas pertenecen a sesiones distintas.
-const PAUSA_MS = 6 * 60 * 60 * 1000
+// sesión": la mesa se reúne un día entero, más o menos una vez al mes. Así
+// que una sesión es un día de calendario (en la hora local de la mesa) con al
+// menos MIN_LINEAS líneas en el registro. Los días con menos son pruebas o
+// ajustes sueltos y se saltan. Decisión del usuario del 2026-12-06.
+//
+// La regla se aplica en SQL (services/partida_log.service.js); aquí quedan
+// los parámetros y el armado del resumen.
+
+// Lo que deja una sesión real de un día completo pasa de sobra este número
+const MIN_LINEAS = 150
+
+// Zona horaria con la que se corta el día. Supabase guarda en UTC, así que sin
+// esto una sesión que acaba de noche se partiría en dos días.
+const ZONA = process.env.SESIONES_TZ || 'America/Bogota'
 
 // Lo que se lista una por una en el resumen; el resto solo se cuenta.
 const TIPOS_DESTACADOS = ['captura', 'evolucion', 'nivel', 'pokemon', 'feat']
 
-/** filas ordenadas por fecha ascendente: [{ id, time, ... }] → [[...], [...]] */
-const agruparSesiones = (filas) => {
-  const out = []
-  let actual = null, previo = null
-  for (const f of filas) {
-    const t = new Date(f.time).getTime()
-    if (!actual || t - previo > PAUSA_MS) { actual = []; out.push(actual) }
-    actual.push(f)
-    previo = t
-  }
-  return out
-}
-
-/**
- * La sesión anterior a la de ahora. Si la última tuvo actividad hace menos de
- * 6 horas, se está jugando todavía: la anterior es la penúltima.
- */
-const sesionAnterior = (filas, ahora = Date.now()) => {
-  const ses = agruparSesiones(filas)
-  if (!ses.length) return null
-  const ultima = ses[ses.length - 1]
-  const finUltima = new Date(ultima[ultima.length - 1].time).getTime()
-  if (ahora - finUltima <= PAUSA_MS) return ses.length > 1 ? ses[ses.length - 2] : null
-  return ultima
-}
-
-/** Conteos por tipo y las líneas destacadas de una sesión. */
+/** Conteos por tipo y las líneas destacadas de una sesión (filas en orden). */
 const resumir = (sesion) => {
   if (!sesion?.length) return null
   const conteos = {}
@@ -50,4 +35,4 @@ const resumir = (sesion) => {
   }
 }
 
-module.exports = { agruparSesiones, sesionAnterior, resumir, PAUSA_MS, TIPOS_DESTACADOS }
+module.exports = { resumir, MIN_LINEAS, ZONA, TIPOS_DESTACADOS }
