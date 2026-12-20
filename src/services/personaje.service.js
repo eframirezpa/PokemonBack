@@ -67,7 +67,7 @@ const {
 } = require('./personaje_recursos.service')
 // Lo que cambia en la mesa durante el juego: vida, agotamiento y salvaciones de muerte, estados alterados y las banderas que pone el DM.
 const {
-  updateCombate, updatePokemonCombate, setEstadosPersonaje, setEstadosPokemon, setCentroPokemon, enCentroPokemon, setEditable, setInspirado,
+  updateCombate, updatePokemonCombate, setEstadosPersonaje, setEstadosPokemon, setCentroPokemon, enCentroPokemon, setEditable, setInspirado, usarInspiracion,
 } = require('./personaje_combate.service')
 
 // Proficiencia (y por tanto STAB) de un Pokémon recién capturado, nivel 1
@@ -1995,7 +1995,7 @@ module.exports = {
   findWeapon, addWeapon, setWeaponInUse,
   findPokemon, findPokemonDetail, setPokemonEnEquipo, setPokemonEnJuego, addPokemon, addPokemonExperience,
   pokeSlots, enEquipoCount, renamePokemon, releasePokemon, transferPokemonToPersonaje, pendingRenames, spendMovePP, setMovePP,
-  findFeats, addFeat, removeFeat, setFeatAvailable, setEditable, setCentroPokemon, enCentroPokemon, setInspirado, spendPokedollars, addPokedollars,
+  findFeats, addFeat, removeFeat, setFeatAvailable, setEditable, setCentroPokemon, enCentroPokemon, setInspirado, usarInspiracion, spendPokedollars, addPokedollars,
   addSpecialization, removeSpecialization,
   create,
 }

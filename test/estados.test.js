@@ -20,6 +20,8 @@ test('meta: solo lo conocido de lo que tiene, y gracia de lo que no tiene', () =
 
 test('curar: pierde los datos y entra en gracia', () => {
   assert.deepStrictEqual(metaTrasQuitar({ congelado: { dc: 13 } }, ['congelado'], null), { gracia: { congelado: 1 } })
+  // Sin iniciativa no hay turnos que la descuenten
+  assert.strictEqual(metaTrasQuitar({ congelado: { dc: 13 }, gracia: { quemado: 1 } }, ['congelado'], null, false), null)
 })
 
 test('meta: incapacitado de Paralizado se conserva', () => {

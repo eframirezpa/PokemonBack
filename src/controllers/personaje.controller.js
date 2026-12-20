@@ -533,6 +533,15 @@ const setInspirado = async (req, res, next) => {
   } catch (e) { next(e) }
 }
 
+// POST /api/personaje/:id/inspirado/usar → gasta el punto de inspiración (409 si no lo tiene)
+const usarInspiracion = async (req, res, next) => {
+  try {
+    const data = await svc.usarInspiracion(req.params.id)
+    if (!data) return res.status(409).json({ error: 'No tienes inspiración' })
+    res.json(data)
+  } catch (e) { next(e) }
+}
+
 // POST /api/personaje  { id_partida, nombre_personaje, personaje_origin, ... }
 const create = async (req, res, next) => {
   try {
@@ -695,7 +704,7 @@ module.exports = {
   spendHitDice, setHitDice, spendHitDicePokemon, setHitDicePokemon,
   getPokemon, getPokemonDetail, updatePokemonEnEquipo, updatePokemonEnJuego, addPokemon, addPokemonExperience,
   setPathSkillPokemon, setPathEleccion, addPasivaRuta, setCompaneroRuta, renamePokemon, releasePokemon, transferPokemon, pendingRenames, spendMovePP, setMovePP,
-  getFeats, addFeat, removeFeat, setFeatAvailable, setEditable, setCentroPokemon, setInspirado, spendPokedollars, addPokedollars,
+  getFeats, addFeat, removeFeat, setFeatAvailable, setEditable, setCentroPokemon, setInspirado, usarInspiracion, spendPokedollars, addPokedollars,
   addSpecialization, removeSpecialization,
   create,
 }

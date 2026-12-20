@@ -215,3 +215,12 @@ caso('el login se frena tras varios intentos fallidos', async () => {
   for (let i = 0; i < 8; i++) assert.equal(await intento(), 401)
   assert.equal(await intento(), 429)
 })
+
+caso('inspiración: la da el DM, la gasta su dueño y solo una vez', async () => {
+  const ruta = `/personaje/${ids.P1}/inspirado`
+  assert.equal(await estado('dm1', 'PATCH', ruta, { inspirado: false }), 200)
+  assert.equal(await estado('t1', 'POST', `${ruta}/usar`), 409)
+  assert.equal(await estado('dm1', 'PATCH', ruta, { inspirado: true }), 200)
+  assert.equal(await estado('t2', 'POST', `${ruta}/usar`), 403)
+  assert.deepEqual((await Promise.all([estado('t1', 'POST', `${ruta}/usar`), estado('t1', 'POST', `${ruta}/usar`)])).sort(), [200, 409])
+})

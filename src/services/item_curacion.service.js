@@ -16,6 +16,13 @@ const TEQ = `"${SCHEMA}"."personaje_equipo"`
 const TUP = `"${SCHEMA}"."usuarios_partida"`
 const TI  = `"${SCHEMA}"."items"`
 
+/** ¿La partida tiene la iniciativa en marcha? Sin turnos no hay periodo de gracia. */
+const enCombate = async (id_partida) => {
+  const { rows } = await query(
+    `SELECT iniciativa->>'estado' = 'activa' AS activa FROM "${SCHEMA}"."partida" WHERE id_partida = $1`, [id_partida])
+  return !!rows[0]?.activa
+}
+
 /**
  * @param user_id      quien usa el item (debe ser el dueño del personaje)
  * @param destino      { tipo: 'personaje'|'pokemon', id_personaje, id_personaje_pokemon? }
@@ -180,7 +187,7 @@ const primerosAuxilios = async (id_personaje, user_id, destino, tirada, estado) 
 
   const quedan = tiene.filter(e => e !== clave)
   const valor = quedan.length ? quedan.join(',') : null
-  const meta = JSON.stringify(metaTrasQuitar(pk.personaje_pokemon_estados_meta, [clave], valor))
+  const meta = JSON.stringify(metaTrasQuitar(pk.personaje_pokemon_estados_meta, [clave], valor, await enCombate(id_partida)))
   await query(
     `UPDATE ${TPP} SET personaje_pokemon_estados = $1, personaje_pokemon_estados_meta = $3::jsonb
       WHERE id_personaje_pokemon = $2`, [valor, pk.id_personaje_pokemon, meta])
@@ -246,6 +253,7 @@ const usarEstado = async (id_equipo, it, est, destino) => {
   if (!quitar.length) return { error: 'sinEstado' }
 
   const quedan = tiene.filter(e => !quitar.includes(e))
+  const combate = await enCombate(it.id_partida)
   return transaction(async (client) => {
     const gasto = await client.query(
       `UPDATE ${TEQ} SET personaje_equipo_cantidad = personaje_equipo_cantidad - 1
@@ -253,7 +261,7 @@ const usarEstado = async (id_equipo, it, est, destino) => {
     if (!gasto.rowCount) return { error: 'notfound' }
     const valor = quedan.length ? quedan.join(',') : null
     // Lo curado pierde sus datos y entra en periodo de gracia
-    const meta = JSON.stringify(metaTrasQuitar(esPokemon ? pk.personaje_pokemon_estados_meta : dueno.personaje_estados_meta, quitar, valor))
+    const meta = JSON.stringify(metaTrasQuitar(esPokemon ? pk.personaje_pokemon_estados_meta : dueno.personaje_estados_meta, quitar, valor, combate))
     if (esPokemon) {
       await client.query(`UPDATE ${TPP} SET personaje_pokemon_estados = $1, personaje_pokemon_estados_meta = $3::jsonb WHERE id_personaje_pokemon = $2`, [valor, pk.id_personaje_pokemon, meta])
     } else {

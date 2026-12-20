@@ -38,6 +38,8 @@ router.patch('/:id/combate',       authenticate, ctrl.updateCombate)
 router.patch('/:id/editable',      authenticate, acceso.soloDm, ctrl.setEditable)
 router.patch('/:id/centro-pokemon', authenticate, acceso.soloDm, ctrl.setCentroPokemon)
 router.patch('/:id/inspirado',     authenticate, acceso.soloDm, ctrl.setInspirado)
+// Gastarla sí puede el dueño; darla sigue siendo cosa del DM
+router.post('/:id/inspirado/usar', authenticate, ctrl.usarInspiracion)
 router.patch('/:id/pokedollars/add', authenticate, ctrl.addPokedollars)
 router.patch('/:id/pokedollars',   authenticate, ctrl.spendPokedollars)
 router.get('/:id/feats',           authenticate, ctrl.getFeats)

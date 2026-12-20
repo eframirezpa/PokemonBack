@@ -57,12 +57,15 @@ const sanearMeta = (meta, estadosTexto) => {
   return Object.keys(out).length ? out : null
 }
 
-/** Meta tras quitarle estados (cura): pierden sus datos y entran en gracia. */
-const metaTrasQuitar = (meta, quitados, quedan) => {
+/**
+ * Meta tras quitarle estados (cura): pierden sus datos y entran en gracia.
+ * Fuera de la iniciativa (combate: false) no hay gracia: se mide en turnos.
+ */
+const metaTrasQuitar = (meta, quitados, quedan, combate = true) => {
   const m = meta && typeof meta === 'object' ? { ...meta } : {}
   const gracia = { ...(m.gracia || {}) }
   for (const e of quitados) { delete m[e]; gracia[e] = 1 }
-  m.gracia = gracia
+  if (combate) m.gracia = gracia; else delete m.gracia
   return sanearMeta(m, quedan)
 }
 

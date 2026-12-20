@@ -126,6 +126,16 @@ const setInspirado = async (id_personaje, inspirado) => {
   return rows[0] || null
 }
 
+// Gasta el punto. La condición va en el UPDATE: dos clics seguidos (o dos
+// pestañas) no pueden usar la misma inspiración dos veces.
+const usarInspiracion = async (id_personaje) => {
+  const { rows } = await query(
+    `UPDATE ${T} SET personaje_inspirado = false
+      WHERE id_personaje = $1 AND personaje_inspirado
+      RETURNING id_personaje, personaje_inspirado`, [id_personaje])
+  return rows[0] || null
+}
+
 module.exports = {
   updateCombate,
   updatePokemonCombate,
@@ -135,4 +145,5 @@ module.exports = {
   enCentroPokemon,
   setEditable,
   setInspirado,
+  usarInspiracion,
 }
