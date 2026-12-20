@@ -17,7 +17,7 @@ const TP  = `"${SCHEMA}"."partida"`
 // Se repiten aquí porque el límite es justo lo que evita que cualquiera
 // -no solo quien controla el cliente de turno- pueda inflar el campo.
 const MAX_POKEMON = 20
-const MAX_NPC     = 10
+const MAX_NPC     = 20
 
 /**
  * Todo lo invocado en la partida. Los Pokémon vienen ligeros -el cliente ya
