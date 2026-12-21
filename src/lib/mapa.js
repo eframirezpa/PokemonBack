@@ -63,4 +63,59 @@ const seSolapan = (a, b) => {
 const distanciaFt = (a, b, ftCelda = 5) =>
   Math.max(Math.abs(a.col - b.col), Math.abs(a.fila - b.fila)) * ftCelda
 
-module.exports = { CELDA_MIN, LADO_MAX, sanearCalibracion, dimensiones, dentro, distanciaFt, ladoDeTalla, cabe, seSolapan }
+// ── Capas por casilla (niebla, zonas prohibidas) ──
+// Un bit por casilla, fila a fila, guardado en base64. `bits` es un Uint8Array
+// o null (capa vacía: ningún bit puesto).
+
+const bytesDeCapa = (cols, filas) => Math.ceil((cols * filas) / 8)
+
+/** De base64 a bits; null si no hay nada guardado o no es de este tamaño de tablero */
+const leerCapa = (b64, cols, filas) => {
+  if (typeof b64 !== 'string' || !b64) return null
+  const b = Buffer.from(b64, 'base64')
+  return b.length === bytesDeCapa(cols, filas) ? new Uint8Array(b) : null
+}
+
+const escribirCapa = (bits) => (bits ? Buffer.from(bits).toString('base64') : null)
+
+/** ¿Está puesto el bit de esa casilla? */
+const enCapa = (bits, cols, col, fila) => {
+  if (!bits) return false
+  const i = fila * cols + col
+  return ((bits[i >> 3] >> (i & 7)) & 1) === 1
+}
+
+/** La capa entera a un valor */
+const capaEntera = (cols, filas, valor) => {
+  const bits = new Uint8Array(bytesDeCapa(cols, filas))
+  if (valor) for (let i = 0; i < cols * filas; i++) bits[i >> 3] |= 1 << (i & 7)
+  return bits
+}
+
+/** Copia de la capa con un rectángulo { col, fila, ancho, alto } puesto a `valor` (se recorta al tablero) */
+const pintarCapa = (bits, cols, filas, rect, valor) => {
+  const out = bits ? Uint8Array.from(bits) : new Uint8Array(bytesDeCapa(cols, filas))
+  const c0 = Math.max(0, rect.col), f0 = Math.max(0, rect.fila)
+  const c1 = Math.min(cols, rect.col + rect.ancho), f1 = Math.min(filas, rect.fila + rect.alto)
+  for (let f = f0; f < f1; f++) for (let c = c0; c < c1; c++) {
+    const i = f * cols + c
+    if (valor) out[i >> 3] |= 1 << (i & 7)
+    else out[i >> 3] &= ~(1 << (i & 7))
+  }
+  return out
+}
+
+/** ¿Todas las casillas que ocupa un token tienen el bit puesto? / ¿alguna? */
+const huellaEnCapa = (bits, cols, col, fila, lado, todas) => {
+  let alguna = false, toda = true
+  for (let f = fila; f < fila + lado; f++) for (let c = col; c < col + lado; c++) {
+    if (enCapa(bits, cols, c, f)) alguna = true
+    else toda = false
+  }
+  return todas ? toda : alguna
+}
+
+module.exports = {
+  CELDA_MIN, LADO_MAX, sanearCalibracion, dimensiones, dentro, distanciaFt, ladoDeTalla, cabe, seSolapan,
+  leerCapa, escribirCapa, enCapa, capaEntera, pintarCapa, huellaEnCapa,
+}

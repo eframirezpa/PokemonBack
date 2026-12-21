@@ -68,3 +68,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS mapa_token_campo_unico
 -- que dos tokens no se pisan.
 ALTER TABLE juego."mapa_token"
   ADD COLUMN IF NOT EXISTS token_lado smallint NOT NULL DEFAULT 1 CHECK (token_lado BETWEEN 1 AND 4);
+
+-- ── migrations/0025_mapa_niebla_zonas.sql ──
+-- Mapas de combate, etapa 3: niebla y zonas prohibidas.
+--
+-- Las dos son capas por casilla: un bit por casilla, fila a fila, en base64
+-- (lib/mapa.js). Un mapa de 400 x 400 son 20 KB; uno normal, unos bytes.
+--
+-- mapa_niebla: 1 = casilla revelada. NULL = todo tapado (así entra un mapa).
+-- mapa_zonas:  1 = casilla prohibida para los jugadores. NULL = ninguna.
+--
+-- Si al recalibrar cambia el número de casillas, las dos vuelven a NULL: los
+-- bits ya no corresponden a las mismas casillas.
+ALTER TABLE juego."mapa"
+  ADD COLUMN IF NOT EXISTS mapa_niebla text NULL,
+  ADD COLUMN IF NOT EXISTS mapa_zonas  text NULL;

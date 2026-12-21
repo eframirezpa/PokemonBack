@@ -64,3 +64,33 @@ test('dos tokens se pisan si comparten alguna casilla', () => {
   assert.ok(!seSolapan(grande, { col: 3, fila: 5 }))
   assert.ok(!seSolapan({ col: 0, fila: 0 }, { col: 1, fila: 0 }))
 })
+
+// ── Etapa 3: capas por casilla (niebla y zonas) ──
+const { leerCapa, escribirCapa, enCapa, capaEntera, pintarCapa, huellaEnCapa } = require('../src/lib/mapa')
+
+test('una capa se pinta por rectángulos y va y vuelve de base64', () => {
+  const cols = 5, filas = 3
+  const bits = pintarCapa(null, cols, filas, { col: 1, fila: 1, ancho: 2, alto: 5 }, true)   // se recorta al tablero
+  assert.ok(enCapa(bits, cols, 1, 1) && enCapa(bits, cols, 2, 2))
+  assert.ok(!enCapa(bits, cols, 0, 1) && !enCapa(bits, cols, 3, 1) && !enCapa(bits, cols, 1, 0))
+  const vuelta = leerCapa(escribirCapa(bits), cols, filas)
+  assert.deepEqual([...vuelta], [...bits])
+  const menos = pintarCapa(vuelta, cols, filas, { col: 1, fila: 1, ancho: 1, alto: 1 }, false)
+  assert.ok(!enCapa(menos, cols, 1, 1) && enCapa(menos, cols, 2, 1))
+  assert.ok(enCapa(bits, cols, 1, 1), 'pintar no toca la original')
+})
+
+test('una capa de otro tamaño de tablero no vale; sin capa no hay nada puesto', () => {
+  assert.equal(leerCapa(escribirCapa(capaEntera(5, 3, true)), 10, 10), null)
+  assert.equal(leerCapa(null, 5, 3), null)
+  assert.equal(enCapa(null, 5, 0, 0), false)
+  assert.ok(enCapa(capaEntera(5, 3, true), 5, 4, 2))
+})
+
+test('la huella de un token: toda revelada, o alguna casilla prohibida', () => {
+  const bits = pintarCapa(null, 6, 6, { col: 0, fila: 0, ancho: 3, alto: 3 }, true)
+  assert.ok(huellaEnCapa(bits, 6, 1, 1, 2, true))
+  assert.ok(!huellaEnCapa(bits, 6, 2, 2, 2, true))
+  assert.ok(huellaEnCapa(bits, 6, 2, 2, 2, false))
+  assert.ok(!huellaEnCapa(bits, 6, 3, 3, 2, false))
+})

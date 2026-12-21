@@ -23,6 +23,7 @@ router.put('/mapa/token',     on, ctrl.colocarToken)
 router.delete('/mapa/token',  on, ctrl.quitarToken)
 
 router.patch('/mapa/activo',     ...dm, ctrl.setActivo)
+router.put('/mapa/capa',         ...dm, ctrl.pintarCapa)
 router.get('/mapas',             ...dm, ctrl.listar)
 router.post('/mapas/subida',     ...dm, ctrl.pedirSubida)
 router.post('/mapas/imagen',     ...dm, imagen, ctrl.subirImagen)

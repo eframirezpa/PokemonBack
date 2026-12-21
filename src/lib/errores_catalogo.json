@@ -1010,5 +1010,17 @@
   "MAPA_NO_SE_PUDO_MOVER": {
     "es": "No se pudo mover",
     "en": "Could not move"
+  },
+  "MAPA_SIN_REVELAR": {
+    "es": "Esa parte del mapa aún no está revelada",
+    "en": "That part of the map has not been revealed yet"
+  },
+  "MAPA_ZONA_PROHIBIDA": {
+    "es": "No puedes entrar ahí",
+    "en": "You cannot go in there"
+  },
+  "MAPA_FALTA_PINTAR": {
+    "es": "Falta qué pintar en el mapa",
+    "en": "Missing what to paint on the map"
   }
 }

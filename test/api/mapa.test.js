@@ -124,6 +124,44 @@ caso('el DM pone el mapa; solo uno suyo', async () => {
   assert.equal((await pedir('t2', 'GET', `/partida/${ids.A}/mapa`)).json.mapa.nombre, 'Cueva')
 })
 
+caso('el mapa entra tapado: el jugador no se mueve hasta que el DM revela', async () => {
+  const mover = (quien, tipo, ref, col, fila) => pedir(quien, 'PUT', `/partida/${ids.A}/mapa/token`, { tipo, ref, col, fila })
+  const pintar = (quien, body) => pedir(quien, 'PUT', `/partida/${ids.A}/mapa/capa`, body)
+  assert.equal((await pedir('t1', 'GET', `/partida/${ids.A}/mapa`)).json.niebla, null)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 2, 3)).status, 409)
+  // Pintar es cosa del DM, y con datos completos
+  assert.equal((await pintar('t1', { capa: 'niebla', valor: true, todo: true })).status, 403)
+  assert.equal((await pintar('dm', { capa: 'otra', valor: true, todo: true })).status, 400)
+  assert.equal((await pintar('dm', { capa: 'niebla', valor: true, rect: { col: 0, fila: 0 } })).status, 400)
+  // Revela un rectángulo: dentro sí, fuera no
+  const r = await pintar('dm', { capa: 'niebla', valor: true, rect: { col: 2, fila: 3, ancho: 2, alto: 1 } })
+  assert.equal(r.status, 200); assert.equal(r.json.capa, 'niebla'); assert.equal(typeof r.json.datos, 'string')
+  assert.equal((await pedir('t1', 'GET', `/partida/${ids.A}/mapa`)).json.niebla, r.json.datos)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 3, 3)).status, 200)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 4, 3)).status, 409)
+  // El DM se mueve por la niebla
+  assert.equal((await mover('dm', 'personaje', ids.P1, 9, 9)).status, 200)
+  // Vuelve a tapar todo: queda como nació
+  assert.equal((await pintar('dm', { capa: 'niebla', valor: false, todo: true })).json.datos, null)
+  // Para el resto de los casos, todo revelado; y el token de vuelta fuera
+  assert.equal((await pintar('dm', { capa: 'niebla', valor: true, todo: true })).status, 200)
+  assert.equal((await pedir('dm', 'DELETE', `/partida/${ids.A}/mapa/token`, { tipo: 'personaje', ref: ids.P1 })).status, 204)
+})
+
+caso('las zonas prohibidas frenan al jugador, no al DM, y solo el DM las recibe', async () => {
+  const mover = (quien, col, fila) => pedir(quien, 'PUT', `/partida/${ids.A}/mapa/token`, { tipo: 'personaje', ref: ids.P1, col, fila })
+  const r = await pedir('dm', 'PUT', `/partida/${ids.A}/mapa/capa`, { capa: 'zonas', valor: true, rect: { col: 15, fila: 8, ancho: 3, alto: 2 } })
+  assert.equal(r.status, 200)
+  assert.equal((await mover('t1', 16, 9)).status, 409)
+  assert.equal((await mover('t1', 14, 9)).status, 200)
+  assert.equal((await mover('dm', 16, 9)).status, 200)
+  assert.equal((await pedir('dm', 'GET', `/partida/${ids.A}/mapa`)).json.zonas, r.json.datos)
+  assert.equal('zonas' in (await pedir('t1', 'GET', `/partida/${ids.A}/mapa`)).json, false)
+  // Se quita la zona y el token, para no estorbar a los demás casos
+  assert.equal((await pedir('dm', 'PUT', `/partida/${ids.A}/mapa/capa`, { capa: 'zonas', valor: false, todo: true })).json.datos, null)
+  assert.equal((await pedir('dm', 'DELETE', `/partida/${ids.A}/mapa/token`, { tipo: 'personaje', ref: ids.P1 })).status, 204)
+})
+
 caso('cada quien mueve lo suyo; el DM, lo de todos', async () => {
   const mover = (quien, tipo, ref, col, fila) => pedir(quien, 'PUT', `/partida/${ids.A}/mapa/token`, { tipo, ref, col, fila })
   // Su entrenador y su Pokémon

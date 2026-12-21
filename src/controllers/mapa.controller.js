@@ -28,7 +28,7 @@ const esDm = (req) => !!req.partidaAcceso?.dueno
 
 // GET /mapa → el mapa puesto en la mesa y sus tokens (toda la mesa)
 const getActivo = async (req, res, next) => {
-  try { res.json(await svc.activo(req.params.id)) } catch (e) { next(e) }
+  try { res.json(await svc.activo(req.params.id, esDm(req))) } catch (e) { next(e) }
 }
 
 // PATCH /mapa/activo { id_mapa } → lo pone en la mesa; null lo quita
@@ -36,7 +36,7 @@ const setActivo = async (req, res, next) => {
   try {
     const r = await svc.activar(req.params.id, req.body?.id_mapa ?? null)
     if (r.error) return res.status(404).json({ error: 'Ese mapa no existe' })
-    res.json(await svc.activo(req.params.id))
+    res.json(await svc.activo(req.params.id, true))
   } catch (e) { next(e) }
 }
 
@@ -110,6 +110,8 @@ const errorDeToken = (res, error) => {
   if (error === 'fuera')   return res.status(400).json({ error: 'Esa casilla está fuera del mapa' })
   if (error === 'permiso') return res.status(403).json({ error: 'Solo puedes mover lo tuyo' })
   if (error === 'ocupada') return res.status(409).json({ error: 'Esa casilla ya está ocupada' })
+  if (error === 'niebla')  return res.status(409).json({ error: 'Esa parte del mapa aún no está revelada' })
+  if (error === 'zona')    return res.status(409).json({ error: 'No puedes entrar ahí' })
   return res.status(400).json({ error: 'No se pudo mover' })
 }
 
@@ -131,7 +133,18 @@ const quitarToken = async (req, res, next) => {
   } catch (e) { next(e) }
 }
 
+// PUT /mapa/capa { capa: 'niebla' | 'zonas', valor, rect | todo } → el DM revela, tapa o marca zonas
+const pintarCapa = async (req, res, next) => {
+  try {
+    const r = await svc.pintar(req.params.id, req.body || {})
+    if (r.error === 'sinmapa') return res.status(409).json({ error: 'No hay ningún mapa en la mesa' })
+    if (r.error) return res.status(400).json({ error: 'Falta qué pintar en el mapa' })
+    res.json(r)
+  } catch (e) { next(e) }
+}
+
 module.exports = {
+  pintarCapa,
   soloEncendido, soloDm, getActivo, setActivo, listar, pedirSubida, subirImagen, crear, actualizar, borrar,
   colocarToken, quitarToken,
 }
