@@ -6,6 +6,7 @@
 const { query, SCHEMA } = require('../config/db')
 const {
   sanearCalibracion, cabe, ladoDeTalla, dimensiones, leerCapa, escribirCapa, capaEntera, pintarCapa, huellaEnCapa,
+  velocidadFt, claveTurno, alcance, seSolapan, distanciaFt,
 } = require('../lib/mapa')
 
 const TPA = `"${SCHEMA}"."partida"`
@@ -37,9 +38,44 @@ const mapaDeFila = (f) => f && f.id_mapa != null ? {
 // De quién es cada token: la columna que lo guarda
 const COLUMNA = { personaje: 'id_personaje', pokemon: 'id_personaje_pokemon', campo: 'id_campo' }
 
+/**
+ * `vel` es la velocidad base en pies (sin la mitad de Paralizado, que cada
+ * pantalla aplica con los estados que ve); `usado` y `turno`, los pies gastados
+ * y en qué turno de la iniciativa; `prev`, si hay un movimiento que deshacer.
+ */
 const tokenDeFila = (f) => {
   const tipo = f.id_personaje != null ? 'personaje' : f.id_personaje_pokemon != null ? 'pokemon' : 'campo'
-  return { id: f.id_mapa_token, tipo, ref: f[COLUMNA[tipo]], col: f.token_col, fila: f.token_fila, lado: f.token_lado }
+  const vel = tipo === 'personaje' ? velocidadFt(f.pj_vel)
+    : tipo === 'pokemon' ? velocidadFt([f.pp_v1, f.pp_v2, f.pp_v3, f.pp_v4])
+    : velocidadFt(f.id_master_npc != null ? f.npc_vel : [f.mp_v1, f.mp_v2, f.mp_v3, f.mp_v4])
+  return {
+    id: f.id_mapa_token, tipo, ref: f[COLUMNA[tipo]], col: f.token_col, fila: f.token_fila, lado: f.token_lado,
+    vel, usado: f.token_mov_usado, turno: f.token_mov_turno, prev: f.token_prev != null,
+  }
+}
+// Estados de la criatura del token, para saber si va a la mitad de velocidad
+const paralizado = (f) => String(f.pj_est || f.pp_est || f.campo_est || '').split(',').map(s => s.trim()).includes('paralizado')
+
+/** Los tokens de un mapa con la velocidad y los estados de su criatura. `extra`: más condiciones (sobre t) */
+const leerTokens = async (id_mapa, extra = '', params = []) => {
+  const { rows } = await query(
+    `SELECT t.id_mapa_token, t.id_personaje, t.id_personaje_pokemon, t.id_campo, t.token_col, t.token_fila, t.token_lado,
+            t.token_mov_usado, t.token_mov_turno, t.token_prev,
+            p.personaje_speed AS pj_vel, p.personaje_estados AS pj_est,
+            pp.personaje_pokemon_speed1_value AS pp_v1, pp.personaje_pokemon_speed2_value AS pp_v2,
+            pp.personaje_pokemon_speed3_value AS pp_v3, pp.personaje_pokemon_speed4_value AS pp_v4,
+            pp.personaje_pokemon_estados AS pp_est,
+            c.id_master_npc, c.campo_estados AS campo_est, mn.master_npc_speed AS npc_vel,
+            mp.personaje_pokemon_speed1_value AS mp_v1, mp.personaje_pokemon_speed2_value AS mp_v2,
+            mp.personaje_pokemon_speed3_value AS mp_v3, mp.personaje_pokemon_speed4_value AS mp_v4
+       FROM ${TT} t
+       LEFT JOIN ${TP} p ON p.id_personaje = t.id_personaje
+       LEFT JOIN ${TPP} pp ON pp.id_personaje_pokemon = t.id_personaje_pokemon
+       LEFT JOIN ${TMC} c ON c.id_campo = t.id_campo
+       LEFT JOIN ${TMP} mp ON mp.id_master_pokemon = c.id_master_pokemon
+       LEFT JOIN ${TMN} mn ON mn.id_master_npc = c.id_master_npc
+      WHERE t.id_mapa = $1 ${extra} ORDER BY t.id_mapa_token`, [id_mapa, ...params])
+  return rows
 }
 
 /** ¿La partida tiene los mapas encendidos? */
@@ -65,21 +101,21 @@ const listar = async (id_partida) => {
 const activo = async (id_partida, esDm = false) => {
   const { rows } = await query(
     `SELECT m.id_mapa, m.mapa_nombre, m.mapa_imagen, m.mapa_ancho_px, m.mapa_alto_px,
-            m.mapa_celda_px, m.mapa_offset_x, m.mapa_offset_y, m.mapa_ft_celda, m.mapa_niebla, m.mapa_zonas
+            m.mapa_celda_px, m.mapa_offset_x, m.mapa_offset_y, m.mapa_ft_celda, m.mapa_niebla, m.mapa_zonas, pa.partida_mapa_visible
        FROM ${TPA} pa JOIN ${TM} m ON m.id_mapa = pa.id_mapa_activo
       WHERE pa.id_partida = $1`, [id_partida])
   const mapa = mapaDeFila(rows[0])
-  if (!mapa) return { mapa: null, tokens: [] }
+  // Mientras el DM lo prepara (oculto), para los demás no hay mapa
+  const visible = !!rows[0]?.partida_mapa_visible
+  if (!mapa || (!esDm && !visible)) return { mapa: null, tokens: [] }
   const { cols, filas } = dimensiones(mapa)
   // Pasan por leerCapa: lo guardado para otro tamaño de tablero no vale
   const capas = {
     niebla: escribirCapa(leerCapa(rows[0].mapa_niebla, cols, filas)),
     ...(esDm ? { zonas: escribirCapa(leerCapa(rows[0].mapa_zonas, cols, filas)) } : {}),
   }
-  const { rows: tokens } = await query(
-    `SELECT id_mapa_token, id_personaje, id_personaje_pokemon, id_campo, token_col, token_fila, token_lado
-       FROM ${TT} WHERE id_mapa = $1 ORDER BY id_mapa_token`, [mapa.id])
-  return { mapa, tokens: tokens.map(tokenDeFila), ...capas }
+  const filasTokens = await leerTokens(mapa.id)
+  return { mapa, visible, tokens: filasTokens.map(tokenDeFila), filasTokens, ...capas }
 }
 
 const crear = async (id_partida, { nombre, imagen, ...calibracion }) => {
@@ -140,19 +176,27 @@ const borrar = async (id_partida, id_mapa) => {
   return rows.length > 0
 }
 
-/** Pone un mapa en la mesa, o lo quita con null. Los tokens del mapa se conservan. */
+/** Pone un mapa en la mesa, o lo quita con null. Los tokens del mapa se conservan. Entra oculto: el DM lo muestra cuando esté listo. */
 const activar = async (id_partida, id_mapa) => {
   if (id_mapa == null) {
-    await query(`UPDATE ${TPA} SET id_mapa_activo = NULL, updated_at = now() WHERE id_partida = $1`, [id_partida])
+    await query(`UPDATE ${TPA} SET id_mapa_activo = NULL, partida_mapa_visible = false, updated_at = now() WHERE id_partida = $1`, [id_partida])
     return { ok: true }
   }
   // El mapa tiene que ser de esta partida: sale del propio UPDATE
   const { rows } = await query(
-    `UPDATE ${TPA} pa SET id_mapa_activo = m.id_mapa, updated_at = now()
+    `UPDATE ${TPA} pa SET id_mapa_activo = m.id_mapa, partida_mapa_visible = false, updated_at = now()
        FROM ${TM} m
       WHERE pa.id_partida = $1 AND m.id_mapa = $2 AND m.id_partida = pa.id_partida
       RETURNING m.id_mapa`, [id_partida, id_mapa])
   return rows.length ? { ok: true } : { error: 'notfound' }
+}
+
+/** El DM muestra u oculta a la mesa el mapa que tiene puesto */
+const mostrar = async (id_partida, visible) => {
+  const { rows } = await query(
+    `UPDATE ${TPA} SET partida_mapa_visible = $2, updated_at = now()
+      WHERE id_partida = $1 AND id_mapa_activo IS NOT NULL RETURNING id_partida`, [id_partida, !!visible])
+  return rows.length ? { ok: true } : { error: 'sinmapa' }
 }
 
 /**
@@ -198,39 +242,108 @@ const puedeMover = (dueno, user_id, esDm) =>
  * Coloca un token o lo mueve (es lo mismo: cada criatura tiene uno por mapa).
  * (col, fila) es la esquina superior izquierda; una criatura grande ocupa
  * `lado` casillas hacia la derecha y hacia abajo.
- * Movimiento libre, sin límite de pies (el límite por turno es la etapa 4).
- * Solo se exige que quepa en el mapa y no pise a nadie.
+ *
+ * Siempre: que quepa en el mapa y no termine encima de nadie. Un jugador,
+ * además, solo por lo revelado y fuera de las zonas prohibidas.
+ *
+ * En combate (iniciativa activa) quien participa solo mueve en su turno y
+ * hasta donde le alcance la velocidad: se cuenta el camino más corto, que
+ * puede pasar por sus compañeros pero no por lo del DM, y el gasto se acumula
+ * en el token mientras dure el turno. Colocar por primera vez no gasta. Quien
+ * no está en la iniciativa se mueve libre. El DM mueve lo que quiera; a lo
+ * suyo, en su turno, se le anota el gasto (sin frenarlo) para que lo vea.
  */
 const colocar = async (id_partida, user_id, esDm, { tipo, ref, col, fila }) => {
   const columna = COLUMNA[tipo]
   const id = Number(ref), c = Number(col), f = Number(fila)
   if (!columna || !Number.isInteger(id)) return { error: 'datos' }
-  const { mapa, niebla, zonas } = await activo(id_partida, true)
-  if (!mapa) return { error: 'sinmapa' }
+  const { mapa, visible, niebla, zonas, filasTokens } = await activo(id_partida, true)
+  if (!mapa || (!esDm && !visible)) return { error: 'sinmapa' }
   const dueno = await duenoDe(id_partida, tipo, id)
   if (!puedeMover(dueno, user_id, esDm)) return { error: 'permiso' }
   const lado = dueno.lado
   if (!cabe(mapa, c, f, lado)) return { error: 'fuera' }
+  const { cols, filas } = dimensiones(mapa)
+  const bitsNiebla = leerCapa(niebla, cols, filas), bitsZonas = leerCapa(zonas, cols, filas)
   // Un jugador solo se mueve por lo revelado y fuera de las zonas prohibidas. El DM, por donde quiera.
   if (!esDm) {
-    const { cols, filas } = dimensiones(mapa)
-    if (!huellaEnCapa(leerCapa(niebla, cols, filas), cols, c, f, lado, true)) return { error: 'niebla' }
-    if (huellaEnCapa(leerCapa(zonas, cols, filas), cols, c, f, lado, false)) return { error: 'zona' }
+    if (!huellaEnCapa(bitsNiebla, cols, c, f, lado, true)) return { error: 'niebla' }
+    if (huellaEnCapa(bitsZonas, cols, c, f, lado, false)) return { error: 'zona' }
   }
-  const { rows: ocupada } = await query(
-    `SELECT 1 FROM ${TT} WHERE id_mapa = $1 AND ${columna} IS DISTINCT FROM $5::int
-        AND token_col < $2::int + $4::int AND $2::int < token_col + token_lado
-        AND token_fila < $3::int + $4::int AND $3::int < token_fila + token_lado
-      LIMIT 1`, [mapa.id, c, f, lado, id])
-  if (ocupada.length) return { error: 'ocupada' }
-  const { rows } = await query(
-    `INSERT INTO ${TT} (id_mapa, ${columna}, token_col, token_fila, token_lado) VALUES ($1, $2, $3, $4, $5)
+  const propio = filasTokens.find(t => t[columna] === id) || null
+  // A los jugadores (y a sus Pokémon) los coloca cada uno; el DM solo los corrige una vez puestos
+  if (esDm && !propio && tipo !== 'campo') return { error: 'soloJugador' }
+  const otros = filasTokens.filter(t => t !== propio).map(t => {
+    const tk = tokenDeFila(t)
+    return { tipo: tk.tipo, ref: tk.ref, col: t.token_col, fila: t.token_fila, lado: t.token_lado, delDm: t.id_campo != null }
+  })
+  if (otros.some(o => seSolapan({ col: c, fila: f, lado }, o))) return { error: 'ocupada' }
+
+  // ── Movimiento por turno ──
+  const { rows: pa } = await query(`SELECT iniciativa FROM ${TPA} WHERE id_partida = $1`, [id_partida])
+  const ini = pa[0]?.iniciativa?.estado === 'activa' ? pa[0].iniciativa : null
+  const turno = ini ? claveTurno(ini) : null
+  const enTurno = ini ? (ini.participantes || [])[Number(ini.turno) || 0] : null
+  const llevaba = propio && propio.token_mov_turno === turno ? propio.token_mov_usado : 0
+  let usado = llevaba
+  if (ini && propio && !esDm && (ini.participantes || []).some(p => !p.es_master && Number(p.user_id) === Number(user_id))) {
+    if (!enTurno || enTurno.es_master || Number(enTurno.user_id) !== Number(user_id)) return { error: 'turno' }
+    const vel = velocidadFt(tokenDeFila(propio).vel, paralizado(propio))
+    const ft = mapa.ftCelda || 5
+    const desde = { col: propio.token_col, fila: propio.token_fila }
+    const enemigos = otros.filter(o => o.delDm)
+    const dist = alcance({
+      cols, filas, desde, max: Math.floor(Math.max(0, vel - llevaba) / ft),
+      paso: (x, y) => cabe(mapa, x, y, lado) && huellaEnCapa(bitsNiebla, cols, x, y, lado, true)
+        && !huellaEnCapa(bitsZonas, cols, x, y, lado, false) && !enemigos.some(o => seSolapan({ col: x, fila: y, lado }, o)),
+    })
+    const pasos = dist[f * cols + c]
+    if (pasos < 0) return { error: 'lejos' }
+    usado = llevaba + pasos * ft
+  } else if (ini && propio && esDm && tipo === 'campo' && enTurno?.es_master) {
+    usado = llevaba + distanciaFt({ col: propio.token_col, fila: propio.token_fila }, { col: c, fila: f }, mapa.ftCelda || 5)
+  }
+  // Ataque de oportunidad: los del otro bando que tenía pegados y de los que se
+  // aleja al moverse por su cuenta (un jugador lo suyo, el DM lo suyo). Solo se
+  // avisa: decidir si atacan, y gastar la reacción, es cosa de cada pantalla.
+  let oportunidad = []
+  if (ini && propio && (!esDm || tipo === 'campo')) {
+    const pegado = (pos, o) => seSolapan({ col: pos.col - 1, fila: pos.fila - 1, lado: lado + 2 }, o)
+    const antes = { col: propio.token_col, fila: propio.token_fila }, ahora = { col: c, fila: f }
+    oportunidad = otros.filter(o => o.delDm !== (tipo === 'campo') && pegado(antes, o) && !pegado(ahora, o))
+      .map(o => ({ tipo: o.tipo, ref: o.ref }))
+  }
+  const prev = propio ? JSON.stringify({ col: propio.token_col, fila: propio.token_fila, usado: propio.token_mov_usado, turno: propio.token_mov_turno }) : null
+
+  await query(
+    `INSERT INTO ${TT} (id_mapa, ${columna}, token_col, token_fila, token_lado, token_mov_usado, token_mov_turno, token_prev)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
      ON CONFLICT (id_mapa, ${columna}) WHERE ${columna} IS NOT NULL
-     DO UPDATE SET token_col = EXCLUDED.token_col, token_fila = EXCLUDED.token_fila,
-                   token_lado = EXCLUDED.token_lado, updated_at = now()
-     RETURNING id_mapa_token, id_personaje, id_personaje_pokemon, id_campo, token_col, token_fila, token_lado`,
-    [mapa.id, id, c, f, lado])
-  return { token: tokenDeFila(rows[0]) }
+     DO UPDATE SET token_col = EXCLUDED.token_col, token_fila = EXCLUDED.token_fila, token_lado = EXCLUDED.token_lado,
+                   token_mov_usado = EXCLUDED.token_mov_usado, token_mov_turno = EXCLUDED.token_mov_turno,
+                   token_prev = EXCLUDED.token_prev, updated_at = now()`,
+    [mapa.id, id, c, f, lado, usado, turno, prev])
+  const [fila1] = await leerTokens(mapa.id, `AND t.${columna} = $2`, [id])
+  return { token: tokenDeFila(fila1), oportunidad }
+}
+
+/** El DM deshace el último movimiento de un token: vuelve a donde estaba y recupera lo gastado */
+const deshacer = async (id_partida, { tipo, ref }) => {
+  const columna = COLUMNA[tipo]
+  const id = Number(ref)
+  if (!columna || !Number.isInteger(id)) return { error: 'datos' }
+  const { mapa, filasTokens } = await activo(id_partida, true)
+  if (!mapa) return { error: 'sinmapa' }
+  const propio = filasTokens.find(t => t[columna] === id)
+  const p = propio?.token_prev
+  if (!p) return { error: 'nada' }
+  if (!cabe(mapa, p.col, p.fila, propio.token_lado)) return { error: 'fuera' }
+  if (filasTokens.some(t => t !== propio && seSolapan({ col: p.col, fila: p.fila, lado: propio.token_lado }, { col: t.token_col, fila: t.token_fila, lado: t.token_lado }))) return { error: 'ocupada' }
+  await query(
+    `UPDATE ${TT} SET token_col = $2, token_fila = $3, token_mov_usado = $4, token_mov_turno = $5, token_prev = NULL, updated_at = now()
+      WHERE id_mapa_token = $1`, [propio.id_mapa_token, p.col, p.fila, Number(p.usado) || 0, p.turno ?? null])
+  const [fila1] = await leerTokens(mapa.id, `AND t.${columna} = $2`, [id])
+  return { token: tokenDeFila(fila1) }
 }
 
 /** Saca un token del mapa (la criatura vuelve a la bandeja de sin colocar) */
@@ -238,7 +351,7 @@ const quitar = async (id_partida, user_id, esDm, { tipo, ref }) => {
   const columna = COLUMNA[tipo]
   const id = Number(ref)
   if (!columna || !Number.isInteger(id)) return { error: 'datos' }
-  const { mapa } = await activo(id_partida)
+  const { mapa } = await activo(id_partida, esDm)
   if (!mapa) return { error: 'sinmapa' }
   if (!puedeMover(await duenoDe(id_partida, tipo, id), user_id, esDm)) return { error: 'permiso' }
   await query(`DELETE FROM ${TT} WHERE id_mapa = $1 AND ${columna} = $2`, [mapa.id, id])
@@ -277,4 +390,4 @@ const pintar = async (id_partida, { capa, valor, rect, todo }) => {
   return { mapa: rows[0].id_mapa, capa, datos }
 }
 
-module.exports = { MAX_MAPAS, encendido, listar, activo, crear, actualizar, borrar, activar, colocar, quitar, pintar }
+module.exports = { MAX_MAPAS, encendido, listar, activo, crear, actualizar, borrar, activar, mostrar, colocar, quitar, pintar, deshacer }

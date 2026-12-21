@@ -25,10 +25,12 @@ const soloDm = (req, res, next) => {
 }
 
 const esDm = (req) => !!req.partidaAcceso?.dueno
+// Las filas crudas de los tokens son para el servicio: no salen en la respuesta
+const publico = ({ filasTokens: _f, ...resto }) => resto
 
 // GET /mapa → el mapa puesto en la mesa y sus tokens (toda la mesa)
 const getActivo = async (req, res, next) => {
-  try { res.json(await svc.activo(req.params.id, esDm(req))) } catch (e) { next(e) }
+  try { res.json(publico(await svc.activo(req.params.id, esDm(req)))) } catch (e) { next(e) }
 }
 
 // PATCH /mapa/activo { id_mapa } → lo pone en la mesa; null lo quita
@@ -36,7 +38,16 @@ const setActivo = async (req, res, next) => {
   try {
     const r = await svc.activar(req.params.id, req.body?.id_mapa ?? null)
     if (r.error) return res.status(404).json({ error: 'Ese mapa no existe' })
-    res.json(await svc.activo(req.params.id, true))
+    res.json(publico(await svc.activo(req.params.id, true)))
+  } catch (e) { next(e) }
+}
+
+// PUT /mapa/visible { visible } → el DM muestra u oculta el mapa a la mesa
+const setVisible = async (req, res, next) => {
+  try {
+    const r = await svc.mostrar(req.params.id, req.body?.visible === true)
+    if (r.error) return res.status(409).json({ error: 'No hay ningún mapa en la mesa' })
+    res.json({ visible: req.body?.visible === true })
   } catch (e) { next(e) }
 }
 
@@ -112,6 +123,10 @@ const errorDeToken = (res, error) => {
   if (error === 'ocupada') return res.status(409).json({ error: 'Esa casilla ya está ocupada' })
   if (error === 'niebla')  return res.status(409).json({ error: 'Esa parte del mapa aún no está revelada' })
   if (error === 'zona')    return res.status(409).json({ error: 'No puedes entrar ahí' })
+  if (error === 'turno')   return res.status(409).json({ error: 'No es tu turno' })
+  if (error === 'lejos')   return res.status(409).json({ error: 'No te alcanza el movimiento para llegar ahí' })
+  if (error === 'soloJugador') return res.status(409).json({ error: 'Cada jugador coloca lo suyo en el mapa' })
+  if (error === 'nada')    return res.status(409).json({ error: 'No hay movimiento que deshacer' })
   return res.status(400).json({ error: 'No se pudo mover' })
 }
 
@@ -120,7 +135,8 @@ const colocarToken = async (req, res, next) => {
   try {
     const r = await svc.colocar(req.params.id, req.user.user_id, esDm(req), req.body || {})
     if (r.error) return errorDeToken(res, r.error)
-    res.json(r.token)
+    // oportunidad: a quién le da un ataque de oportunidad este movimiento ([] casi siempre)
+    res.json({ ...r.token, oportunidad: r.oportunidad })
   } catch (e) { next(e) }
 }
 
@@ -143,8 +159,18 @@ const pintarCapa = async (req, res, next) => {
   } catch (e) { next(e) }
 }
 
+// POST /mapa/token/deshacer { tipo, ref } → el DM devuelve un token a donde estaba
+const deshacerToken = async (req, res, next) => {
+  try {
+    const r = await svc.deshacer(req.params.id, req.body || {})
+    if (r.error) return errorDeToken(res, r.error)
+    res.json(r.token)
+  } catch (e) { next(e) }
+}
+
 module.exports = {
+  deshacerToken,
   pintarCapa,
-  soloEncendido, soloDm, getActivo, setActivo, listar, pedirSubida, subirImagen, crear, actualizar, borrar,
+  soloEncendido, soloDm, getActivo, setActivo, setVisible, listar, pedirSubida, subirImagen, crear, actualizar, borrar,
   colocarToken, quitarToken,
 }

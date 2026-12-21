@@ -83,3 +83,31 @@ ALTER TABLE juego."mapa_token"
 ALTER TABLE juego."mapa"
   ADD COLUMN IF NOT EXISTS mapa_niebla text NULL,
   ADD COLUMN IF NOT EXISTS mapa_zonas  text NULL;
+
+-- ── migrations/0026_mapa_movimiento.sql ──
+-- Mapas de combate, etapa 4: movimiento limitado por turno.
+--
+-- token_mov_usado: pies que el token lleva gastados en el turno token_mov_turno
+--   ("ronda.turno" de la iniciativa). En cualquier otro turno cuenta como 0:
+--   así el gasto se reinicia solo al pasar turno, sin tocar las filas.
+-- token_prev: dónde estaba y cuánto llevaba gastado antes de su último
+--   movimiento ({ col, fila, usado, turno }), para que el DM pueda deshacerlo.
+ALTER TABLE juego."mapa_token"
+  ADD COLUMN IF NOT EXISTS token_mov_usado integer NOT NULL DEFAULT 0 CHECK (token_mov_usado >= 0),
+  ADD COLUMN IF NOT EXISTS token_mov_turno text NULL,
+  ADD COLUMN IF NOT EXISTS token_prev jsonb NULL;
+-- Personajes con la velocidad mal escrita (3 en vez de 30 ft): con el límite
+-- por turno no podrían moverse ni una casilla.
+UPDATE juego."personaje" SET personaje_speed = 30 WHERE personaje_speed = 3;
+
+-- ── 0027_mapa_visible ──
+-- Mapas de combate: el DM prepara el mapa a escondidas y lo muestra cuando está listo.
+--
+-- partida_mapa_visible: false = el mapa puesto en la mesa solo lo ve el DM
+--   (los jugadores y la pestaña Espectador siguen con la mesa de siempre).
+--   Cada mapa que se pone en la mesa entra oculto.
+ALTER TABLE juego."partida"
+  ADD COLUMN IF NOT EXISTS partida_mapa_visible boolean NOT NULL DEFAULT false;
+
+-- Los mapas que ya estaban en la mesa se siguen viendo
+UPDATE juego."partida" SET partida_mapa_visible = true WHERE id_mapa_activo IS NOT NULL;

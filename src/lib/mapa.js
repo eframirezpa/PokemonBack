@@ -115,7 +115,56 @@ const huellaEnCapa = (bits, cols, col, fila, lado, todas) => {
   return todas ? toda : alguna
 }
 
+// ── Movimiento por turno (etapa 4) ──
+
+/**
+ * Velocidad en pies a partir de lo que haya en la ficha: números o textos como
+ * "30ft". Con varias (caminar, volar, nadar) cuenta la más alta, hasta que en
+ * la etapa 6 se pueda elegir. `mitad`: Paralizado se mueve a la mitad.
+ */
+const velocidadFt = (valores, mitad = false) => {
+  const ns = (Array.isArray(valores) ? valores : [valores])
+    .map(v => (typeof v === 'number' ? v : parseInt(String(v ?? '').replace(/[^0-9]/g, ''), 10)))
+    .filter(n => Number.isFinite(n) && n > 0)
+  const max = ns.length ? Math.max(...ns) : 0
+  return mitad ? Math.floor(max / 2) : max
+}
+
+/** El turno de la iniciativa como clave: el gasto de movimiento vale solo para ese */
+const claveTurno = (ini) => `${Number(ini?.ronda) || 1}.${Number(ini?.turno) || 0}`
+
+/**
+ * A cuántos pasos queda cada casilla desde `desde`, moviéndose en las ocho
+ * direcciones (la diagonal cuesta un paso) sin pisar donde `paso(col, fila)`
+ * diga que no. Para un token grande, (col, fila) es su esquina.
+ * @returns Int16Array de cols × filas: pasos, o -1 si no se llega en `max`
+ */
+const alcance = ({ cols, filas, desde, max, paso }) => {
+  const dist = new Int16Array(cols * filas).fill(-1)
+  if (!(cols > 0) || !(filas > 0)) return dist
+  dist[desde.fila * cols + desde.col] = 0
+  let frente = [desde.fila * cols + desde.col]
+  for (let d = 1; d <= max && frente.length; d++) {
+    const sig = []
+    for (const i of frente) {
+      const c0 = i % cols, f0 = (i - c0) / cols
+      for (let df = -1; df <= 1; df++) for (let dc = -1; dc <= 1; dc++) {
+        if (!dc && !df) continue
+        const c = c0 + dc, f = f0 + df
+        if (c < 0 || f < 0 || c >= cols || f >= filas) continue
+        const j = f * cols + c
+        if (dist[j] !== -1 || !paso(c, f)) continue
+        dist[j] = d
+        sig.push(j)
+      }
+    }
+    frente = sig
+  }
+  return dist
+}
+
 module.exports = {
+  velocidadFt, claveTurno, alcance,
   CELDA_MIN, LADO_MAX, sanearCalibracion, dimensiones, dentro, distanciaFt, ladoDeTalla, cabe, seSolapan,
   leerCapa, escribirCapa, enCapa, capaEntera, pintarCapa, huellaEnCapa,
 }

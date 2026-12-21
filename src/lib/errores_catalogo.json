@@ -1022,5 +1022,17 @@
   "MAPA_FALTA_PINTAR": {
     "es": "Falta qué pintar en el mapa",
     "en": "Missing what to paint on the map"
+  },
+  "MAPA_NO_ALCANZA": {
+    "es": "No te alcanza el movimiento para llegar ahí",
+    "en": "You do not have enough movement to get there"
+  },
+  "MAPA_NADA_QUE_DESHACER": {
+    "es": "No hay movimiento que deshacer",
+    "en": "There is no move to undo"
+  },
+  "MAPA_SOLO_JUGADOR": {
+    "es": "Cada jugador coloca lo suyo en el mapa",
+    "en": "Each player places their own on the map"
   }
 }

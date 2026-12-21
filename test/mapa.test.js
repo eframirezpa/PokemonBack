@@ -94,3 +94,26 @@ test('la huella de un token: toda revelada, o alguna casilla prohibida', () => {
   assert.ok(huellaEnCapa(bits, 6, 2, 2, 2, false))
   assert.ok(!huellaEnCapa(bits, 6, 3, 3, 2, false))
 })
+
+// ── Etapa 4: movimiento por turno ──
+const { velocidadFt, claveTurno, alcance } = require('../src/lib/mapa')
+
+test('la velocidad es la más alta de la ficha, y la mitad si está paralizado', () => {
+  assert.equal(velocidadFt(30), 30)
+  assert.equal(velocidadFt(['30ft', '35ft', null, '']), 35)
+  assert.equal(velocidadFt(['30ft', '35ft'], true), 17)
+  assert.equal(velocidadFt([null, 'x']), 0)
+  assert.equal(claveTurno({ ronda: 2, turno: 3 }), '2.3')
+})
+
+test('el alcance cuenta pasos en ocho direcciones y rodea lo que no deja pasar', () => {
+  const libre = alcance({ cols: 5, filas: 5, desde: { col: 0, fila: 0 }, max: 2, paso: () => true })
+  assert.equal(libre[2 * 5 + 2], 2)          // la diagonal cuesta un paso
+  assert.equal(libre[0 * 5 + 3], -1)         // tres pasos: fuera de alcance
+  // Un muro en la columna 1 salvo la última fila
+  const muro = alcance({ cols: 5, filas: 5, desde: { col: 0, fila: 0 }, max: 20, paso: (c, f) => c !== 1 || f === 4 })
+  assert.equal(muro[0 * 5 + 1], -1)
+  assert.equal(muro[0 * 5 + 2], 8)           // baja hasta el hueco (4 pasos) y vuelve a subir (4)
+  const cerrado = alcance({ cols: 5, filas: 5, desde: { col: 0, fila: 0 }, max: 20, paso: (c) => c !== 1 })
+  assert.equal(cerrado[0 * 5 + 2], -1)
+})
