@@ -111,3 +111,12 @@ ALTER TABLE juego."partida"
 
 -- Los mapas que ya estaban en la mesa se siguen viendo
 UPDATE juego."partida" SET partida_mapa_visible = true WHERE id_mapa_activo IS NOT NULL;
+
+-- ── 0028_mapa_automatizacion ──
+-- Mapas de combate, etapa 6: automatización del movimiento.
+--
+-- mapa_dificil: terreno difícil, un bit por casilla (1 = cuesta el doble). NULL = ninguno.
+-- token_mov_corrio: 1 si el token corrió (Dash) en el turno token_mov_turno:
+--   ese turno se mueve el doble. En cualquier otro turno no cuenta.
+ALTER TABLE juego."mapa" ADD COLUMN IF NOT EXISTS mapa_dificil text NULL;
+ALTER TABLE juego."mapa_token" ADD COLUMN IF NOT EXISTS token_mov_corrio smallint NOT NULL DEFAULT 0;

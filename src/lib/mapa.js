@@ -137,34 +137,70 @@ const claveTurno = (ini) => `${Number(ini?.ronda) || 1}.${Number(ini?.turno) || 
  * A cuántos pasos queda cada casilla desde `desde`, moviéndose en las ocho
  * direcciones (la diagonal cuesta un paso) sin pisar donde `paso(col, fila)`
  * diga que no. Para un token grande, (col, fila) es su esquina.
+ * `costo(col, fila)` → lo que cuesta entrar ahí (1, o 2 en terreno difícil).
  * @returns Int16Array de cols × filas: pasos, o -1 si no se llega en `max`
  */
-const alcance = ({ cols, filas, desde, max, paso }) => {
+const alcance = ({ cols, filas, desde, max, paso, costo = null }) => {
   const dist = new Int16Array(cols * filas).fill(-1)
   if (!(cols > 0) || !(filas > 0)) return dist
-  dist[desde.fila * cols + desde.col] = 0
-  let frente = [desde.fila * cols + desde.col]
-  for (let d = 1; d <= max && frente.length; d++) {
-    const sig = []
-    for (const i of frente) {
+  const ini = desde.fila * cols + desde.col
+  dist[ini] = 0
+  // Un cubo por distancia: con costos de 1 y 2 basta para ir del más cercano al más lejano
+  const cubos = [[ini]]
+  for (let d = 0; d < max; d++) {
+    for (const i of cubos[d] || []) {
+      if (dist[i] !== d) continue   // ya se llegó por un camino más corto
       const c0 = i % cols, f0 = (i - c0) / cols
       for (let df = -1; df <= 1; df++) for (let dc = -1; dc <= 1; dc++) {
         if (!dc && !df) continue
         const c = c0 + dc, f = f0 + df
         if (c < 0 || f < 0 || c >= cols || f >= filas) continue
         const j = f * cols + c
-        if (dist[j] !== -1 || !paso(c, f)) continue
-        dist[j] = d
-        sig.push(j)
+        if (dist[j] !== -1 && dist[j] <= d + 1) continue
+        if (!paso(c, f)) continue
+        const nd = d + (costo ? costo(c, f) : 1)
+        if (nd > max || (dist[j] !== -1 && dist[j] <= nd)) continue
+        dist[j] = nd
+        ;(cubos[nd] ||= []).push(j)
       }
     }
-    frente = sig
   }
   return dist
 }
 
+// Modos de moverse que no pisan el suelo: el terreno difícil no les cuesta
+const MODOS_AEREOS = ['flying', 'hover']
+const pies = (v) => { const n = typeof v === 'number' ? v : parseInt(String(v ?? '').replace(/[^0-9]/g, ''), 10); return Number.isFinite(n) && n > 0 ? n : 0 }
+
+/**
+ * Las velocidades de una criatura, de pares [nombre, valor] (los Pokémon traen
+ * hasta cuatro; entrenadores y NPC, solo caminar). La más alta de cada modo.
+ * @returns [{ modo: 'walking' | 'flying' | …, ft }]
+ */
+const velocidades = (pares) => {
+  const out = []
+  for (const [nombre, valor] of pares) {
+    const ft = pies(valor)
+    if (!ft) continue
+    const modo = String(nombre || 'walking').trim().toLowerCase() || 'walking'
+    const ya = out.find(v => v.modo === modo)
+    if (ya) ya.ft = Math.max(ya.ft, ft); else out.push({ modo, ft })
+  }
+  return out
+}
+
+/**
+ * Los pies que puede moverse en el turno con ese modo (sin él, el más rápido):
+ * Paralizado va a la mitad, y si corrió, el doble.
+ */
+const piesDeTurno = (vels, modo, { mitad = false, corrio = false } = {}) => {
+  const v = (vels || []).find(x => x.modo === modo) || (vels || []).reduce((a, b) => (b.ft > (a?.ft ?? 0) ? b : a), null)
+  const base = v ? (mitad ? Math.floor(v.ft / 2) : v.ft) : 0
+  return corrio ? base * 2 : base
+}
+
 module.exports = {
-  velocidadFt, claveTurno, alcance,
+  velocidadFt, claveTurno, alcance, MODOS_AEREOS, velocidades, piesDeTurno,
   CELDA_MIN, LADO_MAX, sanearCalibracion, dimensiones, dentro, distanciaFt, ladoDeTalla, cabe, seSolapan,
   leerCapa, escribirCapa, enCapa, capaEntera, pintarCapa, huellaEnCapa,
 }

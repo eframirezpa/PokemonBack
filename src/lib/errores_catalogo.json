@@ -1034,5 +1034,17 @@
   "MAPA_SOLO_JUGADOR": {
     "es": "Cada jugador coloca lo suyo en el mapa",
     "en": "Each player places their own on the map"
+  },
+  "MAPA_INMOVIL": {
+    "es": "En ese estado no puede moverse",
+    "en": "It cannot move in that state"
+  },
+  "MAPA_YA_CORRIO": {
+    "es": "Ya corrió este turno",
+    "en": "Already dashed this turn"
+  },
+  "MAPA_SOLO_COMBATE": {
+    "es": "Solo se corre en combate",
+    "en": "You can only dash in combat"
   }
 }

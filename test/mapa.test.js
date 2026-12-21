@@ -117,3 +117,21 @@ test('el alcance cuenta pasos en ocho direcciones y rodea lo que no deja pasar',
   const cerrado = alcance({ cols: 5, filas: 5, desde: { col: 0, fila: 0 }, max: 20, paso: (c) => c !== 1 })
   assert.equal(cerrado[0 * 5 + 2], -1)
 })
+
+test('alcance con terreno difícil: entrar cuesta el doble y se rodea si sale mejor', () => {
+  const { alcance, velocidades, piesDeTurno } = require('../src/lib/mapa')
+  // Franja difícil en la columna 2 de un tablero 5×1: 0→1 (1), →2 (3), →3 (4)
+  let d = alcance({ cols: 5, filas: 1, desde: { col: 0, fila: 0 }, max: 4, paso: () => true, costo: (c) => (c === 2 ? 2 : 1) })
+  assert.deepEqual([...d], [0, 1, 3, 4, -1])
+  // Con hueco por la fila de abajo, rodear sale más barato que pisar lo difícil
+  d = alcance({ cols: 3, filas: 2, desde: { col: 0, fila: 0 }, max: 5, paso: () => true, costo: (c, f) => (c === 1 && f === 0 ? 2 : 1) })
+  assert.equal(d[2], 2)   // (2,0) por la diagonal de abajo
+  assert.equal(d[1], 2)   // (1,0) difícil
+  assert.deepEqual(velocidades([['Walking', '30ft'], ['Flying', 40], [null, null], ['walking', '20 ft']]), [{ modo: 'walking', ft: 30 }, { modo: 'flying', ft: 40 }])
+  const v = [{ modo: 'walking', ft: 30 }, { modo: 'flying', ft: 45 }]
+  assert.equal(piesDeTurno(v, 'walking'), 30)
+  assert.equal(piesDeTurno(v, null), 45)                                   // sin modo, el más rápido
+  assert.equal(piesDeTurno(v, 'flying', { mitad: true }), 22)
+  assert.equal(piesDeTurno(v, 'flying', { mitad: true, corrio: true }), 44)
+  assert.equal(piesDeTurno([], 'walking'), 0)
+})

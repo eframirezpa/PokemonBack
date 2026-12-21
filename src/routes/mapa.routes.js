@@ -21,6 +21,7 @@ const dm = [ctrl.soloEncendido, ctrl.soloDm]
 router.get('/mapa',           on, ctrl.getActivo)
 router.put('/mapa/token',     on, ctrl.colocarToken)
 router.delete('/mapa/token',  on, ctrl.quitarToken)
+router.post('/mapa/token/correr', on, ctrl.correrToken)
 
 router.patch('/mapa/activo',     ...dm, ctrl.setActivo)
 router.put('/mapa/visible',      ...dm, ctrl.setVisible)

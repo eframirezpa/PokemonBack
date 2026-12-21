@@ -126,6 +126,9 @@ const errorDeToken = (res, error) => {
   if (error === 'turno')   return res.status(409).json({ error: 'No es tu turno' })
   if (error === 'lejos')   return res.status(409).json({ error: 'No te alcanza el movimiento para llegar ahí' })
   if (error === 'soloJugador') return res.status(409).json({ error: 'Cada jugador coloca lo suyo en el mapa' })
+  if (error === 'inmovil')  return res.status(409).json({ error: 'En ese estado no puede moverse' })
+  if (error === 'yacorrio') return res.status(409).json({ error: 'Ya corrió este turno' })
+  if (error === 'sincombate') return res.status(409).json({ error: 'Solo se corre en combate' })
   if (error === 'nada')    return res.status(409).json({ error: 'No hay movimiento que deshacer' })
   return res.status(400).json({ error: 'No se pudo mover' })
 }
@@ -159,6 +162,15 @@ const pintarCapa = async (req, res, next) => {
   } catch (e) { next(e) }
 }
 
+// POST /mapa/token/correr { tipo, ref } → ese turno se mueve el doble
+const correrToken = async (req, res, next) => {
+  try {
+    const r = await svc.correr(req.params.id, req.user.user_id, esDm(req), req.body || {})
+    if (r.error) return errorDeToken(res, r.error)
+    res.json(r.token)
+  } catch (e) { next(e) }
+}
+
 // POST /mapa/token/deshacer { tipo, ref } → el DM devuelve un token a donde estaba
 const deshacerToken = async (req, res, next) => {
   try {
@@ -169,7 +181,7 @@ const deshacerToken = async (req, res, next) => {
 }
 
 module.exports = {
-  deshacerToken,
+  deshacerToken, correrToken,
   pintarCapa,
   soloEncendido, soloDm, getActivo, setActivo, setVisible, listar, pedirSubida, subirImagen, crear, actualizar, borrar,
   colocarToken, quitarToken,

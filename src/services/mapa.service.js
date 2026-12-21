@@ -6,7 +6,7 @@
 const { query, SCHEMA } = require('../config/db')
 const {
   sanearCalibracion, cabe, ladoDeTalla, dimensiones, leerCapa, escribirCapa, capaEntera, pintarCapa, huellaEnCapa,
-  velocidadFt, claveTurno, alcance, seSolapan, distanciaFt,
+  velocidadFt, claveTurno, alcance, seSolapan, distanciaFt, MODOS_AEREOS, velocidades, piesDeTurno,
 } = require('../lib/mapa')
 
 const TPA = `"${SCHEMA}"."partida"`
@@ -45,23 +45,39 @@ const COLUMNA = { personaje: 'id_personaje', pokemon: 'id_personaje_pokemon', ca
  */
 const tokenDeFila = (f) => {
   const tipo = f.id_personaje != null ? 'personaje' : f.id_personaje_pokemon != null ? 'pokemon' : 'campo'
-  const vel = tipo === 'personaje' ? velocidadFt(f.pj_vel)
-    : tipo === 'pokemon' ? velocidadFt([f.pp_v1, f.pp_v2, f.pp_v3, f.pp_v4])
-    : velocidadFt(f.id_master_npc != null ? f.npc_vel : [f.mp_v1, f.mp_v2, f.mp_v3, f.mp_v4])
+  const vels = tipo === 'personaje' ? velocidades([['walking', f.pj_vel]])
+    : tipo === 'pokemon' ? velocidades([[f.pp_n1, f.pp_v1], [f.pp_n2, f.pp_v2], [f.pp_n3, f.pp_v3], [f.pp_n4, f.pp_v4]])
+    : f.id_master_npc != null ? velocidades([['walking', f.npc_vel]])
+    : velocidades([[f.mp_n1, f.mp_v1], [f.mp_n2, f.mp_v2], [f.mp_n3, f.mp_v3], [f.mp_n4, f.mp_v4]])
+  const vel = velocidadFt(vels.map(v => v.ft))
   return {
+    // vels: con qué modos se mueve; corrio: si corrió en el turno `turno` (ese turno va el doble)
+    vels, corrio: f.token_mov_corrio === 1,
     id: f.id_mapa_token, tipo, ref: f[COLUMNA[tipo]], col: f.token_col, fila: f.token_fila, lado: f.token_lado,
     vel, usado: f.token_mov_usado, turno: f.token_mov_turno, prev: f.token_prev != null,
   }
 }
-// Estados de la criatura del token, para saber si va a la mitad de velocidad
-const paralizado = (f) => String(f.pj_est || f.pp_est || f.campo_est || '').split(',').map(s => s.trim()).includes('paralizado')
+// Estados de la criatura del token: Paralizado va a la mitad; Dormido, Congelado
+// y Paralizado sin poder actuar (sacó 1) no se mueven
+const estadosDe = (f) => String(f.pj_est || f.pp_est || f.campo_est || '').split(',').map(s => s.trim())
+const paralizado = (f) => estadosDe(f).includes('paralizado')
+const inmovil = (f) => {
+  const cs = estadosDe(f)
+  return cs.includes('dormido') || cs.includes('congelado')
+    || (cs.includes('paralizado') && !!(f.pj_meta || f.pp_meta || f.campo_meta)?.paralizado?.incapacitado)
+}
 
 /** Los tokens de un mapa con la velocidad y los estados de su criatura. `extra`: más condiciones (sobre t) */
 const leerTokens = async (id_mapa, extra = '', params = []) => {
   const { rows } = await query(
     `SELECT t.id_mapa_token, t.id_personaje, t.id_personaje_pokemon, t.id_campo, t.token_col, t.token_fila, t.token_lado,
-            t.token_mov_usado, t.token_mov_turno, t.token_prev,
-            p.personaje_speed AS pj_vel, p.personaje_estados AS pj_est,
+            t.token_mov_usado, t.token_mov_turno, t.token_prev, t.token_mov_corrio,
+            p.personaje_speed AS pj_vel, p.personaje_estados AS pj_est, p.personaje_estados_meta AS pj_meta,
+            pp.personaje_pokemon_speed1_name AS pp_n1, pp.personaje_pokemon_speed2_name AS pp_n2,
+            pp.personaje_pokemon_speed3_name AS pp_n3, pp.personaje_pokemon_speed4_name AS pp_n4,
+            pp.personaje_pokemon_estados_meta AS pp_meta, c.campo_estados_meta AS campo_meta,
+            mp.personaje_pokemon_speed1_name AS mp_n1, mp.personaje_pokemon_speed2_name AS mp_n2,
+            mp.personaje_pokemon_speed3_name AS mp_n3, mp.personaje_pokemon_speed4_name AS mp_n4,
             pp.personaje_pokemon_speed1_value AS pp_v1, pp.personaje_pokemon_speed2_value AS pp_v2,
             pp.personaje_pokemon_speed3_value AS pp_v3, pp.personaje_pokemon_speed4_value AS pp_v4,
             pp.personaje_pokemon_estados AS pp_est,
@@ -101,7 +117,7 @@ const listar = async (id_partida) => {
 const activo = async (id_partida, esDm = false) => {
   const { rows } = await query(
     `SELECT m.id_mapa, m.mapa_nombre, m.mapa_imagen, m.mapa_ancho_px, m.mapa_alto_px,
-            m.mapa_celda_px, m.mapa_offset_x, m.mapa_offset_y, m.mapa_ft_celda, m.mapa_niebla, m.mapa_zonas, pa.partida_mapa_visible
+            m.mapa_celda_px, m.mapa_offset_x, m.mapa_offset_y, m.mapa_ft_celda, m.mapa_niebla, m.mapa_zonas, m.mapa_dificil, pa.partida_mapa_visible
        FROM ${TPA} pa JOIN ${TM} m ON m.id_mapa = pa.id_mapa_activo
       WHERE pa.id_partida = $1`, [id_partida])
   const mapa = mapaDeFila(rows[0])
@@ -112,6 +128,8 @@ const activo = async (id_partida, esDm = false) => {
   // Pasan por leerCapa: lo guardado para otro tamaño de tablero no vale
   const capas = {
     niebla: escribirCapa(leerCapa(rows[0].mapa_niebla, cols, filas)),
+    // Terreno difícil: lo ven todos (cuesta el doble)
+    dificil: escribirCapa(leerCapa(rows[0].mapa_dificil, cols, filas)),
     ...(esDm ? { zonas: escribirCapa(leerCapa(rows[0].mapa_zonas, cols, filas)) } : {}),
   }
   const filasTokens = await leerTokens(mapa.id)
@@ -162,7 +180,7 @@ const actualizar = async (id_partida, id_mapa, { nombre, ...calibracion }) => {
   // Otro número de casillas: la niebla y las zonas ya no corresponden a nada
   const antes = dimensiones(previo), ahora = dimensiones(mapa)
   if (antes.cols !== ahora.cols || antes.filas !== ahora.filas) {
-    await query(`UPDATE ${TM} SET mapa_niebla = NULL, mapa_zonas = NULL WHERE id_mapa = $1`, [id_mapa])
+    await query(`UPDATE ${TM} SET mapa_niebla = NULL, mapa_zonas = NULL, mapa_dificil = NULL WHERE id_mapa = $1`, [id_mapa])
   }
   const { rows: toks } = await query(`SELECT id_mapa_token, token_col, token_fila, token_lado FROM ${TT} WHERE id_mapa = $1`, [id_mapa])
   const fuera = toks.filter(t => !cabe(mapa, t.token_col, t.token_fila, t.token_lado)).map(t => t.id_mapa_token)
@@ -253,11 +271,11 @@ const puedeMover = (dueno, user_id, esDm) =>
  * no está en la iniciativa se mueve libre. El DM mueve lo que quiera; a lo
  * suyo, en su turno, se le anota el gasto (sin frenarlo) para que lo vea.
  */
-const colocar = async (id_partida, user_id, esDm, { tipo, ref, col, fila }) => {
+const colocar = async (id_partida, user_id, esDm, { tipo, ref, col, fila, modo = null }) => {
   const columna = COLUMNA[tipo]
   const id = Number(ref), c = Number(col), f = Number(fila)
   if (!columna || !Number.isInteger(id)) return { error: 'datos' }
-  const { mapa, visible, niebla, zonas, filasTokens } = await activo(id_partida, true)
+  const { mapa, visible, niebla, zonas, dificil, filasTokens } = await activo(id_partida, true)
   if (!mapa || (!esDm && !visible)) return { error: 'sinmapa' }
   const dueno = await duenoDe(id_partida, tipo, id)
   if (!puedeMover(dueno, user_id, esDm)) return { error: 'permiso' }
@@ -288,14 +306,21 @@ const colocar = async (id_partida, user_id, esDm, { tipo, ref, col, fila }) => {
   let usado = llevaba
   if (ini && propio && !esDm && (ini.participantes || []).some(p => !p.es_master && Number(p.user_id) === Number(user_id))) {
     if (!enTurno || enTurno.es_master || Number(enTurno.user_id) !== Number(user_id)) return { error: 'turno' }
-    const vel = velocidadFt(tokenDeFila(propio).vel, paralizado(propio))
+    if (inmovil(propio)) return { error: 'inmovil' }
+    // Con qué modo se mueve (caminar, volar…): lo ya recorrido este turno se descuenta del que elija
+    const tk = tokenDeFila(propio)
+    const vel = piesDeTurno(tk.vels, modo, { mitad: paralizado(propio), corrio: tk.corrio && propio.token_mov_turno === turno })
     const ft = mapa.ftCelda || 5
+    const usa = tk.vels.find(v => v.modo === modo) || tk.vels.reduce((a, b) => (b.ft > (a?.ft ?? 0) ? b : a), null)
+    const bitsDificil = MODOS_AEREOS.includes(usa?.modo) ? null : leerCapa(dificil, cols, filas)
     const desde = { col: propio.token_col, fila: propio.token_fila }
     const enemigos = otros.filter(o => o.delDm)
     const dist = alcance({
       cols, filas, desde, max: Math.floor(Math.max(0, vel - llevaba) / ft),
       paso: (x, y) => cabe(mapa, x, y, lado) && huellaEnCapa(bitsNiebla, cols, x, y, lado, true)
         && !huellaEnCapa(bitsZonas, cols, x, y, lado, false) && !enemigos.some(o => seSolapan({ col: x, fila: y, lado }, o)),
+      // Terreno difícil: entrar cuesta el doble (basta con que lo pise una casilla de la huella)
+      costo: bitsDificil ? (x, y) => (huellaEnCapa(bitsDificil, cols, x, y, lado, false) ? 2 : 1) : null,
     })
     const pasos = dist[f * cols + c]
     if (pasos < 0) return { error: 'lejos' }
@@ -316,15 +341,45 @@ const colocar = async (id_partida, user_id, esDm, { tipo, ref, col, fila }) => {
   const prev = propio ? JSON.stringify({ col: propio.token_col, fila: propio.token_fila, usado: propio.token_mov_usado, turno: propio.token_mov_turno }) : null
 
   await query(
-    `INSERT INTO ${TT} (id_mapa, ${columna}, token_col, token_fila, token_lado, token_mov_usado, token_mov_turno, token_prev)
+    `INSERT INTO ${TT} AS tk (id_mapa, ${columna}, token_col, token_fila, token_lado, token_mov_usado, token_mov_turno, token_prev)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
      ON CONFLICT (id_mapa, ${columna}) WHERE ${columna} IS NOT NULL
      DO UPDATE SET token_col = EXCLUDED.token_col, token_fila = EXCLUDED.token_fila, token_lado = EXCLUDED.token_lado,
                    token_mov_usado = EXCLUDED.token_mov_usado, token_mov_turno = EXCLUDED.token_mov_turno,
+                   -- Haber corrido vale solo para su turno
+                   token_mov_corrio = CASE WHEN tk.token_mov_turno IS NOT DISTINCT FROM EXCLUDED.token_mov_turno THEN tk.token_mov_corrio ELSE 0 END,
                    token_prev = EXCLUDED.token_prev, updated_at = now()`,
     [mapa.id, id, c, f, lado, usado, turno, prev])
   const [fila1] = await leerTokens(mapa.id, `AND t.${columna} = $2`, [id])
   return { token: tokenDeFila(fila1), oportunidad }
+}
+
+/**
+ * Correr (Dash): ese turno el token se mueve el doble. Solo en combate y, si no
+ * es el DM, en el turno de su dueño. La casilla de acción la marca su pantalla.
+ */
+const correr = async (id_partida, user_id, esDm, { tipo, ref }) => {
+  const columna = COLUMNA[tipo]
+  const id = Number(ref)
+  if (!columna || !Number.isInteger(id)) return { error: 'datos' }
+  const { mapa, visible, filasTokens } = await activo(id_partida, true)
+  if (!mapa || (!esDm && !visible)) return { error: 'sinmapa' }
+  if (!puedeMover(await duenoDe(id_partida, tipo, id), user_id, esDm)) return { error: 'permiso' }
+  const propio = filasTokens.find(t => t[columna] === id)
+  if (!propio) return { error: 'datos' }
+  const { rows: pa } = await query(`SELECT iniciativa FROM ${TPA} WHERE id_partida = $1`, [id_partida])
+  const ini = pa[0]?.iniciativa?.estado === 'activa' ? pa[0].iniciativa : null
+  if (!ini) return { error: 'sincombate' }
+  const enTurno = (ini.participantes || [])[Number(ini.turno) || 0]
+  if (!esDm && (!enTurno || enTurno.es_master || Number(enTurno.user_id) !== Number(user_id))) return { error: 'turno' }
+  const turno = claveTurno(ini)
+  const mismo = propio.token_mov_turno === turno
+  if (mismo && propio.token_mov_corrio === 1) return { error: 'yacorrio' }
+  await query(
+    `UPDATE ${TT} SET token_mov_corrio = 1, token_mov_turno = $2, token_mov_usado = $3, updated_at = now() WHERE id_mapa_token = $1`,
+    [propio.id_mapa_token, turno, mismo ? propio.token_mov_usado : 0])
+  const [fila1] = await leerTokens(mapa.id, `AND t.${columna} = $2`, [id])
+  return { token: tokenDeFila(fila1) }
 }
 
 /** El DM deshace el último movimiento de un token: vuelve a donde estaba y recupera lo gastado */
@@ -358,11 +413,11 @@ const quitar = async (id_partida, user_id, esDm, { tipo, ref }) => {
   return { ok: true }
 }
 
-const COLUMNA_CAPA = { niebla: 'mapa_niebla', zonas: 'mapa_zonas' }
+const COLUMNA_CAPA = { niebla: 'mapa_niebla', zonas: 'mapa_zonas', dificil: 'mapa_dificil' }
 
 /**
  * El DM pinta una capa del mapa puesto en la mesa.
- *   capa  → 'niebla' (valor true = revelar) o 'zonas' (valor true = prohibir)
+ *   capa  → 'niebla' (valor true = revelar), 'zonas' (true = prohibir) o 'dificil' (true = terreno difícil)
  *   rect  → { col, fila, ancho, alto }; o `todo: true` para la capa entera
  * @returns { mapa: id, capa, datos } con la capa nueva en base64 (null si quedó vacía)
  */
@@ -390,4 +445,4 @@ const pintar = async (id_partida, { capa, valor, rect, todo }) => {
   return { mapa: rows[0].id_mapa, capa, datos }
 }
 
-module.exports = { MAX_MAPAS, encendido, listar, activo, crear, actualizar, borrar, activar, mostrar, colocar, quitar, pintar, deshacer }
+module.exports = { MAX_MAPAS, encendido, listar, activo, crear, actualizar, borrar, activar, mostrar, colocar, correr, quitar, pintar, deshacer }
