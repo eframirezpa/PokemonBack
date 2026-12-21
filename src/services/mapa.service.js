@@ -126,13 +126,22 @@ const activo = async (id_partida, esDm = false) => {
   if (!mapa || (!esDm && !visible)) return { mapa: null, tokens: [] }
   const { cols, filas } = dimensiones(mapa)
   // Pasan por leerCapa: lo guardado para otro tamaño de tablero no vale
+  const bitsNiebla = leerCapa(rows[0].mapa_niebla, cols, filas)
+  let bitsDificil = leerCapa(rows[0].mapa_dificil, cols, filas)
+  // Niebla inviolable (etapa 7): al jugador no le llega nada de lo que está tapado.
+  // Del terreno difícil, solo lo que cae en lo revelado.
+  if (!esDm && bitsDificil) bitsDificil = bitsNiebla ? bitsDificil.map((b, i) => b & bitsNiebla[i]) : null
+  if (bitsDificil && !bitsDificil.some(b => b !== 0)) bitsDificil = null
   const capas = {
-    niebla: escribirCapa(leerCapa(rows[0].mapa_niebla, cols, filas)),
+    niebla: escribirCapa(bitsNiebla),
     // Terreno difícil: lo ven todos (cuesta el doble)
-    dificil: escribirCapa(leerCapa(rows[0].mapa_dificil, cols, filas)),
+    dificil: escribirCapa(bitsDificil),
     ...(esDm ? { zonas: escribirCapa(leerCapa(rows[0].mapa_zonas, cols, filas)) } : {}),
   }
-  const filasTokens = await leerTokens(mapa.id)
+  const todos = await leerTokens(mapa.id)
+  // …y de lo del DM, solo lo que pisa alguna casilla revelada (los jugadores y sus Pokémon se ven siempre)
+  const filasTokens = esDm ? todos
+    : todos.filter(t => t.id_campo == null || huellaEnCapa(bitsNiebla, cols, t.token_col, t.token_fila, t.token_lado, false))
   return { mapa, visible, tokens: filasTokens.map(tokenDeFila), filasTokens, ...capas }
 }
 
@@ -329,13 +338,15 @@ const colocar = async (id_partida, user_id, esDm, { tipo, ref, col, fila, modo =
     usado = llevaba + distanciaFt({ col: propio.token_col, fila: propio.token_fila }, { col: c, fila: f }, mapa.ftCelda || 5)
   }
   // Ataque de oportunidad: los del otro bando que tenía pegados y de los que se
-  // aleja al moverse por su cuenta (un jugador lo suyo, el DM lo suyo). Solo se
-  // avisa: decidir si atacan, y gastar la reacción, es cosa de cada pantalla.
+  // aleja, lo mueva quien lo mueva (en la mesa el DM a veces mueve por un jugador).
+  // Solo se avisa: decidir si atacan, y gastar la reacción, es cosa de cada pantalla.
   let oportunidad = []
-  if (ini && propio && (!esDm || tipo === 'campo')) {
+  if (ini && propio) {
     const pegado = (pos, o) => seSolapan({ col: pos.col - 1, fila: pos.fila - 1, lado: lado + 2 }, o)
     const antes = { col: propio.token_col, fila: propio.token_fila }, ahora = { col: c, fila: f }
     oportunidad = otros.filter(o => o.delDm !== (tipo === 'campo') && pegado(antes, o) && !pegado(ahora, o))
+      // Lo que el jugador no ve (bajo la niebla) no se le nombra: no le da el aviso
+      .filter(o => esDm || !o.delDm || huellaEnCapa(bitsNiebla, cols, o.col, o.fila, o.lado, false))
       .map(o => ({ tipo: o.tipo, ref: o.ref }))
   }
   const prev = propio ? JSON.stringify({ col: propio.token_col, fila: propio.token_fila, usado: propio.token_mov_usado, turno: propio.token_mov_turno }) : null

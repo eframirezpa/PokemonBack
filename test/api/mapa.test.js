@@ -273,9 +273,9 @@ caso('en combate: solo en su turno, hasta donde le alcanza la velocidad, y el DM
   await db.query(`UPDATE ${S()}.mapa_token SET token_col = 3, token_fila = 9 WHERE id_campo = $1`, [ids.C])
   r = await mover('dm', 'campo', ids.C, 3, 6)
   assert.deepEqual(r.json.oportunidad, [{ tipo: 'personaje', ref: ids.P1 }])
-  // El DM moviendo al jugador (una corrección) no dispara nada
+  // El DM moviendo al jugador también lo dispara (en la mesa a veces mueve por él)
   await db.query(`UPDATE ${S()}.mapa_token SET token_col = 5, token_fila = 9 WHERE id_campo = $1`, [ids.C])
-  assert.deepEqual((await mover('dm', 'personaje', ids.P1, 0, 0)).json.oportunidad, [])
+  assert.deepEqual((await mover('dm', 'personaje', ids.P1, 0, 0)).json.oportunidad, [{ tipo: 'campo', ref: ids.C }])
   await db.query(`UPDATE ${S()}.mapa_token SET token_col = 1, token_fila = 9 WHERE id_campo = $1`, [ids.C])
   await mover('dm', 'personaje', ids.P1, 2, 9)
   // Paralizado: la mitad (15 ft → 3 casillas en total; ya gastó 10)
@@ -368,6 +368,36 @@ caso('etapa 6: correr, terreno difícil, modos de moverse y estados que inmovili
   assert.equal((await pedir('dm', 'PUT', `/partida/${ids.A}/mapa/capa`, { capa: 'dificil', valor: false, todo: true })).json.datos, null)
   if (pk0) assert.equal((await mover('dm', 'pokemon', ids.PK1, pk0.col, pk0.fila)).status, 200)
   else assert.equal((await pedir('t1', 'DELETE', `/partida/${ids.A}/mapa/token`, { tipo: 'pokemon', ref: ids.PK1 })).status, 204)
+})
+
+caso('etapa 7, niebla inviolable: al jugador no le llega lo del DM que está tapado', async () => {
+  const pintar = (body) => pedir('dm', 'PUT', `/partida/${ids.A}/mapa/capa`, body)
+  const ver = async (quien) => (await pedir(quien, 'GET', `/partida/${ids.A}/mapa`)).json
+  const delDm = (d) => d.tokens.filter(t => t.tipo === 'campo').map(t => t.ref)
+  // Todo tapado: lo del DM (en 6,6) solo lo recibe el DM; los jugadores se siguen viendo entre ellos
+  await pintar({ capa: 'niebla', valor: false, todo: true })
+  await pintar({ capa: 'dificil', valor: true, rect: { col: 5, fila: 5, ancho: 3, alto: 3 } })
+  let j = await ver('t1'), d = await ver('dm')
+  assert.deepEqual(delDm(d), [ids.C])
+  assert.deepEqual(delDm(j), [])
+  assert.ok(j.tokens.some(t => t.tipo === 'personaje' && t.ref === ids.P2))
+  assert.equal(j.dificil, null)                 // el terreno difícil tapado tampoco
+  assert.equal(typeof d.dificil, 'string')
+  // Revelar al lado no lo delata; revelar su casilla, sí. Del terreno, solo la parte revelada
+  await pintar({ capa: 'niebla', valor: true, rect: { col: 0, fila: 0, ancho: 6, alto: 6 } })
+  j = await ver('t1')
+  assert.deepEqual(delDm(j), [])
+  assert.equal(typeof j.dificil, 'string'); assert.notEqual(j.dificil, d.dificil)
+  await pintar({ capa: 'niebla', valor: true, rect: { col: 6, fila: 6, ancho: 1, alto: 1 } })
+  assert.deepEqual(delDm(await ver('t1')), [ids.C])
+  // Vuelve a taparse: desaparece
+  await pintar({ capa: 'niebla', valor: false, rect: { col: 6, fila: 6, ancho: 1, alto: 1 } })
+  assert.deepEqual(delDm(await ver('t2')), [])
+  // Como estaba: todo revelado y sin terreno difícil
+  await pintar({ capa: 'niebla', valor: true, todo: true })
+  j = await ver('t1')
+  assert.deepEqual(delDm(j), [ids.C]); assert.equal(j.dificil, d.dificil)
+  assert.equal((await pintar({ capa: 'dificil', valor: false, todo: true })).json.datos, null)
 })
 
 caso('al quitar el mapa y volver a ponerlo, cada quien sigue donde estaba', async () => {
