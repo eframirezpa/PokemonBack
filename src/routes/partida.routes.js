@@ -30,6 +30,9 @@ const sprites = upload.fields([
 // Todo lo que cuelga de /:id exige estar en esa partida (o ser su máster)
 router.use('/:id', authenticate, acceso.partida)
 
+// Mapas de combate: solo responden en las partidas que los tienen encendidos
+router.use('/:id', require('./mapa.routes'))
+
 // Accesible para cualquier usuario autenticado
 router.get('/mis-partidas', authenticate, ctrl.getMisPartidas)
 // El pin del mapa lo LEEN todos los de la partida (jugadores y espectadores),

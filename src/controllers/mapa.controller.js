@@ -1,0 +1,137 @@
+// Mapas de combate: /api/partida/:id/mapa... (plan-mapas-combate.md)
+//
+// Solo existen para las partidas con partida_mapas encendido. Para las demás
+// responden lo mismo que una ruta que no existe: la función no se anuncia.
+const crypto = require('crypto')
+const svc = require('../services/mapa.service')
+const storage = require('../services/storage.service')
+
+const NO_EXISTE = { error: 'Endpoint no encontrado' }
+const CARPETA = 'mapas'
+const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
+
+/** Sin el interruptor, estas rutas no existen */
+const soloEncendido = async (req, res, next) => {
+  try {
+    if (!(await svc.encendido(req.params.id))) return res.status(404).json(NO_EXISTE)
+    next()
+  } catch (e) { next(e) }
+}
+
+/** La biblioteca y poner o quitar el mapa son cosa del DM de la partida */
+const soloDm = (req, res, next) => {
+  if (!req.partidaAcceso?.dueno) return res.status(403).json({ error: 'Solo el máster de la partida' })
+  next()
+}
+
+const esDm = (req) => !!req.partidaAcceso?.dueno
+
+// GET /mapa → el mapa puesto en la mesa y sus tokens (toda la mesa)
+const getActivo = async (req, res, next) => {
+  try { res.json(await svc.activo(req.params.id)) } catch (e) { next(e) }
+}
+
+// PATCH /mapa/activo { id_mapa } → lo pone en la mesa; null lo quita
+const setActivo = async (req, res, next) => {
+  try {
+    const r = await svc.activar(req.params.id, req.body?.id_mapa ?? null)
+    if (r.error) return res.status(404).json({ error: 'Ese mapa no existe' })
+    res.json(await svc.activo(req.params.id))
+  } catch (e) { next(e) }
+}
+
+// GET /mapas → la biblioteca
+const listar = async (req, res, next) => {
+  try { res.json(await svc.listar(req.params.id)) } catch (e) { next(e) }
+}
+
+/** Carpeta de las imágenes de esta partida: una URL de otro sitio no entra */
+const carpetaDe = (id_partida) => `${storage.prefijoPublico(CARPETA)}/${id_partida}/`
+
+// POST /mapas/subida { tipo } → dónde subir la imagen.
+// Con Storage, un permiso para subirla directo desde el navegador; sin él
+// (desarrollo local), se manda a POST /mapas/imagen.
+const pedirSubida = async (req, res, next) => {
+  try {
+    const ext = EXT[req.body?.tipo]
+    if (!ext) return res.status(400).json({ error: 'El mapa debe ser una imagen PNG, JPG o WEBP' })
+    const ruta = `${CARPETA}/${req.params.id}/${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`
+    const firma = await storage.firmarSubida(ruta)
+    res.json(firma ? { modo: 'firmada', ...firma } : { modo: 'directa' })
+  } catch (e) { next(e) }
+}
+
+// POST /mapas/imagen (multipart, campo "imagen") → solo sin Storage
+const subirImagen = async (req, res, next) => {
+  try {
+    const f = req.file
+    const ext = EXT[f?.mimetype]
+    if (!ext) return res.status(400).json({ error: 'El mapa debe ser una imagen PNG, JPG o WEBP' })
+    const ruta = `${CARPETA}/${req.params.id}/${Date.now()}-${crypto.randomBytes(4).toString('hex')}.${ext}`
+    res.status(201).json({ url: await storage.uploadSprite(f.buffer, ruta, f.mimetype) })
+  } catch (e) { next(e) }
+}
+
+// POST /mapas { nombre, imagen, ancho, alto, celda, offsetX, offsetY, ftCelda }
+const crear = async (req, res, next) => {
+  try {
+    const b = req.body || {}
+    if (typeof b.imagen !== 'string' || !b.imagen.startsWith(carpetaDe(req.params.id))) {
+      return res.status(400).json({ error: 'La imagen del mapa no es válida' })
+    }
+    const r = await svc.crear(req.params.id, b)
+    if (r.error === 'datos') return res.status(400).json({ error: 'Faltan el nombre o la cuadrícula del mapa' })
+    if (r.error === 'tope') return res.status(409).json({ error: 'Hay demasiados mapas guardados: borra alguno' })
+    res.status(201).json(r.mapa)
+  } catch (e) { next(e) }
+}
+
+// PATCH /mapas/:idmapa { nombre?, celda?, offsetX?, offsetY?, ftCelda? }
+const actualizar = async (req, res, next) => {
+  try {
+    const r = await svc.actualizar(req.params.id, req.params.idmapa, req.body || {})
+    if (r.error === 'notfound') return res.status(404).json({ error: 'Ese mapa no existe' })
+    if (r.error === 'datos') return res.status(400).json({ error: 'Faltan el nombre o la cuadrícula del mapa' })
+    res.json(r.mapa)
+  } catch (e) { next(e) }
+}
+
+// DELETE /mapas/:idmapa
+const borrar = async (req, res, next) => {
+  try {
+    if (!(await svc.borrar(req.params.id, req.params.idmapa))) return res.status(404).json({ error: 'Ese mapa no existe' })
+    res.status(204).end()
+  } catch (e) { next(e) }
+}
+
+const errorDeToken = (res, error) => {
+  if (error === 'datos')   return res.status(400).json({ error: 'Falta a quién mover' })
+  if (error === 'sinmapa') return res.status(409).json({ error: 'No hay ningún mapa en la mesa' })
+  if (error === 'fuera')   return res.status(400).json({ error: 'Esa casilla está fuera del mapa' })
+  if (error === 'permiso') return res.status(403).json({ error: 'Solo puedes mover lo tuyo' })
+  if (error === 'ocupada') return res.status(409).json({ error: 'Esa casilla ya está ocupada' })
+  return res.status(400).json({ error: 'No se pudo mover' })
+}
+
+// PUT /mapa/token { tipo, ref, col, fila } → coloca o mueve (lo suyo, o el DM lo que sea)
+const colocarToken = async (req, res, next) => {
+  try {
+    const r = await svc.colocar(req.params.id, req.user.user_id, esDm(req), req.body || {})
+    if (r.error) return errorDeToken(res, r.error)
+    res.json(r.token)
+  } catch (e) { next(e) }
+}
+
+// DELETE /mapa/token { tipo, ref } → lo saca del mapa
+const quitarToken = async (req, res, next) => {
+  try {
+    const r = await svc.quitar(req.params.id, req.user.user_id, esDm(req), req.body || {})
+    if (r.error) return errorDeToken(res, r.error)
+    res.status(204).end()
+  } catch (e) { next(e) }
+}
+
+module.exports = {
+  soloEncendido, soloDm, getActivo, setActivo, listar, pedirSubida, subirImagen, crear, actualizar, borrar,
+  colocarToken, quitarToken,
+}

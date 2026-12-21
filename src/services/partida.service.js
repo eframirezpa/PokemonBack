@@ -104,10 +104,12 @@ const pinDeFila = (row) => {
 
 const findMapaPin = async (id_partida) => {
   const { rows } = await query(
-    `SELECT mapa_pin_x, mapa_pin_y, mapa_pin_label, mapa_pin_mapa
+    `SELECT mapa_pin_x, mapa_pin_y, mapa_pin_label, mapa_pin_mapa, partida_mapas
        FROM ${T} WHERE id_partida = $1`, [id_partida])
   if (!rows.length) return { error: 'notfound' }
-  return { pin: pinDeFila(rows[0]) }
+  // mapas: si la partida tiene los mapas de combate. Viaja aquí porque es lo
+  // primero que la sala consulta al entrar; así no hace falta otra petición.
+  return { pin: pinDeFila(rows[0]), mapas: rows[0].partida_mapas === true }
 }
 
 /**

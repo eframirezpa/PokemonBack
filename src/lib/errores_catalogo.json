@@ -966,5 +966,49 @@
   "DEMASIADOS_INTENTOS_ESPERA_UNOS_MINUTOS": {
     "es": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
     "en": "Too many attempts. Wait a few minutes and try again."
+  },
+  "MAPA_NO_EXISTE": {
+    "es": "Ese mapa no existe",
+    "en": "That map does not exist"
+  },
+  "MAPA_IMAGEN_TIPO": {
+    "es": "El mapa debe ser una imagen PNG, JPG o WEBP",
+    "en": "The map must be a PNG, JPG or WEBP image"
+  },
+  "MAPA_IMAGEN_INVALIDA": {
+    "es": "La imagen del mapa no es válida",
+    "en": "The map image is not valid"
+  },
+  "MAPA_FALTAN_DATOS": {
+    "es": "Faltan el nombre o la cuadrícula del mapa",
+    "en": "The map name or grid is missing"
+  },
+  "MAPA_DEMASIADOS": {
+    "es": "Hay demasiados mapas guardados: borra alguno",
+    "en": "There are too many saved maps: delete one"
+  },
+  "MAPA_TOKEN_FALTA": {
+    "es": "Falta a quién mover",
+    "en": "Missing who to move"
+  },
+  "MAPA_SIN_MAPA": {
+    "es": "No hay ningún mapa en la mesa",
+    "en": "There is no map on the table"
+  },
+  "MAPA_CASILLA_FUERA": {
+    "es": "Esa casilla está fuera del mapa",
+    "en": "That square is off the map"
+  },
+  "MAPA_SOLO_LO_TUYO": {
+    "es": "Solo puedes mover lo tuyo",
+    "en": "You can only move your own"
+  },
+  "MAPA_CASILLA_OCUPADA": {
+    "es": "Esa casilla ya está ocupada",
+    "en": "That square is already taken"
+  },
+  "MAPA_NO_SE_PUDO_MOVER": {
+    "es": "No se pudo mover",
+    "en": "Could not move"
   }
 }

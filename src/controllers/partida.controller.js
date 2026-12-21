@@ -97,7 +97,8 @@ const getMapaPin = async (req, res, next) => {
   try {
     const r = await svc.findMapaPin(req.params.id)
     if (r.error) return res.status(404).json({ error: 'Partida no encontrada' })
-    res.json({ pin: r.pin })
+    // Solo se menciona cuando está encendido: apagado, la respuesta es la de siempre
+    res.json(r.mapas ? { pin: r.pin, mapas: true } : { pin: r.pin })
   } catch (e) { next(e) }
 }
 
