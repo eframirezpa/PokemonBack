@@ -590,8 +590,12 @@ const rutaDelPersonaje = async (id_personaje, personaje_path) => {
         WHERE path_id = $1 AND lower(path_bonus_resource_name) = lower($2)
         ORDER BY path_bonus_level LIMIT 1`, [pathRow.path_id, nombreRecurso])
     if (!bd[0]) return null
-    return pathRow[`path_level_${bd[0].nivel}_description`] || bd[0].notas || null
+    const campo = `path_level_${bd[0].nivel}_description`
+    if (pathRow[campo]) return { texto: pathRow[campo], fuente: { path_id: pathRow.path_id, campo, [campo]: pathRow[campo] } }
+    return bd[0].notas ? { texto: bd[0].notas, fuente: null } : null
   }
+  // `fuente` lleva el id y el campo de la ruta: con eso la API le agrega la traducción (lib/traduccion.js)
+  const comoFeat = (nombre, t) => (t ? { feat_name: nombre, feat_benefits: t.texto, ...(t.fuente ? { fuente: t.fuente } : {}) } : null)
 
   const recursos = await Promise.all(recursosRows.map(async r => {
     if (esDado(r.nombre)) {
@@ -602,10 +606,7 @@ const rutaDelPersonaje = async (id_personaje, personaje_path) => {
         etiqueta: r.nombre,
         // El popup de detalle reutiliza la ventana de rasgos, así que el texto
         // viaja con la forma que ella espera.
-        feat: await (async () => {
-          const t = await textoDe(r.tipo)
-          return t ? { feat_name: r.tipo, feat_benefits: t } : null
-        })(),
+        feat: comoFeat(r.tipo, await textoDe(r.tipo)),
         actual: Math.max(0, Number(r.actual) || 0),
         maximo: (await maximoEnProsa(r.columna, id_personaje, 'minimum 1')) ?? 0,
         level: Number(r.level),
@@ -616,7 +617,7 @@ const rutaDelPersonaje = async (id_personaje, personaje_path) => {
     const texto = await textoDe(r.nombre)
     return {
       id: Number(r.id), nombre: r.nombre, columna: r.columna,
-      feat: texto ? { feat_name: r.nombre, feat_benefits: texto } : null,
+      feat: comoFeat(r.nombre, texto),
       actual: Math.max(0, Number(r.actual) || 0),
       maximo: await maximoOCero(r.columna, { id_personaje }),
       level: Number(r.level),

@@ -6,7 +6,7 @@
 const { query, SCHEMA } = require('../config/db')
 const {
   sanearCalibracion, cabe, ladoDeTalla, dimensiones, leerCapa, escribirCapa, capaEntera, pintarCapa, huellaEnCapa,
-  velocidadFt, claveTurno, alcance, seSolapan, distanciaFt, MODOS_AEREOS, velocidades, piesDeTurno, casillasEntre, lineaLibre, sanearFiguras,
+  velocidadFt, claveTurno, alcance, seSolapan, distanciaFt, MODOS_AEREOS, MODOS_AGUA, TERRENOS, velocidades, piesDeTurno, casillasEntre, lineaLibre, sanearFiguras,
 } = require('../lib/mapa')
 
 // Hasta dónde se puede invocar un Pokémon desde su entrenador, en pies
@@ -129,7 +129,7 @@ const listar = async (id_partida) => {
 const activo = async (id_partida, esDm = false) => {
   const { rows } = await query(
     `SELECT m.id_mapa, m.mapa_nombre, m.mapa_imagen, m.mapa_ancho_px, m.mapa_alto_px,
-            m.mapa_celda_px, m.mapa_offset_x, m.mapa_offset_y, m.mapa_ft_celda, m.mapa_niebla, m.mapa_zonas, m.mapa_dificil, m.mapa_muro, m.mapa_figuras, pa.partida_mapa_visible
+            m.mapa_celda_px, m.mapa_offset_x, m.mapa_offset_y, m.mapa_ft_celda, m.mapa_niebla, m.mapa_zonas, m.mapa_dificil, m.mapa_muro, m.mapa_agua, m.mapa_peligro, m.mapa_cobertura, m.mapa_abismo, m.mapa_figuras, pa.partida_mapa_visible
        FROM ${TPA} pa JOIN ${TM} m ON m.id_mapa = pa.id_mapa_activo
       WHERE pa.id_partida = $1`, [id_partida])
   const mapa = mapaDeFila(rows[0])
@@ -139,23 +139,17 @@ const activo = async (id_partida, esDm = false) => {
   const { cols, filas } = dimensiones(mapa)
   // Pasan por leerCapa: lo guardado para otro tamaño de tablero no vale
   const bitsNiebla = leerCapa(rows[0].mapa_niebla, cols, filas)
-  let bitsDificil = leerCapa(rows[0].mapa_dificil, cols, filas)
   // Niebla inviolable (etapa 7): al jugador no le llega nada de lo que está tapado.
-  // Del terreno difícil, solo lo que cae en lo revelado.
-  if (!esDm && bitsDificil) bitsDificil = bitsNiebla ? bitsDificil.map((b, i) => b & bitsNiebla[i]) : null
-  if (bitsDificil && !bitsDificil.some(b => b !== 0)) bitsDificil = null
-  // Los muros, igual: los ven todos, pero solo donde ya está revelado
-  let bitsMuro = leerCapa(rows[0].mapa_muro, cols, filas)
-  if (!esDm && bitsMuro) bitsMuro = bitsNiebla ? bitsMuro.map((b, i) => b & bitsNiebla[i]) : null
-  if (bitsMuro && !bitsMuro.some(b => b !== 0)) bitsMuro = null
-  const capas = {
-    niebla: escribirCapa(bitsNiebla),
-    // Terreno difícil: lo ven todos (cuesta el doble)
-    dificil: escribirCapa(bitsDificil),
-    // Muros: no se pasa ni se ve a través
-    muro: escribirCapa(bitsMuro),
-    ...(esDm ? { zonas: escribirCapa(leerCapa(rows[0].mapa_zonas, cols, filas)) } : {}),
+  // De cada terreno (difícil, muros, agua, peligro, cobertura, abismo), solo lo que cae en lo revelado.
+  const capas = { niebla: escribirCapa(bitsNiebla) }
+  for (const t of TERRENOS) {
+    let bits = leerCapa(rows[0][`mapa_${t}`], cols, filas)
+    if (!esDm && bits) bits = bitsNiebla ? bits.map((b, i) => b & bitsNiebla[i]) : null
+    if (bits && !bits.some(b => b !== 0)) bits = null
+    capas[t] = escribirCapa(bits)
   }
+  // Las zonas prohibidas, solo al DM
+  if (esDm) capas.zonas = escribirCapa(leerCapa(rows[0].mapa_zonas, cols, filas))
   // Figuras del DM: al jugador, solo las que tocan algo revelado
   const figuras = (sanearFiguras(rows[0].mapa_figuras, cols, filas) || [])
     .filter(g => esDm || [...Array(g.alto).keys()].some(df => [...Array(g.ancho).keys()].some(dc => huellaEnCapa(bitsNiebla, cols, g.col + dc, g.fila + df, 1, true))))
@@ -216,7 +210,7 @@ const actualizar = async (id_partida, id_mapa, { nombre, ...calibracion }) => {
   // Otro número de casillas: la niebla y las zonas ya no corresponden a nada
   const antes = dimensiones(previo), ahora = dimensiones(mapa)
   if (antes.cols !== ahora.cols || antes.filas !== ahora.filas) {
-    await query(`UPDATE ${TM} SET mapa_niebla = NULL, mapa_zonas = NULL, mapa_dificil = NULL, mapa_muro = NULL, mapa_figuras = NULL WHERE id_mapa = $1`, [id_mapa])
+    await query(`UPDATE ${TM} SET mapa_niebla = NULL, mapa_zonas = NULL, mapa_dificil = NULL, mapa_muro = NULL, mapa_agua = NULL, mapa_peligro = NULL, mapa_cobertura = NULL, mapa_abismo = NULL, mapa_figuras = NULL WHERE id_mapa = $1`, [id_mapa])
   }
   const { rows: toks } = await query(`SELECT id_mapa_token, token_col, token_fila, token_lado FROM ${TT} WHERE id_mapa = $1`, [id_mapa])
   const fuera = toks.filter(t => !cabe(mapa, t.token_col, t.token_fila, t.token_lado)).map(t => t.id_mapa_token)
@@ -311,7 +305,7 @@ const colocar = async (id_partida, user_id, esDm, { tipo, ref, col, fila, modo =
   const columna = COLUMNA[tipo]
   const id = Number(ref), c = Number(col), f = Number(fila)
   if (!columna || !Number.isInteger(id)) return { error: 'datos' }
-  const { mapa, visible, niebla, zonas, dificil, muro, filasTokens } = await activo(id_partida, true)
+  const { mapa, visible, niebla, zonas, dificil, muro, agua, peligro, abismo, filasTokens } = await activo(id_partida, true)
   if (!mapa || (!esDm && !visible)) return { error: 'sinmapa' }
   const dueno = await duenoDe(id_partida, tipo, id)
   if (!puedeMover(dueno, user_id, esDm)) return { error: 'permiso' }
@@ -319,7 +313,7 @@ const colocar = async (id_partida, user_id, esDm, { tipo, ref, col, fila, modo =
   if (!cabe(mapa, c, f, lado)) return { error: 'fuera' }
   const { cols, filas } = dimensiones(mapa)
   const bitsNiebla = leerCapa(niebla, cols, filas), bitsZonas = leerCapa(zonas, cols, filas)
-  const bitsMuro = leerCapa(muro, cols, filas)
+  const bitsMuro = leerCapa(muro, cols, filas), bitsAbismo = leerCapa(abismo, cols, filas)
   // Un jugador solo se mueve por lo revelado y fuera de las zonas prohibidas. El DM, por donde quiera.
   if (!esDm) {
     if (!huellaEnCapa(bitsNiebla, cols, c, f, lado, true)) return { error: 'niebla' }
@@ -327,6 +321,11 @@ const colocar = async (id_partida, user_id, esDm, { tipo, ref, col, fila, modo =
     if (huellaEnCapa(bitsMuro, cols, c, f, lado, false)) return { error: 'muro' }
   }
   const propio = filasTokens.find(t => t[columna] === id) || null
+  // Abismo: un jugador solo puede quedar encima si lo suyo vuela (en combate, además, moviéndose por el aire: más abajo)
+  if (!esDm && huellaEnCapa(bitsAbismo, cols, c, f, lado, false)) {
+    const vuela = propio ? tokenDeFila(propio).vels.some(v => MODOS_AEREOS.includes(v.modo)) : false
+    if (!vuela) return { error: 'abismo' }
+  }
   // A los jugadores (y a sus Pokémon) los coloca cada uno; el DM solo los corrige una vez puestos
   if (esDm && !propio && tipo !== 'campo') return { error: 'soloJugador' }
   const otros = filasTokens.filter(t => t !== propio).map(t => {
@@ -360,7 +359,11 @@ const colocar = async (id_partida, user_id, esDm, { tipo, ref, col, fila, modo =
     const vel = piesDeTurno(tk.vels, modo, { mitad: paralizado(propio), corrio: tk.corrio && propio.token_mov_turno === turno })
     const ft = mapa.ftCelda || 5
     const usa = tk.vels.find(v => v.modo === modo) || tk.vels.reduce((a, b) => (b.ft > (a?.ft ?? 0) ? b : a), null)
-    const bitsDificil = MODOS_AEREOS.includes(usa?.modo) ? null : leerCapa(dificil, cols, filas)
+    const aereo = MODOS_AEREOS.includes(usa?.modo)
+    const bitsDificil = aereo ? null : leerCapa(dificil, cols, filas)
+    // El agua cuesta el doble a quien no nada ni vuela
+    const bitsAgua = MODOS_AGUA.includes(usa?.modo) ? null : leerCapa(agua, cols, filas)
+    if (!aereo && huellaEnCapa(bitsAbismo, cols, c, f, lado, false)) return { error: 'abismo' }
     const desde = { col: propio.token_col, fila: propio.token_fila }
     // Los del otro bando cortan el paso, salvo a quien va por el aire (que pasa por encima de todos)
     const enemigos = MODOS_AEREOS.includes(usa?.modo) ? [] : otros.filter(o => o.delDm)
@@ -369,9 +372,11 @@ const colocar = async (id_partida, user_id, esDm, { tipo, ref, col, fila, modo =
       cols, filas, desde, max: Math.floor(Math.max(0, vel - llevaba) / ft), diag, par,
       paso: (x, y) => cabe(mapa, x, y, lado) && huellaEnCapa(bitsNiebla, cols, x, y, lado, true)
         && !huellaEnCapa(bitsZonas, cols, x, y, lado, false) && !huellaEnCapa(bitsMuro, cols, x, y, lado, false)
+        && (aereo || !huellaEnCapa(bitsAbismo, cols, x, y, lado, false))
         && !enemigos.some(o => seSolapan({ col: x, fila: y, lado }, o)),
       // Terreno difícil: entrar cuesta el doble (basta con que lo pise una casilla de la huella)
-      costo: bitsDificil ? (x, y) => (huellaEnCapa(bitsDificil, cols, x, y, lado, false) ? 2 : 1) : null,
+      costo: bitsDificil || bitsAgua
+        ? (x, y) => (huellaEnCapa(bitsDificil, cols, x, y, lado, false) || huellaEnCapa(bitsAgua, cols, x, y, lado, false) ? 2 : 1) : null,
     })
     const pasos = dist[f * cols + c]
     if (pasos < 0) return { error: 'lejos' }
@@ -412,7 +417,11 @@ const colocar = async (id_partida, user_id, esDm, { tipo, ref, col, fila, modo =
                    token_prev = EXCLUDED.token_prev, updated_at = now()`,
     [mapa.id, id, c, f, lado, usado, turno, prev, diag])
   const [fila1] = await leerTokens(mapa.id, `AND t.${columna} = $2`, [id])
-  return { token: tokenDeFila(fila1), oportunidad }
+  // Terreno peligroso: se avisa al entrar (venía de fuera); el daño lo decide y lo aplica el DM
+  const bitsPeligro = leerCapa(peligro, cols, filas)
+  const entraPeligro = huellaEnCapa(bitsPeligro, cols, c, f, lado, false)
+    && !(propio && huellaEnCapa(bitsPeligro, cols, propio.token_col, propio.token_fila, lado, false))
+  return { token: tokenDeFila(fila1), oportunidad, peligro: entraPeligro }
 }
 
 /**
@@ -556,7 +565,7 @@ const dibujar = async (id_partida, { figuras }) => {
   return { mapa: rows[0].id_mapa, figuras: lista || [] }
 }
 
-const COLUMNA_CAPA = { niebla: 'mapa_niebla', zonas: 'mapa_zonas', dificil: 'mapa_dificil', muro: 'mapa_muro' }
+const COLUMNA_CAPA = { niebla: 'mapa_niebla', zonas: 'mapa_zonas', ...Object.fromEntries(TERRENOS.map(t => [t, `mapa_${t}`])) }
 
 /**
  * El DM pinta una capa del mapa puesto en la mesa.
@@ -588,4 +597,41 @@ const pintar = async (id_partida, { capa, valor, rect, todo }) => {
   return { mapa: rows[0].id_mapa, capa, datos }
 }
 
-module.exports = { MAX_MAPAS, encendido, listar, activo, crear, actualizar, borrar, activar, mostrar, colocar, correr, retirarse, levantarse, reaccionar, quitar, pintar, dibujar, deshacer, RANGO_INVOCAR }
+/**
+ * Un Pokémon vuelve a su pokébola (o se cambia por otro): sus fichas se van del mapa, para que al
+ * invocarlo de nuevo haya que colocarlo cerca del entrenador y no reaparezca donde estaba.
+ * `salvo`: el que queda en juego (null = se regresan todos los del personaje).
+ * `validar`: en el mapa puesto en la mesa solo se le puede regresar a RANGO_INVOCAR pies o menos
+ * de su entrenador y a su vista (como al invocarlo). El DM no tiene ese límite.
+ * @returns { quitados: [{ mapa, ref }] } o { error: 'lejosregresar' }
+ */
+const regresar = async (id_personaje, salvo = null, validar = true) => {
+  const { rows } = await query(
+    `SELECT t.id_mapa_token, t.id_mapa, t.id_personaje_pokemon, t.token_col, t.token_fila, t.token_lado,
+            m.mapa_ancho_px, m.mapa_alto_px, m.mapa_celda_px, m.mapa_offset_x, m.mapa_offset_y, m.mapa_ft_celda, m.mapa_muro,
+            (pa.id_partida IS NOT NULL) AS puesto,
+            e.token_col AS e_col, e.token_fila AS e_fila, e.token_lado AS e_lado
+       FROM ${TT} t
+       JOIN ${TPP} pp ON pp.id_personaje_pokemon = t.id_personaje_pokemon
+       JOIN ${TM} m ON m.id_mapa = t.id_mapa
+       LEFT JOIN ${TPA} pa ON pa.id_mapa_activo = t.id_mapa AND pa.partida_mapa_visible = true
+       LEFT JOIN ${TT} e ON e.id_mapa = t.id_mapa AND e.id_personaje = pp.id_personaje
+      WHERE pp.id_personaje = $1 AND ($2::int IS NULL OR t.id_personaje_pokemon <> $2)`,
+    [id_personaje, salvo])
+    // Sin las tablas de mapas (base sin migrar) esto no puede tumbar el invocar de siempre
+    .catch(e => { if (e.code === '42P01' || e.code === '42703') return { rows: [] }; throw e })
+  if (!rows.length) return { quitados: [] }
+  if (validar) {
+    for (const f of rows) {
+      // Sin entrenador en ese mapa (o en un mapa que no está en la mesa) no hay distancia que medir
+      if (!f.puesto || f.e_col == null) continue
+      const { cols, filas } = dimensiones({ ancho: f.mapa_ancho_px, alto: f.mapa_alto_px, celda: Number(f.mapa_celda_px), offsetX: Number(f.mapa_offset_x), offsetY: Number(f.mapa_offset_y) })
+      const a = { col: f.e_col, fila: f.e_fila, lado: f.e_lado }, b = { col: f.token_col, fila: f.token_fila, lado: f.token_lado }
+      if (casillasEntre(a, b) * (f.mapa_ft_celda || 5) > RANGO_INVOCAR || !lineaLibre(leerCapa(f.mapa_muro, cols, filas), cols, a, b)) return { error: 'lejosregresar' }
+    }
+  }
+  await query(`DELETE FROM ${TT} WHERE id_mapa_token = ANY($1::int[])`, [rows.map(f => f.id_mapa_token)])
+  return { quitados: rows.map(f => ({ mapa: f.id_mapa, ref: f.id_personaje_pokemon })) }
+}
+
+module.exports = { regresar, MAX_MAPAS, encendido, listar, activo, crear, actualizar, borrar, activar, mostrar, colocar, correr, retirarse, levantarse, reaccionar, quitar, pintar, dibujar, deshacer, RANGO_INVOCAR }

@@ -139,3 +139,11 @@ ALTER TABLE juego."mapa_token" ADD COLUMN IF NOT EXISTS token_reac_ciclo integer
 -- mapa_figuras: lista de { id, forma, col, fila, ancho, alto, color, relleno }
 --   (forma: estrella | triangulo | circulo | cuadrado; el rectángulo va en casillas). NULL = ninguna.
 ALTER TABLE juego."mapa" ADD COLUMN IF NOT EXISTS mapa_figuras jsonb NULL;
+
+-- ── 0031_mapa_terrenos ──
+-- Terrenos especiales, un bit por casilla (NULL = ninguna): agua (cuesta el doble a quien no nada ni vuela),
+-- peligro (el DM decide el daño al entrar), cobertura (desventaja a los ataques a distancia) y abismo (solo volando).
+ALTER TABLE juego."mapa" ADD COLUMN IF NOT EXISTS mapa_agua text NULL;
+ALTER TABLE juego."mapa" ADD COLUMN IF NOT EXISTS mapa_peligro text NULL;
+ALTER TABLE juego."mapa" ADD COLUMN IF NOT EXISTS mapa_cobertura text NULL;
+ALTER TABLE juego."mapa" ADD COLUMN IF NOT EXISTS mapa_abismo text NULL;

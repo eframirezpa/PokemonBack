@@ -157,6 +157,8 @@ const listPending = async (id_personaje) => {
       rasgoPorNivel.set(n, {
         nombre: pa[0]?.[`path_level_${n}_feature_name`] ?? null,
         descripcion: pa[0]?.[`path_level_${n}_description`] ?? null,
+        // Con su id y su campo, la API le agrega la traducción (lib/traduccion.js)
+        fuente: pa[0]?.[`path_level_${n}_description`] ? { path_id: pa[0].path_id, campo: `path_level_${n}_description`, [`path_level_${n}_description`]: pa[0][`path_level_${n}_description`] } : null,
       })
     }
   }

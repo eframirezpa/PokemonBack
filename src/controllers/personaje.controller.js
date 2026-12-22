@@ -208,9 +208,14 @@ const updatePokemonEnEquipo = async (req, res, next) => {
 // PATCH /personaje/:id/pokemon/:idpp/en-juego → marca / desmarca el Pokémon invocado
 const updatePokemonEnJuego = async (req, res, next) => {
   try {
-    const result = await svc.setPokemonEnJuego(req.params.id, req.params.idpp, !!req.body.en_juego)
+    const enJuego = !!req.body.en_juego
+    // Con mapa: el que se regresa (o al que releva el que sale) tiene que estar cerca de su entrenador,
+    // y su ficha se va del mapa. `mapa_quitados` le dice a la sala qué fichas quitar.
+    const m = await require('../services/mapa.service').regresar(req.params.id, enJuego ? Number(req.params.idpp) : null, req.user.role !== 'master')
+    if (m.error === 'lejosregresar') return res.status(409).json({ error: 'Tu Pokémon está muy lejos: para regresarlo tiene que estar a 30 ft o menos de ti y a tu vista' })
+    const result = await svc.setPokemonEnJuego(req.params.id, req.params.idpp, enJuego)
     if (!result) return res.status(404).json({ error: 'Pokémon no encontrado' })
-    res.json(result)
+    res.json({ ...result, mapa_quitados: m.quitados })
   } catch (e) { next(e) }
 }
 

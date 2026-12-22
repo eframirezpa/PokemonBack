@@ -1051,6 +1051,14 @@
     "es": "Ahí hay un muro",
     "en": "There is a wall there"
   },
+  "MAPA_LEJOS_REGRESAR": {
+    "es": "Tu Pokémon está muy lejos: para regresarlo tiene que estar a 30 ft o menos de ti y a tu vista",
+    "en": "Your Pokémon is too far away: to recall it, it must be within 30 ft of you and in your sight"
+  },
+  "MAPA_ABISMO": {
+    "es": "Ahí hay un abismo: solo se cruza volando",
+    "en": "There is a chasm there: only fliers can cross it"
+  },
   "MAPA_DERRIBADO": {
     "es": "Está derribado: primero tiene que levantarse",
     "en": "It is prone: it has to stand up first"

@@ -133,6 +133,7 @@ const errorDeToken = (res, error) => {
   if (error === 'lejosentrenador') return res.status(409).json({ error: 'Tiene que aparecer a 30 ft o menos de su entrenador y a su vista' })
   if (error === 'encombate') return res.status(409).json({ error: 'En combate no se puede quitar del mapa' })
   if (error === 'muro')      return res.status(409).json({ error: 'Ahí hay un muro' })
+  if (error === 'abismo')    return res.status(409).json({ error: 'Ahí hay un abismo: solo se cruza volando' })
   if (error === 'derribado') return res.status(409).json({ error: 'Está derribado: primero tiene que levantarse' })
   if (error === 'yaretiro')  return res.status(409).json({ error: 'Ya se retiró este turno' })
   if (error === 'sinmov')    return res.status(409).json({ error: 'No le queda movimiento para levantarse' })
@@ -146,7 +147,7 @@ const colocarToken = async (req, res, next) => {
     const r = await svc.colocar(req.params.id, req.user.user_id, esDm(req), req.body || {})
     if (r.error) return errorDeToken(res, r.error)
     // oportunidad: a quién le da un ataque de oportunidad este movimiento ([] casi siempre)
-    res.json({ ...r.token, oportunidad: r.oportunidad })
+    res.json({ ...r.token, oportunidad: r.oportunidad, ...(r.peligro ? { peligro: true } : {}) })
   } catch (e) { next(e) }
 }
 

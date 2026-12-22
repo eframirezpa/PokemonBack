@@ -7,9 +7,22 @@ const TP = `"${SCHEMA}"."partida"`
 const MAX_POR_PARTIDA = 80
 const recortar = (v, n) => { const s = String(v ?? '').trim(); return s ? s.slice(0, n) : null }
 
+const TMOV = `"${SCHEMA}"."moves"`
+
+// Si el efecto es el de un movimiento (mismo nombre y su descripción), viaja también `movimiento` con
+// su id y su texto: con eso la API le agrega la traducción (lib/traduccion.js) y cada quien lo lee en su idioma.
 const listar = async (id_partida) => {
-  const { rows } = await query(`SELECT * FROM ${T} WHERE id_partida = $1 ORDER BY id_efecto`, [id_partida])
-  return rows
+  const { rows } = await query(
+    `SELECT e.*, m.move_id AS _move_id, m.move_description AS _move_description
+       FROM ${T} e
+       LEFT JOIN LATERAL (
+         SELECT move_id, move_description FROM ${TMOV}
+          WHERE lower(move_name) = lower(e.efecto_nombre) AND e.efecto_descripcion IS NOT NULL
+          ORDER BY move_id LIMIT 1) m ON true
+      WHERE e.id_partida = $1 ORDER BY e.id_efecto`, [id_partida])
+  return rows.map(({ _move_id, _move_description, ...e }) => ({
+    ...e, movimiento: _move_id != null ? { move_id: _move_id, move_description: _move_description } : null,
+  }))
 }
 
 /** Crea un efecto. La caducidad sale de la iniciativa de ese momento. */

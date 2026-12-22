@@ -439,6 +439,29 @@ caso('etapa 8: diagonales 5-10-5, reacción del DM, retirarse, muros y derribado
   assert.equal((await mover('dm', 'personaje', ids.P1, 4, 9)).status, 200)
   assert.equal((await pintar({ capa: 'muro', valor: false, todo: true })).json.datos, null)
 
+  // ── Etapa 9, terrenos. Agua: a quien no nada le cuesta el doble ──
+  r = await pintar({ capa: 'agua', valor: true, rect: { col: 5, fila: 0, ancho: 1, alto: 10 } })
+  assert.equal(r.status, 200)
+  assert.equal((await pedir('t1', 'GET', `/partida/${ids.A}/mapa`)).json.agua, r.json.datos)
+  await iniciativa(40)
+  r = await mover('t1', 'personaje', ids.P1, 5, 9)
+  assert.equal(r.status, 200); assert.equal(r.json.usado, 10); assert.equal(r.json.peligro, undefined)
+  await pintar({ capa: 'agua', valor: false, todo: true })
+  // Abismo: ni se pisa ni se cruza a pie; al DM no lo frena
+  await pintar({ capa: 'abismo', valor: true, rect: { col: 6, fila: 0, ancho: 1, alto: 10 } })
+  await iniciativa(41)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 6, 9)).status, 409)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 7, 9)).status, 409)
+  await pintar({ capa: 'abismo', valor: false, todo: true })
+  // Peligro: se avisa al entrar, no al moverse dentro
+  await pintar({ capa: 'peligro', valor: true, rect: { col: 6, fila: 8, ancho: 2, alto: 2 } })
+  assert.equal((await mover('t1', 'personaje', ids.P1, 6, 9)).json.peligro, true)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 7, 9)).json.peligro, undefined)
+  await pintar({ capa: 'peligro', valor: false, todo: true })
+  assert.equal((await pintar({ capa: 'cobertura', valor: true, rect: { col: 0, fila: 0, ancho: 1, alto: 1 } })).status, 200)
+  await pintar({ capa: 'cobertura', valor: false, todo: true })
+  assert.equal((await mover('dm', 'personaje', ids.P1, 4, 9)).status, 200)
+
   // ── Derribado: no se mueve hasta levantarse, que cuesta la mitad de la velocidad ──
   await iniciativa(37)
   await db.query(`UPDATE ${S()}.personaje SET personaje_estados = 'derribado' WHERE id_personaje = $1`, [ids.P1])
@@ -474,6 +497,22 @@ caso('etapa 8: invocar cerca del entrenador, regresar a la pokébola y figuras d
   assert.equal((await mover('t1', 'pokemon', ids.PK1, 9, 2)).status, 409)      // 35 ft
   assert.equal((await mover('t1', 'pokemon', ids.PK1, 8, 2)).status, 200)      // 30 ft
   // Ya en el mapa se mueve como siempre (fuera de combate, libre)
+  assert.equal((await mover('t1', 'pokemon', ids.PK1, 15, 2)).status, 200)
+
+  // ── Regresarlo: solo a 30 ft o menos y a la vista; su ficha se va del mapa en el acto ──
+  const regresar = (quien, v) => pedir(quien, 'PATCH', `/personaje/${ids.P1}/pokemon/${ids.PK1}/en-juego`, { en_juego: v })
+  const fichasPk = async () => Number((await uno(`SELECT count(*) AS n FROM ${S()}.mapa_token WHERE id_personaje_pokemon = $1`, [ids.PK1])).n)
+  assert.equal((await regresar('t1', false)).status, 409)                      // está a 65 ft
+  assert.equal(await fichasPk(), 1)
+  assert.equal((await mover('t1', 'pokemon', ids.PK1, 8, 2)).status, 200)
+  let rg = await regresar('t1', false)
+  assert.equal(rg.status, 200); assert.equal(rg.json.mapa_quitados.length, 1); assert.equal(rg.json.mapa_quitados[0].ref, ids.PK1)
+  assert.equal(await fichasPk(), 0)
+  rg = await regresar('t1', true)
+  assert.equal(rg.status, 200); assert.deepEqual(rg.json.mapa_quitados, [])
+  assert.deepEqual(await pokes('t1'), [])                                      // invocado de nuevo: hay que colocarlo
+  assert.equal((await mover('t1', 'pokemon', ids.PK1, 15, 2)).status, 409)     // …y cerca
+  assert.equal((await mover('t1', 'pokemon', ids.PK1, 8, 2)).status, 200)
   assert.equal((await mover('t1', 'pokemon', ids.PK1, 15, 2)).status, 200)
 
   // ── Regresarlo a la pokébola lo saca del mapa; al invocarlo de nuevo hay que colocarlo ──

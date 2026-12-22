@@ -210,6 +210,10 @@ const alcance = ({ cols, filas, desde, max, paso, costo = null, diag = 0, par = 
 
 // Modos de moverse que no pisan el suelo: el terreno difícil no les cuesta
 const MODOS_AEREOS = ['flying', 'hover']
+// …y los que cruzan el agua sin que les cueste (nadando, o por encima)
+const MODOS_AGUA = ['swimming', ...MODOS_AEREOS]
+// Terrenos que ve todo el mundo (donde ya está revelado). Las zonas prohibidas, solo el DM
+const TERRENOS = ['dificil', 'muro', 'agua', 'peligro', 'cobertura', 'abismo']
 const pies = (v) => { const n = typeof v === 'number' ? v : parseInt(String(v ?? '').replace(/[^0-9]/g, ''), 10); return Number.isFinite(n) && n > 0 ? n : 0 }
 
 /**
@@ -255,7 +259,7 @@ const lineaLibre = (muro, cols, a, b) => {
 }
 
 module.exports = {
-  velocidadFt, claveTurno, alcance, MODOS_AEREOS, velocidades, piesDeTurno, casillasEntre, lineaLibre, sanearFiguras, MAX_FIGURAS,
+  velocidadFt, claveTurno, alcance, MODOS_AEREOS, MODOS_AGUA, TERRENOS, velocidades, piesDeTurno, casillasEntre, lineaLibre, sanearFiguras, MAX_FIGURAS,
   CELDA_MIN, LADO_MAX, sanearCalibracion, dimensiones, dentro, distanciaFt, ladoDeTalla, cabe, seSolapan,
   leerCapa, escribirCapa, enCapa, capaEntera, pintarCapa, huellaEnCapa,
 }
