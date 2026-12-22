@@ -38,8 +38,8 @@ test('dentro: solo casillas enteras que existen', () => {
 
 test('la diagonal cuesta lo mismo que un paso recto', () => {
   assert.strictEqual(distanciaFt({ col: 0, fila: 0 }, { col: 3, fila: 0 }), 15)
-  assert.strictEqual(distanciaFt({ col: 0, fila: 0 }, { col: 3, fila: 3 }), 15)
-  assert.strictEqual(distanciaFt({ col: 2, fila: 5 }, { col: 6, fila: 3 }), 20)
+  assert.strictEqual(distanciaFt({ col: 0, fila: 0 }, { col: 3, fila: 3 }), 20)   // 5-10-5
+  assert.strictEqual(distanciaFt({ col: 2, fila: 5 }, { col: 6, fila: 3 }), 25)
   assert.strictEqual(distanciaFt({ col: 0, fila: 0 }, { col: 0, fila: 0 }), 0)
 })
 
@@ -108,12 +108,19 @@ test('la velocidad es la más alta de la ficha, y la mitad si está paralizado',
 
 test('el alcance cuenta pasos en ocho direcciones y rodea lo que no deja pasar', () => {
   const libre = alcance({ cols: 5, filas: 5, desde: { col: 0, fila: 0 }, max: 2, paso: () => true })
-  assert.equal(libre[2 * 5 + 2], 2)          // la diagonal cuesta un paso
+  assert.equal(libre[1 * 5 + 1], 1)          // la primera diagonal cuesta un paso
+  assert.equal(libre[2 * 5 + 2], -1)         // la segunda, dos (5-10-5): son tres pasos
+  assert.equal(alcance({ cols: 5, filas: 5, desde: { col: 0, fila: 0 }, max: 3, paso: () => true })[2 * 5 + 2], 3)
+  // Lo que arrastra del turno: si la próxima diagonal ya cuesta dos, y cómo queda al llegar
+  const par = new Uint8Array(25)
+  const sigue = alcance({ cols: 5, filas: 5, desde: { col: 0, fila: 0 }, max: 3, paso: () => true, diag: 1, par })
+  assert.equal(sigue[1 * 5 + 1], 2); assert.equal(par[1 * 5 + 1], 0)
+  assert.equal(sigue[2 * 5 + 2], 3); assert.equal(par[2 * 5 + 2], 1)
   assert.equal(libre[0 * 5 + 3], -1)         // tres pasos: fuera de alcance
   // Un muro en la columna 1 salvo la última fila
   const muro = alcance({ cols: 5, filas: 5, desde: { col: 0, fila: 0 }, max: 20, paso: (c, f) => c !== 1 || f === 4 })
   assert.equal(muro[0 * 5 + 1], -1)
-  assert.equal(muro[0 * 5 + 2], 8)           // baja hasta el hueco (4 pasos) y vuelve a subir (4)
+  assert.equal(muro[0 * 5 + 2], 9)           // baja hasta el hueco y vuelve a subir: dos diagonales (1 + 2) y seis rectos
   const cerrado = alcance({ cols: 5, filas: 5, desde: { col: 0, fila: 0 }, max: 20, paso: (c) => c !== 1 })
   assert.equal(cerrado[0 * 5 + 2], -1)
 })
@@ -125,7 +132,7 @@ test('alcance con terreno difícil: entrar cuesta el doble y se rodea si sale me
   assert.deepEqual([...d], [0, 1, 3, 4, -1])
   // Con hueco por la fila de abajo, rodear sale más barato que pisar lo difícil
   d = alcance({ cols: 3, filas: 2, desde: { col: 0, fila: 0 }, max: 5, paso: () => true, costo: (c, f) => (c === 1 && f === 0 ? 2 : 1) })
-  assert.equal(d[2], 2)   // (2,0) por la diagonal de abajo
+  assert.equal(d[2], 3)   // (2,0): por abajo son dos diagonales (1 + 2), lo mismo que pisar lo difícil
   assert.equal(d[1], 2)   // (1,0) difícil
   assert.deepEqual(velocidades([['Walking', '30ft'], ['Flying', 40], [null, null], ['walking', '20 ft']]), [{ modo: 'walking', ft: 30 }, { modo: 'flying', ft: 40 }])
   const v = [{ modo: 'walking', ft: 30 }, { modo: 'flying', ft: 45 }]

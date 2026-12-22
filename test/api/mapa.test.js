@@ -53,8 +53,8 @@ before(async () => {
   ids.P2 = await personaje('t2', ids.A, 'Dos')
   ids.PB = await personaje('t1', ids.B, 'Uno en B')
   ids.PK1 = (await uno(
-    `INSERT INTO ${S()}.personaje_pokemon (id_personaje, id_pokemon, pokemon_hp, pokemon_current_hp)
-     VALUES ($1, $2, 10, 10) RETURNING id_personaje_pokemon`, [ids.P1, ids.especie])).id_personaje_pokemon
+    `INSERT INTO ${S()}.personaje_pokemon (id_personaje, id_pokemon, pokemon_hp, pokemon_current_hp, personaje_pokemon_is_in_game)
+     VALUES ($1, $2, 10, 10, true) RETURNING id_personaje_pokemon`, [ids.P1, ids.especie])).id_personaje_pokemon
   ids.MP = (await uno(
     `INSERT INTO ${S()}.master_pokemon (id_master, id_pokemon, pokemon_hp, pokemon_current_hp)
      VALUES ($1, $2, 10, 10) RETURNING id_master_pokemon`, [ids.dm, ids.especie])).id_master_pokemon
@@ -368,6 +368,152 @@ caso('etapa 6: correr, terreno difícil, modos de moverse y estados que inmovili
   assert.equal((await pedir('dm', 'PUT', `/partida/${ids.A}/mapa/capa`, { capa: 'dificil', valor: false, todo: true })).json.datos, null)
   if (pk0) assert.equal((await mover('dm', 'pokemon', ids.PK1, pk0.col, pk0.fila)).status, 200)
   else assert.equal((await pedir('t1', 'DELETE', `/partida/${ids.A}/mapa/token`, { tipo: 'pokemon', ref: ids.PK1 })).status, 204)
+})
+
+caso('etapa 8: diagonales 5-10-5, reacción del DM, retirarse, muros y derribado', async () => {
+  const mover = (quien, tipo, ref, col, fila, modo) => pedir(quien, 'PUT', `/partida/${ids.A}/mapa/token`, { tipo, ref, col, fila, modo })
+  const hacer = (quien, que, body) => pedir(quien, 'POST', `/partida/${ids.A}/mapa/token/${que}`, body)
+  const pintar = (body) => pedir('dm', 'PUT', `/partida/${ids.A}/mapa/capa`, body)
+  const iniciativa = (ronda, turno = 1) => db.query(`UPDATE ${S()}.partida SET iniciativa = $2 WHERE id_partida = $1`, [ids.A, JSON.stringify({
+    estado: 'activa', ronda, turno, participantes: [
+      { clave: `u${ids.dm}`, user_id: ids.dm, es_master: true, nombre: 'DM' },
+      { clave: `u${ids.t1}`, user_id: ids.t1, personaje_id: ids.P1, es_master: false, nombre: 'Uno' }] })])
+  const yo = { tipo: 'personaje', ref: ids.P1 }
+  const antes = (await pedir('dm', 'GET', `/partida/${ids.A}/mapa`)).json.tokens
+  const p0 = antes.find(t => t.tipo === 'personaje' && t.ref === ids.P1), c0 = antes.find(t => t.tipo === 'campo' && t.ref === ids.C)
+  assert.equal((await mover('dm', 'personaje', ids.P1, 2, 2)).status, 200)
+  assert.equal((await mover('dm', 'campo', ids.C, 3, 1)).status, 200)
+
+  // ── Diagonales 5-10-5: 30 ft son cuatro diagonales (5+10+5+10), no seis ──
+  await iniciativa(30)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 7, 7)).status, 409)
+  let r = await mover('t1', 'personaje', ids.P1, 6, 6)
+  assert.equal(r.status, 200); assert.equal(r.json.usado, 30)
+  assert.deepEqual(r.json.oportunidad, [{ tipo: 'campo', ref: ids.C }])
+  // De a una casilla tampoco sale más barato: la cuenta de diagonales sigue durante el turno
+  await iniciativa(31)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 7, 7)).json.usado, 5)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 8, 8)).json.usado, 15)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 9, 9)).json.usado, 20)
+
+  // ── Lo del DM: un ataque de oportunidad por ronda ──
+  await mover('dm', 'campo', ids.C, 10, 8)
+  await iniciativa(32)
+  assert.deepEqual((await mover('t1', 'personaje', ids.P1, 8, 9)).json.oportunidad, [{ tipo: 'campo', ref: ids.C }])
+  assert.equal((await hacer('t1', 'reaccion', { ref: ids.C })).status, 403)
+  r = await hacer('dm', 'reaccion', { ref: ids.C })
+  assert.equal(r.status, 200); assert.equal(r.json.reac, 32)
+  await mover('dm', 'campo', ids.C, 9, 8)
+  assert.deepEqual((await mover('t1', 'personaje', ids.P1, 7, 9)).json.oportunidad, [])   // ya gastó la reacción
+  await mover('dm', 'campo', ids.C, 8, 8)
+  await iniciativa(33)                                                                   // ronda nueva: la recupera
+  assert.deepEqual((await mover('t1', 'personaje', ids.P1, 5, 9)).json.oportunidad, [{ tipo: 'campo', ref: ids.C }])
+
+  // ── Retirarse: ese turno no provoca ──
+  await mover('dm', 'campo', ids.C, 6, 8)
+  await iniciativa(34, 0)
+  assert.equal((await hacer('t1', 'retirarse', yo)).status, 409)                         // no es su turno
+  await iniciativa(34)
+  assert.equal((await hacer('t2', 'retirarse', yo)).status, 403)
+  r = await hacer('t1', 'retirarse', yo)
+  assert.equal(r.status, 200); assert.equal(r.json.retiro, true)
+  assert.equal((await hacer('t1', 'retirarse', yo)).status, 409)
+  r = await mover('t1', 'personaje', ids.P1, 3, 9)
+  assert.equal(r.status, 200); assert.deepEqual(r.json.oportunidad, [])
+  await iniciativa(35)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 4, 9)).json.retiro, false)        // solo valía ese turno
+
+  // ── En medio de la iniciativa el jugador no se quita del mapa (el DM sí puede) ──
+  assert.equal((await pedir('t1', 'DELETE', `/partida/${ids.A}/mapa/token`, yo)).status, 409)
+  assert.equal((await pedir('t2', 'DELETE', `/partida/${ids.A}/mapa/token`, { tipo: 'personaje', ref: ids.P2 })).status, 409)
+
+  // ── Muros: no se pisan ni se cruzan; al DM no lo frenan ──
+  assert.equal((await pedir('t1', 'PUT', `/partida/${ids.A}/mapa/capa`, { capa: 'muro', valor: true, todo: true })).status, 403)
+  r = await pintar({ capa: 'muro', valor: true, rect: { col: 2, fila: 0, ancho: 1, alto: 10 } })
+  assert.equal(r.status, 200)
+  assert.equal((await pedir('t1', 'GET', `/partida/${ids.A}/mapa`)).json.muro, r.json.datos)
+  await iniciativa(36)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 2, 9)).status, 409)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 1, 9)).status, 409)
+  assert.equal((await mover('dm', 'personaje', ids.P1, 1, 9)).status, 200)
+  assert.equal((await mover('dm', 'personaje', ids.P1, 4, 9)).status, 200)
+  assert.equal((await pintar({ capa: 'muro', valor: false, todo: true })).json.datos, null)
+
+  // ── Derribado: no se mueve hasta levantarse, que cuesta la mitad de la velocidad ──
+  await iniciativa(37)
+  await db.query(`UPDATE ${S()}.personaje SET personaje_estados = 'derribado' WHERE id_personaje = $1`, [ids.P1])
+  assert.equal((await mover('t1', 'personaje', ids.P1, 5, 9)).status, 409)
+  r = await hacer('t1', 'levantarse', yo)
+  assert.equal(r.status, 200); assert.equal(r.json.usado, 15)
+  await db.query(`UPDATE ${S()}.personaje SET personaje_estados = NULL WHERE id_personaje = $1`, [ids.P1])
+  assert.equal((await mover('t1', 'personaje', ids.P1, 7, 9)).json.usado, 30)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 8, 9)).status, 409)
+  await iniciativa(38)
+  await mover('t1', 'personaje', ids.P1, 12, 9)
+  assert.equal((await hacer('t1', 'levantarse', yo)).status, 409)                        // ya no le queda la mitad
+
+  // Todo como estaba para los casos que siguen
+  await db.query(`UPDATE ${S()}.partida SET iniciativa = NULL WHERE id_partida = $1`, [ids.A])
+  assert.equal((await mover('dm', 'campo', ids.C, c0.col, c0.fila)).status, 200)
+  assert.equal((await mover('dm', 'personaje', ids.P1, p0.col, p0.fila)).status, 200)
+})
+
+caso('etapa 8: invocar cerca del entrenador, regresar a la pokébola y figuras del DM', async () => {
+  const ruta = `/partida/${ids.A}/mapa`
+  const mover = (quien, tipo, ref, col, fila) => pedir(quien, 'PUT', `${ruta}/token`, { tipo, ref, col, fila })
+  const quitar = (quien, tipo, ref) => pedir(quien, 'DELETE', `${ruta}/token`, { tipo, ref })
+  const pintar = (body) => pedir('dm', 'PUT', `${ruta}/capa`, body)
+  const enJuego = (v) => db.query(`UPDATE ${S()}.personaje_pokemon SET personaje_pokemon_is_in_game = $2 WHERE id_personaje_pokemon = $1`, [ids.PK1, v])
+  const pokes = async (quien) => (await pedir(quien, 'GET', ruta)).json.tokens.filter(t => t.tipo === 'pokemon')
+  const antes = (await pedir('dm', 'GET', ruta)).json.tokens
+  const p0 = antes.find(t => t.tipo === 'personaje' && t.ref === ids.P1), pk0 = antes.find(t => t.tipo === 'pokemon')
+  assert.equal((await mover('dm', 'personaje', ids.P1, 2, 2)).status, 200)
+  if (pk0) assert.equal((await quitar('t1', 'pokemon', ids.PK1)).status, 204)
+
+  // ── Invocar: a 30 ft o menos del entrenador ──
+  assert.equal((await mover('t1', 'pokemon', ids.PK1, 9, 2)).status, 409)      // 35 ft
+  assert.equal((await mover('t1', 'pokemon', ids.PK1, 8, 2)).status, 200)      // 30 ft
+  // Ya en el mapa se mueve como siempre (fuera de combate, libre)
+  assert.equal((await mover('t1', 'pokemon', ids.PK1, 15, 2)).status, 200)
+
+  // ── Regresarlo a la pokébola lo saca del mapa; al invocarlo de nuevo hay que colocarlo ──
+  await enJuego(false)
+  assert.deepEqual(await pokes('t2'), [])
+  assert.deepEqual(await pokes('dm'), [])
+  await enJuego(true)
+  assert.deepEqual(await pokes('t1'), [])
+
+  // ── …y a la vista del entrenador: un muro en medio no deja ──
+  await pintar({ capa: 'muro', valor: true, rect: { col: 4, fila: 0, ancho: 1, alto: 10 } })
+  assert.equal((await mover('t1', 'pokemon', ids.PK1, 6, 2)).status, 409)
+  assert.equal((await mover('t1', 'pokemon', ids.PK1, 3, 3)).status, 200)
+  await pintar({ capa: 'muro', valor: false, todo: true })
+
+  // ── Sin el entrenador en el mapa no hay desde dónde ──
+  assert.equal((await quitar('t1', 'pokemon', ids.PK1)).status, 204)
+  assert.equal((await quitar('t1', 'personaje', ids.P1)).status, 204)
+  assert.equal((await mover('t1', 'pokemon', ids.PK1, 3, 3)).status, 409)
+  assert.equal((await mover('t1', 'personaje', ids.P1, 2, 2)).status, 200)
+
+  // ── Figuras: las pinta el DM, las ven todos (las que tocan algo revelado) ──
+  const fig = { forma: 'estrella', col: 1, fila: 1, ancho: 2, alto: 2, color: '#FF453A', relleno: true }
+  assert.equal((await pedir('t1', 'PUT', `${ruta}/figuras`, { figuras: [fig] })).status, 403)
+  let r = await pedir('dm', 'PUT', `${ruta}/figuras`, { figuras: [fig, { ...fig, forma: 'rombo' }, { ...fig, col: 19, ancho: 3 }, { ...fig, color: 'rojo' }] })
+  assert.equal(r.status, 200); assert.equal(r.json.figuras.length, 1)
+  assert.equal(r.json.figuras[0].forma, 'estrella'); assert.equal(r.json.figuras[0].relleno, true)
+  assert.equal((await pedir('t1', 'GET', ruta)).json.figuras.length, 1)
+  await pintar({ capa: 'niebla', valor: false, todo: true })
+  assert.equal((await pedir('t1', 'GET', ruta)).json.figuras.length, 0)
+  assert.equal((await pedir('dm', 'GET', ruta)).json.figuras.length, 1)
+  await pintar({ capa: 'niebla', valor: true, todo: true })
+  assert.deepEqual((await pedir('dm', 'PUT', `${ruta}/figuras`, { figuras: [] })).json.figuras, [])
+
+  // Todo como estaba para los casos que siguen
+  assert.equal((await mover('dm', 'personaje', ids.P1, p0.col, p0.fila)).status, 200)
+  if (pk0) {
+    assert.equal((await mover('t1', 'pokemon', ids.PK1, p0.col + 1, p0.fila)).status, 200)
+    assert.equal((await mover('dm', 'pokemon', ids.PK1, pk0.col, pk0.fila)).status, 200)
+  }
 })
 
 caso('etapa 7, niebla inviolable: al jugador no le llega lo del DM que está tapado', async () => {

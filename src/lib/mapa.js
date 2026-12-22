@@ -57,11 +57,41 @@ const seSolapan = (a, b) => {
 }
 
 /**
- * Distancia en pies entre dos casillas. Regla base de 5e: la diagonal cuesta
- * lo mismo que un paso recto, así que manda el eje más largo.
+ * Distancia en pies entre dos casillas con diagonales 5-10-5: la primera
+ * diagonal cuesta un paso, la segunda dos, y así alternando.
  */
-const distanciaFt = (a, b, ftCelda = 5) =>
-  Math.max(Math.abs(a.col - b.col), Math.abs(a.fila - b.fila)) * ftCelda
+const distanciaFt = (a, b, ftCelda = 5) => {
+  const dc = Math.abs(a.col - b.col), df = Math.abs(a.fila - b.fila)
+  return (Math.max(dc, df) + Math.floor(Math.min(dc, df) / 2)) * ftCelda
+}
+
+/**
+ * Casillas entre dos huellas ({ col, fila, lado }), de borde a borde y con diagonales 5-10-5:
+ * 0 si se pisan, 1 si están pegadas (diagonal incluida)
+ */
+const casillasEntre = (a, b) => {
+  const la = a.lado || 1, lb = b.lado || 1
+  const hueco = (a0, an, b0, bn) => Math.max(0, b0 - (a0 + an - 1), a0 - (b0 + bn - 1))
+  const dc = hueco(a.col, la, b.col, lb), df = hueco(a.fila, la, b.fila, lb)
+  return Math.max(dc, df) + Math.floor(Math.min(dc, df) / 2)
+}
+
+// ── Figuras que el DM pinta sobre el mapa ──
+const FORMAS = ['estrella', 'triangulo', 'circulo', 'cuadrado']
+const MAX_FIGURAS = 80
+/** La lista de figuras en forma (lo que no valga se descarta), o null si queda vacía */
+const sanearFiguras = (lista, cols, filas) => {
+  if (!Array.isArray(lista)) return null
+  const out = []
+  for (const f of lista.slice(0, MAX_FIGURAS)) {
+    const col = Number(f?.col), fila = Number(f?.fila), ancho = Number(f?.ancho), alto = Number(f?.alto)
+    if (!FORMAS.includes(f?.forma) || ![col, fila, ancho, alto].every(Number.isInteger)) continue
+    if (ancho < 1 || alto < 1 || col < 0 || fila < 0 || col + ancho > cols || fila + alto > filas) continue
+    if (!/^#[0-9a-f]{6}$/i.test(String(f.color || ''))) continue
+    out.push({ id: String(f.id || `${col}.${fila}.${out.length}`).slice(0, 24), forma: f.forma, col, fila, ancho, alto, color: f.color, relleno: !!f.relleno })
+  }
+  return out.length ? out : null
+}
 
 // ── Capas por casilla (niebla, zonas prohibidas) ──
 // Un bit por casilla, fila a fila, guardado en base64. `bits` es un Uint8Array
@@ -135,33 +165,43 @@ const claveTurno = (ini) => `${Number(ini?.ronda) || 1}.${Number(ini?.turno) || 
 
 /**
  * A cuántos pasos queda cada casilla desde `desde`, moviéndose en las ocho
- * direcciones (la diagonal cuesta un paso) sin pisar donde `paso(col, fila)`
- * diga que no. Para un token grande, (col, fila) es su esquina.
- * `costo(col, fila)` → lo que cuesta entrar ahí (1, o 2 en terreno difícil).
+ * direcciones sin pisar donde `paso(col, fila)` diga que no. Para un token
+ * grande, (col, fila) es su esquina.
+ * Diagonales 5-10-5: la primera cuesta un paso, la segunda dos, y así
+ * alternando. `diag` = 1 si la próxima ya cuesta dos (lo que arrastra del
+ * turno); en `par` (Uint8Array de cols × filas, opcional) queda cómo llega a
+ * cada casilla por su camino más corto.
+ * `costo(col, fila)` → por cuánto se multiplica entrar ahí (2 en terreno difícil).
  * @returns Int16Array de cols × filas: pasos, o -1 si no se llega en `max`
  */
-const alcance = ({ cols, filas, desde, max, paso, costo = null }) => {
-  const dist = new Int16Array(cols * filas).fill(-1)
+const alcance = ({ cols, filas, desde, max, paso, costo = null, diag = 0, par = null }) => {
+  const n = cols * filas
+  const dist = new Int16Array(Math.max(0, n)).fill(-1)
   if (!(cols > 0) || !(filas > 0)) return dist
-  const ini = desde.fila * cols + desde.col
-  dist[ini] = 0
-  // Un cubo por distancia: con costos de 1 y 2 basta para ir del más cercano al más lejano
+  // Estado = casilla × 2 + paridad de diagonales. Un cubo por distancia.
+  const d2 = new Int16Array(n * 2).fill(-1)
+  const ini = (desde.fila * cols + desde.col) * 2 + (diag ? 1 : 0)
+  d2[ini] = 0
   const cubos = [[ini]]
-  for (let d = 0; d < max; d++) {
-    for (const i of cubos[d] || []) {
-      if (dist[i] !== d) continue   // ya se llegó por un camino más corto
+  for (let d = 0; d <= max; d++) {
+    for (const s of cubos[d] || []) {
+      if (d2[s] !== d) continue   // ya se llegó por un camino más corto
+      const i = s >> 1, p = s & 1
+      if (dist[i] === -1) { dist[i] = d; if (par) par[i] = p }
+      if (d === max) continue
       const c0 = i % cols, f0 = (i - c0) / cols
       for (let df = -1; df <= 1; df++) for (let dc = -1; dc <= 1; dc++) {
         if (!dc && !df) continue
         const c = c0 + dc, f = f0 + df
         if (c < 0 || f < 0 || c >= cols || f >= filas) continue
-        const j = f * cols + c
-        if (dist[j] !== -1 && dist[j] <= d + 1) continue
         if (!paso(c, f)) continue
-        const nd = d + (costo ? costo(c, f) : 1)
-        if (nd > max || (dist[j] !== -1 && dist[j] <= nd)) continue
-        dist[j] = nd
-        ;(cubos[nd] ||= []).push(j)
+        const enDiagonal = dc !== 0 && df !== 0
+        const nd = d + (enDiagonal && p ? 2 : 1) * (costo ? costo(c, f) : 1)
+        if (nd > max) continue
+        const t = (f * cols + c) * 2 + (enDiagonal ? 1 - p : p)
+        if (d2[t] !== -1 && d2[t] <= nd) continue
+        d2[t] = nd
+        ;(cubos[nd] ||= []).push(t)
       }
     }
   }
@@ -199,8 +239,23 @@ const piesDeTurno = (vels, modo, { mitad = false, corrio = false } = {}) => {
   return corrio ? base * 2 : base
 }
 
+/** ¿Hay línea de visión entre dos huellas? De centro a centro, sin cruzar ninguna casilla de `muro` (las propias no cuentan) */
+const lineaLibre = (muro, cols, a, b) => {
+  if (!muro) return true
+  const la = a.lado || 1, lb = b.lado || 1
+  const ax = a.col + la / 2, ay = a.fila + la / 2, bx = b.col + lb / 2, by = b.fila + lb / 2
+  const pasos = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * 4))
+  const en = (h, l, c, f) => c >= h.col && c < h.col + l && f >= h.fila && f < h.fila + l
+  for (let i = 1; i < pasos; i++) {
+    const c = Math.floor(ax + ((bx - ax) * i) / pasos), f = Math.floor(ay + ((by - ay) * i) / pasos)
+    if (en(a, la, c, f) || en(b, lb, c, f)) continue
+    if (enCapa(muro, cols, c, f)) return false
+  }
+  return true
+}
+
 module.exports = {
-  velocidadFt, claveTurno, alcance, MODOS_AEREOS, velocidades, piesDeTurno,
+  velocidadFt, claveTurno, alcance, MODOS_AEREOS, velocidades, piesDeTurno, casillasEntre, lineaLibre, sanearFiguras, MAX_FIGURAS,
   CELDA_MIN, LADO_MAX, sanearCalibracion, dimensiones, dentro, distanciaFt, ladoDeTalla, cabe, seSolapan,
   leerCapa, escribirCapa, enCapa, capaEntera, pintarCapa, huellaEnCapa,
 }

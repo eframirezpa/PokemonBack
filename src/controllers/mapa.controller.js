@@ -129,6 +129,13 @@ const errorDeToken = (res, error) => {
   if (error === 'inmovil')  return res.status(409).json({ error: 'En ese estado no puede moverse' })
   if (error === 'yacorrio') return res.status(409).json({ error: 'Ya corrió este turno' })
   if (error === 'sincombate') return res.status(409).json({ error: 'Solo se corre en combate' })
+  if (error === 'sinentrenador') return res.status(409).json({ error: 'Primero coloca a tu entrenador en el mapa' })
+  if (error === 'lejosentrenador') return res.status(409).json({ error: 'Tiene que aparecer a 30 ft o menos de su entrenador y a su vista' })
+  if (error === 'encombate') return res.status(409).json({ error: 'En combate no se puede quitar del mapa' })
+  if (error === 'muro')      return res.status(409).json({ error: 'Ahí hay un muro' })
+  if (error === 'derribado') return res.status(409).json({ error: 'Está derribado: primero tiene que levantarse' })
+  if (error === 'yaretiro')  return res.status(409).json({ error: 'Ya se retiró este turno' })
+  if (error === 'sinmov')    return res.status(409).json({ error: 'No le queda movimiento para levantarse' })
   if (error === 'nada')    return res.status(409).json({ error: 'No hay movimiento que deshacer' })
   return res.status(400).json({ error: 'No se pudo mover' })
 }
@@ -162,6 +169,15 @@ const pintarCapa = async (req, res, next) => {
   } catch (e) { next(e) }
 }
 
+// PUT /mapa/figuras { figuras: [...] } → el DM deja las figuras pintadas sobre el mapa
+const dibujarFiguras = async (req, res, next) => {
+  try {
+    const r = await svc.dibujar(req.params.id, req.body || {})
+    if (r.error) return res.status(409).json({ error: 'No hay ningún mapa en la mesa' })
+    res.json(r)
+  } catch (e) { next(e) }
+}
+
 // POST /mapa/token/correr { tipo, ref } → ese turno se mueve el doble
 const correrToken = async (req, res, next) => {
   try {
@@ -170,6 +186,18 @@ const correrToken = async (req, res, next) => {
     res.json(r.token)
   } catch (e) { next(e) }
 }
+
+// POST /mapa/token/retirarse | levantarse { tipo, ref }; /reaccion { ref } (DM)
+const accionDeToken = (fn, soloDm = false) => async (req, res, next) => {
+  try {
+    const r = soloDm ? await fn(req.params.id, req.body || {}) : await fn(req.params.id, req.user.user_id, esDm(req), req.body || {})
+    if (r.error) return errorDeToken(res, r.error)
+    res.json(r.token)
+  } catch (e) { next(e) }
+}
+const retirarToken = accionDeToken(svc.retirarse)
+const levantarToken = accionDeToken(svc.levantarse)
+const reaccionToken = accionDeToken(svc.reaccionar, true)
 
 // POST /mapa/token/deshacer { tipo, ref } → el DM devuelve un token a donde estaba
 const deshacerToken = async (req, res, next) => {
@@ -181,7 +209,7 @@ const deshacerToken = async (req, res, next) => {
 }
 
 module.exports = {
-  deshacerToken, correrToken,
+  dibujarFiguras, deshacerToken, correrToken, retirarToken, levantarToken, reaccionToken,
   pintarCapa,
   soloEncendido, soloDm, getActivo, setActivo, setVisible, listar, pedirSubida, subirImagen, crear, actualizar, borrar,
   colocarToken, quitarToken,

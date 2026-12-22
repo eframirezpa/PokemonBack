@@ -13,17 +13,19 @@
 
 const NO_VOLATILES = ['paralizado', 'dormido', 'envenenado', 'envenenado_grave', 'quemado', 'congelado']
 const VOLATILES = ['confuso', 'retroceso']
-const ESTADOS = [...NO_VOLATILES, ...VOLATILES]
+// Aparte: se suman a los demás sin reemplazar a ninguno (Derribado: en el suelo hasta levantarse)
+const APARTE = ['derribado']
+const ESTADOS = [...NO_VOLATILES, ...VOLATILES, ...APARTE]
 
 const lista = (x) => (Array.isArray(x) ? x : String(x ?? '').split(','))
   .map(e => String(e).trim().toLowerCase()).filter(Boolean)
 
-/** Uno no volátil y uno volátil como mucho (el primero de cada clase). Texto o null. */
+/** Uno no volátil y uno volátil como mucho (el primero de cada clase), más los aparte. Texto o null. */
 const sanearEstados = (estados) => {
   const l = lista(estados)
   const nv = l.find(e => NO_VOLATILES.includes(e))
   const v = l.find(e => VOLATILES.includes(e))
-  const out = [nv, v].filter(Boolean)
+  const out = [nv, v, ...APARTE.filter(e => l.includes(e))].filter(Boolean)
   return out.length ? out.join(',') : null
 }
 

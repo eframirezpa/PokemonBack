@@ -1046,5 +1046,33 @@
   "MAPA_SOLO_COMBATE": {
     "es": "Solo se corre en combate",
     "en": "You can only dash in combat"
+  },
+  "MAPA_MURO": {
+    "es": "Ahí hay un muro",
+    "en": "There is a wall there"
+  },
+  "MAPA_DERRIBADO": {
+    "es": "Está derribado: primero tiene que levantarse",
+    "en": "It is prone: it has to stand up first"
+  },
+  "MAPA_YA_RETIRO": {
+    "es": "Ya se retiró este turno",
+    "en": "Already disengaged this turn"
+  },
+  "MAPA_SIN_MOVIMIENTO": {
+    "es": "No le queda movimiento para levantarse",
+    "en": "Not enough movement left to stand up"
+  },
+  "MAPA_NO_QUITAR_EN_COMBATE": {
+    "es": "En combate no se puede quitar del mapa",
+    "en": "It cannot be removed from the map during combat"
+  },
+  "MAPA_SIN_ENTRENADOR": {
+    "es": "Primero coloca a tu entrenador en el mapa",
+    "en": "Place your trainer on the map first"
+  },
+  "MAPA_LEJOS_ENTRENADOR": {
+    "es": "Tiene que aparecer a 30 ft o menos de su entrenador y a su vista",
+    "en": "It has to appear within 30 ft of its trainer and in sight"
   }
 }

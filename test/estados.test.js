@@ -28,3 +28,9 @@ test('meta: incapacitado de Paralizado se conserva', () => {
   assert.deepStrictEqual(sanearMeta({ paralizado: { incapacitado: true } }, 'paralizado'), { paralizado: { incapacitado: true } })
   assert.strictEqual(sanearMeta({ paralizado: { incapacitado: 'si' } }, 'paralizado'), null)
 })
+
+test('derribado va aparte: se suma sin reemplazar a los demás', () => {
+  const { sanearEstados } = require('../src/lib/estados')
+  assert.equal(sanearEstados('derribado,quemado,confuso,dormido'), 'quemado,confuso,derribado')
+  assert.equal(sanearEstados(['derribado']), 'derribado')
+})
